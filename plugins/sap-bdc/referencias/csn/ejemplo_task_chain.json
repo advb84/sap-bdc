@@ -1,0 +1,40 @@
+{
+  "taskchains": {
+    "TC_FI_REAL_VS_PLAN": {
+      "kind": "sap.dwc.taskChain",
+      "@EndUserText.label": "Persistencia real frente a plan",
+      "nodes": [
+        {
+          "id": 0,
+          "type": "START"
+        },
+        {
+          "id": 1,
+          "type": "TASK",
+          "taskIdentifier": {
+            "applicationId": "VIEWS",
+            "activity": "PERSIST",
+            "objectId": "4VF_FI_REAL_VS_PLAN"
+          },
+          "ignoreError": false
+        }
+      ],
+      "links": [
+        {
+          "startNode": {
+            "nodeId": 0,
+            "statusRequired": "ANY"
+          },
+          "endNode": {
+            "nodeId": 1
+          },
+          "id": 0
+        }
+      ],
+      "options": {
+        "layout": "VERTICAL"
+      },
+      "schemaVersion": 2
+    }
+  }
+}

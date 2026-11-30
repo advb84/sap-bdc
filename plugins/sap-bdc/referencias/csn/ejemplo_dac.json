@@ -1,0 +1,40 @@
+{
+  "definitions": {
+    "2DAC_FI_SOCIEDAD": {
+      "kind": "entity",
+      "@EndUserText.label": "Permisos por sociedad",
+      "@DataWarehouse.businessDefinition.contact": "",
+      "@DataWarehouse.dataAccessControl.definition": {
+        "principalElement": "UserID",
+        "sourceEntity": "1TR_S4C_PERMISOS",
+        "restrictionElements": {
+          "availableNames": [
+            "CompanyCode"
+          ],
+          "name": {
+            "=": "Criterion"
+          },
+          "option": {
+            "=": "Operator"
+          },
+          "low": {
+            "=": "FirstValue"
+          },
+          "high": {
+            "=": "LastValue"
+          },
+          "restriction": {
+            "=": "Restriction"
+          }
+        }
+      },
+      "elements": {
+        "CompanyCode": {
+          "@EndUserText.label": "Sociedad",
+          "type": "cds.String",
+          "length": 4
+        }
+      }
+    }
+  }
+}

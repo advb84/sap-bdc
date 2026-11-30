@@ -1,0 +1,73 @@
+{
+  "definitions": {
+    "2VT_FI_CENTRO_COSTE": {
+      "kind": "entity",
+      "@EndUserText.label": "Centro de coste texto",
+      "@ObjectModel.modelingPattern": {
+        "#": "LANGUAGE_DEPENDENT_TEXT"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "LANGUAGE_DEPENDENT_TEXT"
+        }
+      ],
+      "@DataWarehouse.consumption.external": false,
+      "elements": {
+        "CostCenter": {
+          "@EndUserText.label": "Centro de coste",
+          "type": "cds.String",
+          "length": 10,
+          "key": true,
+          "notNull": true,
+          "@ObjectModel.text.element": [
+            {
+              "=": "CostCenterName"
+            }
+          ]
+        },
+        "Language": {
+          "@EndUserText.label": "Idioma",
+          "type": "cds.String",
+          "length": 2,
+          "key": true,
+          "notNull": true,
+          "@Semantics.language": true
+        },
+        "CostCenterName": {
+          "@EndUserText.label": "Nombre del centro de coste",
+          "type": "cds.String",
+          "length": 40,
+          "@Semantics.text": true
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": {
+            "ref": [
+              "1TR_S4C_CENTRO_COSTE_T"
+            ]
+          },
+          "columns": [
+            {
+              "ref": [
+                "CostCenter"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "Language"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "CostCenterName"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

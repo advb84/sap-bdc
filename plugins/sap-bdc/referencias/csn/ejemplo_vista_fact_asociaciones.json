@@ -1,0 +1,145 @@
+{
+  "definitions": {
+    "4VF_FI_COSTES": {
+      "kind": "entity",
+      "@EndUserText.label": "Costes por centro de coste",
+      "@ObjectModel.modelingPattern": {
+        "#": "ANALYTICAL_FACT"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "ANALYTICAL_FACT"
+        }
+      ],
+      "@DataWarehouse.consumption.external": true,
+      "@DataWarehouse.dataAccessControl.usage": [
+        {
+          "target": "2DAC_FI_SOCIEDAD",
+          "on": [
+            {
+              "ref": [
+                "CompanyCode"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "2DAC_FI_SOCIEDAD",
+                "CompanyCode"
+              ]
+            }
+          ]
+        }
+      ],
+      "elements": {
+        "CompanyCode": {
+          "@EndUserText.label": "Sociedad",
+          "type": "cds.String",
+          "length": 4,
+          "key": true
+        },
+        "CostCenter": {
+          "@EndUserText.label": "Centro de coste",
+          "type": "cds.String",
+          "length": 10,
+          "key": true
+        },
+        "FiscalYear": {
+          "@EndUserText.label": "Ejercicio",
+          "type": "cds.String",
+          "length": 4,
+          "key": true
+        },
+        "Amount": {
+          "@EndUserText.label": "Importe",
+          "type": "cds.Decimal",
+          "precision": 23,
+          "scale": 2,
+          "@Analytics.measure": true,
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        },
+        "_CentroCoste": {
+          "type": "cds.Association",
+          "@EndUserText.label": "Centro de coste",
+          "on": [
+            {
+              "ref": [
+                "CostCenter"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "_CentroCoste",
+                "CostCenter"
+              ]
+            }
+          ],
+          "target": "2VD_FI_CENTRO_COSTE"
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": {
+            "ref": [
+              "1TR_S4C_COSTES"
+            ]
+          },
+          "columns": [
+            {
+              "ref": [
+                "CompanyCode"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "CostCenter"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "FiscalYear"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "Amount"
+              ]
+            },
+            {
+              "ref": [
+                "_CentroCoste"
+              ]
+            }
+          ],
+          "mixin": {
+            "_CentroCoste": {
+              "type": "cds.Association",
+              "target": "2VD_FI_CENTRO_COSTE",
+              "on": [
+                {
+                  "ref": [
+                    "$projection",
+                    "CostCenter"
+                  ]
+                },
+                "=",
+                {
+                  "ref": [
+                    "_CentroCoste",
+                    "CostCenter"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "dataflows": {
+    "2DF_FI_EJEMPLO": {
+      "kind": "sap.dis.dataflow",
+      "@EndUserText.label": "Copia de una tabla o vista a una tabla local",
+      "contents": {
+        "properties": {},
+        "metadata": {
+          "dwc-isPrimaryKeysProcessed": true,
+          "dwc-restartOnFail": false
+        },
+        "parameters": {},
+        "parameterMapping": {},
+        "description": "Copia de una tabla o vista a una tabla local",
+        "processes": {
+          "source1": {
+            "component": "com.sap.database.table.consumer",
+            "metadata": {
+              "label": "1TR_S4C_YY1_EJEMPLO",
+              "x": 214,
+              "y": 338,
+              "height": 60,
+              "width": 120,
+              "config": {
+                "service": "HANA",
+                "hanaConnection": {
+                  "configurationType": "Configuration Manager",
+                  "connectionID": "$DWC"
+                },
+                "qualifiedName": "1TR_S4C_YY1_EJEMPLO",
+                "dwcEntity": "1TR_S4C_YY1_EJEMPLO",
+                "remoteObjectType": "TABLE",
+                "fetchSize": 1000,
+                "forceFetchSize": false,
+                "failOnStringTruncation": true
+              },
+              "outports": [
+                {
+                  "name": "outTable",
+                  "type": "table",
+                  "vtype-ID": "$INLINE.source1_outTable"
+                }
+              ]
+            }
+          },
+          "producer1": {
+            "component": "com.sap.database.table.producer",
+            "metadata": {
+              "label": "2TR_FI_EJEMPLO",
+              "x": 414,
+              "y": 338,
+              "height": 60,
+              "width": 120,
+              "config": {
+                "dwcEntity": "2TR_FI_EJEMPLO",
+                "hanaConnection": {
+                  "configurationType": "Configuration Manager",
+                  "connectionID": "$DWC"
+                },
+                "mode": "append",
+                "qualifiedName": "2TR_FI_EJEMPLO",
+                "remoteObjectType": "TABLE",
+                "service": "HANA",
+                "forceBatchSize": false,
+                "batchSize": 1000,
+                "upsert": true,
+                "attributeMappings": [
+                  {
+                    "expression": "\"SourceLedger\"",
+                    "target": "SourceLedger"
+                  },
+                  {
+                    "expression": "\"Ledger\"",
+                    "target": "Ledger"
+                  },
+                  {
+                    "expression": "\"CompanyCode\"",
+                    "target": "CompanyCode"
+                  },
+                  {
+                    "expression": "\"FiscalYear\"",
+                    "target": "FiscalYear"
+                  },
+                  {
+                    "expression": "\"AmountInCompanyCodeCurrency\"",
+                    "target": "AmountInCompanyCodeCurrency"
+                  }
+                ],
+                "hanaAdaptedDataset": {
+                  "schema": {
+                    "genericType": "TABLE",
+                    "tableBasedRepresentation": {
+                      "attributes": [
+                        {
+                          "name": "SourceLedger",
+                          "templateType": "string",
+                          "length": 2
+                        },
+                        {
+                          "name": "Ledger",
+                          "templateType": "string",
+                          "length": 2
+                        },
+                        {
+                          "name": "CompanyCode",
+                          "templateType": "string",
+                          "length": 4
+                        },
+                        {
+                          "name": "FiscalYear",
+                          "templateType": "string",
+                          "length": 4
+                        },
+                        {
+                          "name": "AmountInCompanyCodeCurrency",
+                          "templateType": "decimal",
+                          "precision": 13,
+                          "scale": 2
+                        }
+                      ],
+                      "uniqueKeys": [
+                        {
+                          "attributeReferences": [
+                            "SourceLedger",
+                            "Ledger",
+                            "CompanyCode",
+                            "FiscalYear"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "inports": [
+                {
+                  "name": "inTable",
+                  "type": "table",
+                  "vtype-ID": "$INLINE.source1_outTable"
+                }
+              ]
+            }
+          }
+        },
+        "groups": [],
+        "connections": [
+          {
+            "metadata": {
+              "points": "334,368 410.5,368"
+            },
+            "src": {
+              "port": "outTable",
+              "process": "source1"
+            },
+            "tgt": {
+              "port": "inTable",
+              "process": "producer1"
+            }
+          }
+        ],
+        "inports": {},
+        "outports": {},
+        "vTypes": {
+          "scalar": {
+            "string_2": {
+              "name": "string_2",
+              "description": "String(2)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 2
+            },
+            "string_4": {
+              "name": "string_4",
+              "description": "String(4)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 4
+            },
+            "decimal_13_2": {
+              "name": "decimal_13_2",
+              "description": "Decimal(13,2)",
+              "vflow.type": "scalar",
+              "template": "decimal",
+              "value.precision": 13,
+              "value.scale": 2
+            }
+          },
+          "structure": {},
+          "table": {
+            "source1_outTable": {
+              "name": "source1_outTable",
+              "vflow.type": "table",
+              "rows": {
+                "components": [
+                  {
+                    "SourceLedger": {
+                      "vflow.type": "scalar",
+                      "vtype-ID": "$INLINE.string_2"
+                    }
+                  },
+                  {
+                    "Ledger": {
+                      "vflow.type": "scalar",
+                      "vtype-ID": "$INLINE.string_2"
+                    }
+                  },
+                  {
+                    "CompanyCode": {
+                      "vflow.type": "scalar",
+                      "vtype-ID": "$INLINE.string_4"
+                    }
+                  },
+                  {
+                    "FiscalYear": {
+                      "vflow.type": "scalar",
+                      "vtype-ID": "$INLINE.string_4"
+                    }
+                  },
+                  {
+                    "AmountInCompanyCodeCurrency": {
+                      "vflow.type": "scalar",
+                      "vtype-ID": "$INLINE.decimal_13_2"
+                    }
+                  }
+                ]
+              },
+              "keys": [
+                "SourceLedger",
+                "Ledger",
+                "CompanyCode",
+                "FiscalYear"
+              ]
+            }
+          }
+        }
+      },
+      "sources": {
+        "1TR_S4C_YY1_EJEMPLO": {
+          "elements": {
+            "SourceLedger": {},
+            "Ledger": {},
+            "CompanyCode": {},
+            "FiscalYear": {},
+            "AmountInCompanyCodeCurrency": {}
+          }
+        }
+      },
+      "targets": {
+        "2TR_FI_EJEMPLO": {
+          "elements": {
+            "SourceLedger": {},
+            "Ledger": {},
+            "CompanyCode": {},
+            "FiscalYear": {},
+            "AmountInCompanyCodeCurrency": {}
+          }
+        }
+      },
+      "connections": {}
+    }
+  }
+}

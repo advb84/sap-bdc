@@ -1,0 +1,188 @@
+{
+  "transformationflows": {
+    "2TRF_FI_EJEMPLO": {
+      "kind": "sap.dis.transformationflow",
+      "@EndUserText.label": "Carga de una tabla local desde una vista de transformación",
+      "contents": {
+        "properties": {},
+        "metadata": {
+          "loadType": "INITIAL_ONLY"
+        },
+        "description": "Carga de una tabla local desde una vista de transformación",
+        "processes": {
+          "viewtransform1": {
+            "component": "com.sap.dwc.viewtransform",
+            "metadata": {
+              "label": "View Transform",
+              "x": 0,
+              "y": 12,
+              "height": 40,
+              "width": 120,
+              "config": {
+                "additionalDefinition": {
+                  "1TR_S4C_YY1_EJEMPLO": {
+                    "kind": "entity",
+                    "elements": {
+                      "CompanyCode": {
+                        "@EndUserText.label": "Sociedad",
+                        "type": "cds.String",
+                        "length": 4
+                      },
+                      "FiscalYear": {
+                        "@EndUserText.label": "Ejercicio",
+                        "type": "cds.String",
+                        "length": 4
+                      },
+                      "AmountInCompanyCodeCurrency": {
+                        "@EndUserText.label": "Importe",
+                        "type": "cds.Decimal",
+                        "precision": 23,
+                        "scale": 2
+                      }
+                    }
+                  }
+                },
+                "definition": {
+                  "kind": "entity",
+                  "elements": {
+                    "CompanyCode": {
+                      "@EndUserText.label": "Sociedad",
+                      "type": "cds.String",
+                      "length": 4
+                    },
+                    "FiscalYear": {
+                      "@EndUserText.label": "Ejercicio",
+                      "type": "cds.String",
+                      "length": 4
+                    },
+                    "Amount": {
+                      "@EndUserText.label": "Importe",
+                      "type": "cds.Decimal",
+                      "precision": 23,
+                      "scale": 2
+                    }
+                  },
+                  "query": {
+                    "SELECT": {
+                      "from": {
+                        "ref": [
+                          "1TR_S4C_YY1_EJEMPLO"
+                        ],
+                        "as": "1TR_S4C_YY1_EJEMPLO"
+                      },
+                      "columns": [
+                        {
+                          "ref": [
+                            "1TR_S4C_YY1_EJEMPLO",
+                            "CompanyCode"
+                          ],
+                          "as": "CompanyCode"
+                        },
+                        {
+                          "ref": [
+                            "1TR_S4C_YY1_EJEMPLO",
+                            "FiscalYear"
+                          ],
+                          "as": "FiscalYear"
+                        },
+                        {
+                          "ref": [
+                            "1TR_S4C_YY1_EJEMPLO",
+                            "AmountInCompanyCodeCurrency"
+                          ],
+                          "as": "Amount"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "version": {
+                  "csn": "1.0"
+                },
+                "meta": {
+                  "creator": "View Editor",
+                  "kind": "sap.dwc.viewmodel"
+                },
+                "$version": "1.0",
+                "name": "2TRF_FI_EJEMPLO$TRF_TV_viewtransform1"
+              }
+            }
+          },
+          "target1": {
+            "component": "com.sap.dwc.target",
+            "metadata": {
+              "label": "2TR_FI_IMPORTES",
+              "x": 200,
+              "y": 12,
+              "height": 40,
+              "width": 120,
+              "config": {
+                "attributeMappings": [
+                  {
+                    "source": "CompanyCode",
+                    "target": "CompanyCode"
+                  },
+                  {
+                    "source": "FiscalYear",
+                    "target": "FiscalYear"
+                  },
+                  {
+                    "source": "Amount",
+                    "target": "Amount"
+                  }
+                ],
+                "definition": {
+                  "elements": {
+                    "CompanyCode": {
+                      "@EndUserText.label": "Sociedad",
+                      "type": "cds.String",
+                      "length": 4,
+                      "key": true
+                    },
+                    "FiscalYear": {
+                      "@EndUserText.label": "Ejercicio",
+                      "type": "cds.String",
+                      "length": 4,
+                      "key": true
+                    },
+                    "Amount": {
+                      "@EndUserText.label": "Importe",
+                      "type": "cds.Decimal",
+                      "precision": 23,
+                      "scale": 2,
+                      "key": false
+                    }
+                  },
+                  "kind": "entity",
+                  "@EndUserText.label": "2TR_FI_IMPORTES",
+                  "@DataWarehouse.enclosingObject": "2TR_FI_IMPORTES"
+                },
+                "name": "2TR_FI_IMPORTES",
+                "truncate": false
+              }
+            }
+          }
+        },
+        "groups": [],
+        "connections": [
+          {
+            "metadata": {
+              "points": "125,32 195,32"
+            },
+            "src": {
+              "port": "outTable",
+              "process": "viewtransform1"
+            },
+            "tgt": {
+              "port": "inTable",
+              "process": "target1"
+            }
+          }
+        ],
+        "inports": {},
+        "outports": {},
+        "parameters": {}
+      }
+    }
+  }
+}

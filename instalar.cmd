@@ -1,0 +1,102 @@
+@echo off
+REM Instala o actualiza los plugins del equipo SAP BDC (marketplace inetum-sap-bdc) en este PC.
+REM 1) Copia el marketplace a una carpeta LOCAL  2) lo registra en Claude Code  3) instala los plugins.
+REM Se ejecuta desde la carpeta descomprimida del zip. Para actualizar, descomprime el zip nuevo y vuelve a ejecutarlo.
+REM Despues de instalar, la carpeta descomprimida ya no hace falta.
+REM Uso: instalar.cmd                    -> instala en C:\Claude\plugins\inetum-sap-bdc
+REM      instalar.cmd <carpeta destino>  -> instala en otra carpeta local
+REM      instalar.cmd <destino> --solo-copiar   (pruebas: no toca Claude Code)
+setlocal EnableExtensions
+set "ORIGEN=%~dp0"
+if "%ORIGEN:~-1%"=="\" set "ORIGEN=%ORIGEN:~0,-1%"
+set "DESTINO=%~1"
+if "%DESTINO%"=="" set "DESTINO=C:\Claude\plugins\inetum-sap-bdc"
+
+echo.
+echo === Plugins SAP BDC de Inetum para Claude Code
+echo     Origen : %ORIGEN%
+echo     Destino: %DESTINO%
+echo.
+
+if not exist "%ORIGEN%\.claude-plugin\marketplace.json" (
+  echo [ERROR] No encuentro .claude-plugin\marketplace.json junto a este script.
+  echo         Descomprime el zip completo ^(no lo ejecutes desde dentro del zip^).
+  goto :fin_error
+)
+
+if /I "%ORIGEN%"=="%DESTINO%" (
+  echo Ya estas en la copia local: no hay nada que copiar.
+) else (
+  echo [1/3] Copiando a la carpeta local...
+  robocopy "%ORIGEN%" "%DESTINO%" /MIR /XD _publicar .git __pycache__ /XF *.pyc /R:2 /W:2 /NP /NJH /NJS /NFL /NDL >nul
+  if errorlevel 8 (
+    echo [ERROR] No se ha podido copiar. Descomprime el zip completo en una carpeta y ejecuta instalar.cmd desde ella.
+    goto :fin_error
+  )
+  echo       Copiado.
+)
+
+if /I "%~2"=="--solo-copiar" goto :fin_ok
+
+where claude >nul 2>nul
+if errorlevel 1 (
+  echo [ERROR] Claude Code no esta instalado en la terminal o no esta en el PATH.
+  echo         Instalalo desde PowerShell con:  irm https://claude.ai/install.ps1 ^| iex
+  echo         y vuelve a ejecutar este script en una ventana nueva.
+  goto :fin_error
+)
+
+echo [2/3] Registrando el marketplace...
+claude plugin marketplace list 2>nul | findstr /C:"inetum-sap-bdc" >nul
+if errorlevel 1 (
+  call claude plugin marketplace add "%DESTINO%"
+  if errorlevel 1 goto :fin_error
+) else (
+  call claude plugin marketplace update inetum-sap-bdc >nul 2>nul
+  echo       Ya estaba registrado: actualizado.
+)
+
+echo [3/3] Instalando plugins...
+claude plugin list 2>nul | findstr /C:"sap-bdc@inetum-sap-bdc" >nul
+if errorlevel 1 (
+  call claude plugin install sap-bdc@inetum-sap-bdc
+  if errorlevel 1 goto :fin_error
+) else (
+  call claude plugin update sap-bdc@inetum-sap-bdc >nul 2>nul
+  echo       sap-bdc ya estaba instalado: actualizado.
+)
+
+claude plugin list 2>nul | findstr /C:"sap-bdc-datos@inetum-sap-bdc" >nul
+if errorlevel 1 (
+  echo.
+  echo El plugin de datos permite a Claude consultar datos de inetum-bdc y de tenants de cliente.
+  echo Necesita Python 3.10+ y un OAuth Client "Technical User" en cada tenant.
+  choice /C SN /M "Instalar tambien el plugin de datos (sap-bdc-datos)"
+  if not errorlevel 2 (
+    call claude plugin install sap-bdc-datos@inetum-sap-bdc
+  )
+) else (
+  call claude plugin update sap-bdc-datos@inetum-sap-bdc >nul 2>nul
+  echo       sap-bdc-datos ya estaba instalado: actualizado.
+)
+
+set "PYDATOS=%USERPROFILE%\.claude\plugins\data\sap-bdc-datos-inetum-sap-bdc\.venv\Scripts\python.exe"
+if exist "%PYDATOS%" (
+  "%PYDATOS%" "%DESTINO%\plugins\sap-bdc-datos\herramientas\parche_cli_datasphere.py" >nul 2>nul
+  echo       Servidor de datos: parches al dia.
+)
+
+:fin_ok
+echo.
+echo === Listo.
+echo Siguiente paso: abre Claude Code en C:\Claude\tenants y escribe  /sap-bdc:init
+echo Si ya tenias una sesion abierta, escribe  /reload-plugins  o abre una nueva.
+echo Plugin de datos: credenciales con  /plugin configure sap-bdc-datos@inetum-sap-bdc  y despues  /sap-bdc-datos:configurar
+echo.
+pause
+exit /b 0
+
+:fin_error
+echo.
+pause
+exit /b 1

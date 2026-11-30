@@ -1,0 +1,199 @@
+{
+  "replicationflows": {
+    "1RF_S4C_YY1_EJEMPLO": {
+      "kind": "sap.dis.replicationflow",
+      "@EndUserText.label": "Replicación de una CDS de S/4HANA Cloud",
+      "contents": {
+        "description": "Replicación de una CDS de S/4HANA Cloud",
+        "sourceSystem": [
+          {
+            "connectionId": "S4CL_S4C",
+            "connectionType": "SAPS4HANACLOUD",
+            "container": "/CDS_EXTRACTION",
+            "maxConnections": 10,
+            "metadata": {}
+          }
+        ],
+        "targetSystem": [
+          {
+            "connectionId": "$DWC",
+            "connectionType": "HANA",
+            "container": "",
+            "maxConnections": 10,
+            "metadata": {
+              "connectionMetaschema": {
+                "sources": [
+                  "SAP"
+                ]
+              }
+            }
+          }
+        ],
+        "vTypes": {
+          "scalar": {
+            "string_2": {
+              "name": "string_2",
+              "description": "String(2)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 2
+            },
+            "string_4": {
+              "name": "string_4",
+              "description": "String(4)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 4
+            }
+          }
+        },
+        "replicationTasks": [
+          {
+            "name": "replicationtask1",
+            "loadType": "INITIAL",
+            "priority": 50,
+            "truncate": false,
+            "sourceObject": {
+              "name": "YY1_EJEMPLO_CDS",
+              "definition": {
+                "columns": [
+                  {
+                    "name": "SourceLedger",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_2",
+                    "key": true,
+                    "businessName": "Source ledger",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "Ledger",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_2",
+                    "key": true,
+                    "businessName": "Ledger in general ledger accounting",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "CompanyCode",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_4",
+                    "key": true,
+                    "businessName": "Company code",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "FiscalYear",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_4",
+                    "key": true,
+                    "businessName": "Fiscal year",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "AmountInCompanyCodeCurrency",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "com.sap.core.decfloat34",
+                    "businessName": "Amount in company code currency",
+                    "metadata": {}
+                  }
+                ],
+                "keys": [
+                  "SourceLedger",
+                  "Ledger",
+                  "CompanyCode",
+                  "FiscalYear"
+                ]
+              },
+              "metadata": {
+                "type": "tabular",
+                "isDeltaDisabled": true,
+                "invalidColumns": [
+                  "/1DH/OPERATION"
+                ]
+              }
+            },
+            "targetObject": {
+              "name": "1TR_S4C_YY1_EJEMPLO",
+              "definition": {
+                "columns": [
+                  {
+                    "name": "SourceLedger",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_2",
+                    "key": true,
+                    "businessName": "Source ledger",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "Ledger",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_2",
+                    "key": true,
+                    "businessName": "Ledger in general ledger accounting",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "CompanyCode",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_4",
+                    "key": true,
+                    "businessName": "Company code",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "FiscalYear",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_4",
+                    "key": true,
+                    "businessName": "Fiscal year",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "AmountInCompanyCodeCurrency",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "com.sap.core.decfloat34",
+                    "businessName": "Amount in company code currency",
+                    "metadata": {}
+                  }
+                ],
+                "keys": [
+                  "SourceLedger",
+                  "Ledger",
+                  "CompanyCode",
+                  "FiscalYear"
+                ]
+              },
+              "metadata": {
+                "isNew": false
+              },
+              "businessName": "1TR_S4C_YY1_EJEMPLO"
+            }
+          }
+        ],
+        "replicationTaskSetting": {
+          "hasSkipMappingCapability": true
+        },
+        "replicationFlowSetting": {
+          "ABAPcontentTypeDisabled": false,
+          "ABAPcontentType": "Native Type"
+        },
+        "deltaLoadTrigger": "ON_DELTA_INTERVAL"
+      },
+      "sources": {},
+      "targets": {
+        "1TR_S4C_YY1_EJEMPLO": {
+          "elements": {
+            "SourceLedger": {},
+            "Ledger": {},
+            "CompanyCode": {},
+            "FiscalYear": {},
+            "AmountInCompanyCodeCurrency": {}
+          }
+        }
+      },
+      "connections": {
+        "S4CL_S4C": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "definitions": {
+    "1TR_S4C_EJEMPLO": {
+      "kind": "entity",
+      "@EndUserText.label": "Tabla local de ejemplo",
+      "@ObjectModel.modelingPattern": {
+        "#": "DATA_STRUCTURE"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "DATA_STRUCTURE"
+        }
+      ],
+      "elements": {
+        "ID": {
+          "@EndUserText.label": "Identificador",
+          "type": "cds.String",
+          "length": 10,
+          "key": true,
+          "notNull": true
+        },
+        "Descripcion": {
+          "@EndUserText.label": "Descripción",
+          "type": "cds.String",
+          "length": 100
+        },
+        "Fecha": {
+          "@EndUserText.label": "Fecha",
+          "type": "cds.Date"
+        },
+        "Importe": {
+          "@EndUserText.label": "Importe",
+          "type": "cds.Decimal",
+          "precision": 13,
+          "scale": 2
+        },
+        "Moneda": {
+          "@EndUserText.label": "Moneda",
+          "type": "cds.String",
+          "length": 5
+        }
+      }
+    }
+  }
+}

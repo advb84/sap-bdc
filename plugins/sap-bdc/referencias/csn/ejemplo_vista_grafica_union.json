@@ -1,0 +1,172 @@
+{
+  "definitions": {
+    "2VR_FI_CATALOGO_TEXTOS": {
+      "kind": "entity",
+      "elements": {
+        "CODIGO": {
+          "@EndUserText.label": "Código",
+          "type": "cds.String",
+          "length": 4
+        },
+        "TEXTO": {
+          "@EndUserText.label": "Texto",
+          "type": "cds.String",
+          "length": 40
+        },
+        "OBJETO": {
+          "@EndUserText.label": "Objeto",
+          "type": "cds.String",
+          "length": 12
+        },
+        "IDIOMA": {
+          "@EndUserText.label": "Idioma",
+          "type": "cds.String",
+          "length": 1
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": {
+            "SET": {
+              "op": "union",
+              "all": true,
+              "args": [
+                {
+                  "SELECT": {
+                    "from": {
+                      "ref": [
+                        "0COMP_CODE_TEXT"
+                      ]
+                    },
+                    "columns": [
+                      {
+                        "as": "CODIGO",
+                        "ref": [
+                          "0COMP_CODE_TEXT",
+                          "BUKRS"
+                        ]
+                      },
+                      {
+                        "as": "TEXTO",
+                        "ref": [
+                          "0COMP_CODE_TEXT",
+                          "TXTMD"
+                        ]
+                      },
+                      {
+                        "as": "OBJETO",
+                        "val": "SOCIEDAD"
+                      },
+                      {
+                        "val": null,
+                        "as": "IDIOMA"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "SELECT": {
+                    "from": {
+                      "ref": [
+                        "0FM_AREA_TEXT"
+                      ]
+                    },
+                    "columns": [
+                      {
+                        "as": "CODIGO",
+                        "ref": [
+                          "0FM_AREA_TEXT",
+                          "FIKRS"
+                        ]
+                      },
+                      {
+                        "as": "TEXTO",
+                        "ref": [
+                          "0FM_AREA_TEXT",
+                          "TXTMD"
+                        ]
+                      },
+                      {
+                        "as": "OBJETO",
+                        "val": "ENTIDAD_CP"
+                      },
+                      {
+                        "as": "IDIOMA",
+                        "ref": [
+                          "0FM_AREA_TEXT",
+                          "LANGU"
+                        ]
+                      }
+                    ],
+                    "where": [
+                      {
+                        "ref": [
+                          "0FM_AREA_TEXT",
+                          "LANGU"
+                        ]
+                      },
+                      "=",
+                      {
+                        "val": "S"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "as": "Union 1"
+          },
+          "columns": [
+            {
+              "as": "CODIGO",
+              "ref": [
+                "Union 1",
+                "CODIGO"
+              ]
+            },
+            {
+              "as": "TEXTO",
+              "ref": [
+                "Union 1",
+                "TEXTO"
+              ]
+            },
+            {
+              "as": "OBJETO",
+              "ref": [
+                "Union 1",
+                "OBJETO"
+              ]
+            },
+            {
+              "as": "IDIOMA",
+              "ref": [
+                "Union 1",
+                "IDIOMA"
+              ]
+            }
+          ]
+        }
+      },
+      "@EndUserText.label": "Catálogo de textos (unión)",
+      "@ObjectModel.modelingPattern": {
+        "#": "DATA_STRUCTURE"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "DATA_STRUCTURE"
+        }
+      ],
+      "@DataWarehouse.consumption.external": true
+    }
+  },
+  "editorSettings": {
+    "2VR_FI_CATALOGO_TEXTOS": {
+      "editor": {
+        "lastModifier": "GRAPHICALVIEWBUILDER",
+        "default": "GRAPHICALVIEWBUILDER"
+      },
+      "uiModel": "{\"contents\":{\"dc944fa5-2a9c-4590-a115-ffa0fca95fca\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"CODIGO\",\"label\":\"Código\",\"newName\":\"CODIGO\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"isCalculated\":true},\"13040675-24de-4e2a-9207-04fb3cfa33c5\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TEXTO\",\"label\":\"Texto\",\"newName\":\"TEXTO\",\"indexOrder\":1,\"length\":40,\"precision\":0,\"scale\":0,\"isCalculated\":true},\"b7988273-10e3-4e6d-8679-89c1f1f93413\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"OBJETO\",\"label\":\"Objeto\",\"newName\":\"OBJETO\",\"indexOrder\":2,\"length\":12,\"precision\":0,\"scale\":0,\"expression\":\"\",\"isCalculated\":true},\"a65d74fe-f72b-49b1-b586-f175a5880aa6\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"IDIOMA\",\"label\":\"Idioma\",\"newName\":\"IDIOMA\",\"indexOrder\":3,\"length\":1,\"precision\":0,\"scale\":0,\"isCalculated\":true},\"741cc8f2-2569-48c6-8ef0-686dafd16efc\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"CODIGO\",\"label\":\"Código\",\"newName\":\"CODIGO\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"dc944fa5-2a9c-4590-a115-ffa0fca95fca\",\"expression\":\"\\\"CODIGO\\\"\",\"isCalculated\":true},\"9041323a-6778-411a-8a89-eacc35c8d41f\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TEXTO\",\"label\":\"Texto\",\"newName\":\"TEXTO\",\"indexOrder\":1,\"length\":40,\"precision\":0,\"scale\":0,\"successorElement\":\"13040675-24de-4e2a-9207-04fb3cfa33c5\",\"expression\":\"\\\"TEXTO\\\"\",\"isCalculated\":true},\"a1fea1b3-94a1-40fe-bd1e-df9643cde856\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"OBJETO\",\"label\":\"Objeto\",\"newName\":\"OBJETO\",\"indexOrder\":2,\"length\":12,\"precision\":0,\"scale\":0,\"successorElement\":\"b7988273-10e3-4e6d-8679-89c1f1f93413\",\"expression\":\"\\\"OBJETO\\\"\",\"isCalculated\":true},\"d1f97958-fa94-4e53-b203-9b689c209a1a\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"IDIOMA\",\"label\":\"Idioma\",\"newName\":\"IDIOMA\",\"indexOrder\":3,\"length\":1,\"precision\":0,\"scale\":0,\"successorElement\":\"a65d74fe-f72b-49b1-b586-f175a5880aa6\",\"expression\":\"\\\"IDIOMA\\\"\",\"isCalculated\":true},\"b472334f-ea83-4f38-a8e3-0944de4cf827\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"FIKRS\",\"label\":\"Código\",\"newName\":\"CODIGO\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"741cc8f2-2569-48c6-8ef0-686dafd16efc\",\"expression\":\"CODIGO\",\"isCalculated\":true,\"nativeDataType\":\"NVARCHAR\"},\"3c322f68-6e4c-43c1-98b2-55bc0c77056d\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"LANGU\",\"label\":\"Idioma\",\"newName\":\"IDIOMA\",\"indexOrder\":1,\"length\":1,\"precision\":0,\"scale\":0,\"successorElement\":\"d1f97958-fa94-4e53-b203-9b689c209a1a\",\"expression\":\"IDIOMA\",\"isCalculated\":true,\"nativeDataType\":\"NVARCHAR\"},\"c37beba1-d51b-4119-8665-68d8b889b11a\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TXTMD\",\"label\":\"Texto\",\"newName\":\"TEXTO\",\"indexOrder\":2,\"length\":40,\"precision\":0,\"scale\":0,\"successorElement\":\"9041323a-6778-411a-8a89-eacc35c8d41f\",\"expression\":\"TEXTO\",\"isCalculated\":true,\"nativeDataType\":\"NVARCHAR\"},\"e4ae657a-22ac-4201-9b88-f6bd865da745\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"OBJETO\",\"label\":\"Objeto\",\"newName\":\"OBJETO\",\"indexOrder\":3,\"length\":12,\"precision\":0,\"scale\":0,\"successorElement\":\"a1fea1b3-94a1-40fe-bd1e-df9643cde856\",\"expression\":\"'ENTIDAD_CP'\",\"isCalculated\":true},\"0b738b6c-0393-4b1e-be6d-fc08e2129bc1\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"FIKRS\",\"label\":\"Código\",\"newName\":\"CODIGO\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"b472334f-ea83-4f38-a8e3-0944de4cf827\",\"nativeDataType\":\"NVARCHAR\"},\"55f94b8c-7d40-49ff-909f-2f476d745fa7\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"LANGU\",\"label\":\"Idioma\",\"newName\":\"IDIOMA\",\"indexOrder\":1,\"length\":1,\"precision\":0,\"scale\":0,\"successorElement\":\"3c322f68-6e4c-43c1-98b2-55bc0c77056d\",\"nativeDataType\":\"NVARCHAR\"},\"9b7ae74b-cee3-4712-ab00-7de6afad1d02\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TXTMD\",\"label\":\"Texto\",\"newName\":\"TEXTO\",\"indexOrder\":2,\"length\":40,\"precision\":0,\"scale\":0,\"successorElement\":\"c37beba1-d51b-4119-8665-68d8b889b11a\",\"nativeDataType\":\"NVARCHAR\"},\"412029c0-02c1-4226-acd6-eba157fe7535\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"FIKRS\",\"label\":\"Entidad CP\",\"newName\":\"FIKRS\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"0b738b6c-0393-4b1e-be6d-fc08e2129bc1\",\"nativeDataType\":\"NVARCHAR\"},\"a48fc718-5438-42ab-94eb-bfc3c8530bf9\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"LANGU\",\"label\":\"Clave de idioma\",\"newName\":\"LANGU\",\"indexOrder\":1,\"length\":1,\"precision\":0,\"scale\":0,\"successorElement\":\"55f94b8c-7d40-49ff-909f-2f476d745fa7\",\"nativeDataType\":\"NVARCHAR\"},\"3fee6b6a-45a2-4acb-8630-49e6511f9ed8\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TXTMD\",\"label\":\"Descripción media\",\"newName\":\"TXTMD\",\"indexOrder\":2,\"length\":40,\"precision\":0,\"scale\":0,\"successorElement\":\"9b7ae74b-cee3-4712-ab00-7de6afad1d02\",\"nativeDataType\":\"NVARCHAR\"},\"6d3b5079-dacf-468f-8a15-9f40e1141bb7\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"FIKRS\",\"label\":\"Entidad CP\",\"newName\":\"FIKRS\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"412029c0-02c1-4226-acd6-eba157fe7535\",\"nativeDataType\":\"NVARCHAR\"},\"d4a067f0-de9f-40ee-b64a-573877abb053\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"LANGU\",\"label\":\"Clave de idioma\",\"newName\":\"LANGU\",\"indexOrder\":1,\"length\":1,\"precision\":0,\"scale\":0,\"successorElement\":\"a48fc718-5438-42ab-94eb-bfc3c8530bf9\",\"nativeDataType\":\"NVARCHAR\"},\"6e324461-6c6a-4b18-b2a9-5e5508e32159\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TXTMD\",\"label\":\"Descripción media\",\"newName\":\"TXTMD\",\"indexOrder\":2,\"length\":40,\"precision\":0,\"scale\":0,\"successorElement\":\"3fee6b6a-45a2-4acb-8630-49e6511f9ed8\",\"nativeDataType\":\"NVARCHAR\"},\"9d99c44e-7bbd-4942-89bb-19c3b4bb6763\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"BUKRS\",\"label\":\"Código\",\"newName\":\"CODIGO\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"741cc8f2-2569-48c6-8ef0-686dafd16efc\",\"expression\":\"CODIGO\",\"isCalculated\":true,\"nativeDataType\":\"NVARCHAR\"},\"d5df94fd-a854-4bee-b4d9-8b9b549afe11\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TXTMD\",\"label\":\"Texto\",\"newName\":\"TEXTO\",\"indexOrder\":1,\"length\":25,\"precision\":0,\"scale\":0,\"successorElement\":\"9041323a-6778-411a-8a89-eacc35c8d41f\",\"expression\":\"TEXTO\",\"isCalculated\":true,\"nativeDataType\":\"NVARCHAR\"},\"13dca3df-7273-4c4b-883c-7b51acb030b8\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"OBJETO\",\"label\":\"Objeto\",\"newName\":\"OBJETO\",\"indexOrder\":2,\"length\":12,\"precision\":0,\"scale\":0,\"successorElement\":\"a1fea1b3-94a1-40fe-bd1e-df9643cde856\",\"expression\":\"'SOCIEDAD'\",\"isCalculated\":true},\"d9c6e247-939c-44ed-b881-3d6226897753\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"BUKRS\",\"label\":\"Código\",\"newName\":\"CODIGO\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"9d99c44e-7bbd-4942-89bb-19c3b4bb6763\",\"nativeDataType\":\"NVARCHAR\"},\"9f8c9977-6e6e-4a6b-b196-3cc927fca8b3\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TXTMD\",\"label\":\"Texto\",\"newName\":\"TEXTO\",\"indexOrder\":1,\"length\":25,\"precision\":0,\"scale\":0,\"successorElement\":\"d5df94fd-a854-4bee-b4d9-8b9b549afe11\",\"nativeDataType\":\"NVARCHAR\"},\"83800b0c-54e7-4cd2-995a-634d5e826391\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"BUKRS\",\"label\":\"Sociedad\",\"newName\":\"BUKRS\",\"indexOrder\":0,\"length\":4,\"precision\":0,\"scale\":0,\"successorElement\":\"d9c6e247-939c-44ed-b881-3d6226897753\",\"nativeDataType\":\"NVARCHAR\"},\"950aab9a-e29e-4618-90b4-77bd1b374905\":{\"classDefinition\":\"sap.cdw.querybuilder.Element\",\"name\":\"TXTMD\",\"label\":\"Descripción media\",\"newName\":\"TXTMD\",\"indexOrder\":1,\"length\":25,\"precision\":0,\"scale\":0,\"successorElement\":\"9f8c9977-6e6e-4a6b-b196-3cc927fca8b3\",\"nativeDataType\":\"NVARCHAR\"},\"b81e6b8d-beaf-4310-8004-4fb3b2e974e3\":{\"classDefinition\":\"sap.cdw.querybuilder.Entity\",\"name\":\"0COMP_CODE_TEXT\",\"label\":\"Sociedad\",\"remote\":{\"connection\":\"SAP_ABAP_ORIGEN\",\"table\":\"SAPI.0COMP_CODE_TEXT\"},\"isPinToMemoryEnabled\":false,\"isAllowConsumption\":false,\"isHiddenInUi\":false,\"#objectStatus\":\"1\",\"elements\":{\"83800b0c-54e7-4cd2-995a-634d5e826391\":{\"name\":\"BUKRS\"},\"950aab9a-e29e-4618-90b4-77bd1b374905\":{\"name\":\"TXTMD\"}},\"successorNode\":\"83120db1-8f93-4236-a6f1-e9aaf1f81a35\"},\"83120db1-8f93-4236-a6f1-e9aaf1f81a35\":{\"classDefinition\":\"sap.cdw.querybuilder.RenameElements\",\"_isProjectionNode\":false,\"name\":\"Projection 1\",\"elements\":{\"d9c6e247-939c-44ed-b881-3d6226897753\":{\"name\":\"BUKRS\"},\"9f8c9977-6e6e-4a6b-b196-3cc927fca8b3\":{\"name\":\"TXTMD\"}},\"successorNode\":\"d451c46e-0693-4008-af43-7d48a0d7908a\"},\"d451c46e-0693-4008-af43-7d48a0d7908a\":{\"classDefinition\":\"sap.cdw.querybuilder.CalculatedElements\",\"name\":\"Calculated Columns 1\",\"elements\":{\"9d99c44e-7bbd-4942-89bb-19c3b4bb6763\":{\"name\":\"BUKRS\"},\"d5df94fd-a854-4bee-b4d9-8b9b549afe11\":{\"name\":\"TXTMD\"},\"13dca3df-7273-4c4b-883c-7b51acb030b8\":{\"name\":\"OBJETO\"}},\"successorNode\":\"fef62e86-f914-4d46-b944-6797254a7627\"},\"362d3196-ca41-48f8-a488-f6df89b8b110\":{\"classDefinition\":\"sap.cdw.querybuilder.Entity\",\"name\":\"0FM_AREA_TEXT\",\"label\":\"Entidad CP\",\"remote\":{\"connection\":\"SAP_ABAP_ORIGEN\",\"table\":\"SAPI.0FM_AREA_TEXT\"},\"isPinToMemoryEnabled\":false,\"isAllowConsumption\":false,\"isHiddenInUi\":false,\"#objectStatus\":\"1\",\"elements\":{\"6d3b5079-dacf-468f-8a15-9f40e1141bb7\":{\"name\":\"FIKRS\"},\"d4a067f0-de9f-40ee-b64a-573877abb053\":{\"name\":\"LANGU\"},\"6e324461-6c6a-4b18-b2a9-5e5508e32159\":{\"name\":\"TXTMD\"}},\"successorNode\":\"4e937f46-4a22-4aa4-aaf1-93d30a2fb002\"},\"4e937f46-4a22-4aa4-aaf1-93d30a2fb002\":{\"classDefinition\":\"sap.cdw.querybuilder.Filter\",\"condition\":\"LANGU = 'S'\",\"name\":\"Filter 1\",\"elements\":{\"412029c0-02c1-4226-acd6-eba157fe7535\":{\"name\":\"FIKRS\"},\"a48fc718-5438-42ab-94eb-bfc3c8530bf9\":{\"name\":\"LANGU\"},\"3fee6b6a-45a2-4acb-8630-49e6511f9ed8\":{\"name\":\"TXTMD\"}},\"successorNode\":\"c0b9a3e1-254e-4e63-a076-1170b94a9a20\"},\"c0b9a3e1-254e-4e63-a076-1170b94a9a20\":{\"classDefinition\":\"sap.cdw.querybuilder.RenameElements\",\"_isProjectionNode\":false,\"name\":\"Projection 2\",\"elements\":{\"0b738b6c-0393-4b1e-be6d-fc08e2129bc1\":{\"name\":\"FIKRS\"},\"55f94b8c-7d40-49ff-909f-2f476d745fa7\":{\"name\":\"LANGU\"},\"9b7ae74b-cee3-4712-ab00-7de6afad1d02\":{\"name\":\"TXTMD\"}},\"successorNode\":\"29caa279-0640-43f3-8f4e-d4e80659c08f\"},\"29caa279-0640-43f3-8f4e-d4e80659c08f\":{\"classDefinition\":\"sap.cdw.querybuilder.CalculatedElements\",\"name\":\"Calculated Columns 2\",\"elements\":{\"b472334f-ea83-4f38-a8e3-0944de4cf827\":{\"name\":\"FIKRS\"},\"3c322f68-6e4c-43c1-98b2-55bc0c77056d\":{\"name\":\"LANGU\"},\"c37beba1-d51b-4119-8665-68d8b889b11a\":{\"name\":\"TXTMD\"},\"e4ae657a-22ac-4201-9b88-f6bd865da745\":{\"name\":\"OBJETO\"}},\"successorNode\":\"fef62e86-f914-4d46-b944-6797254a7627\"},\"fef62e86-f914-4d46-b944-6797254a7627\":{\"classDefinition\":\"sap.cdw.querybuilder.Union\",\"isUnionAll\":true,\"name\":\"Union 1\",\"elements\":{\"741cc8f2-2569-48c6-8ef0-686dafd16efc\":{\"name\":\"CODIGO\"},\"9041323a-6778-411a-8a89-eacc35c8d41f\":{\"name\":\"TEXTO\"},\"a1fea1b3-94a1-40fe-bd1e-df9643cde856\":{\"name\":\"OBJETO\"},\"d1f97958-fa94-4e53-b203-9b689c209a1a\":{\"name\":\"IDIOMA\"}},\"successorNode\":\"ee945e39-c9b8-4c0f-ad57-2508cb1bd974\"},\"05d0d8ef-ccb0-46b9-bf38-ab7bd67aa7c9\":{\"classDefinition\":\"sap.cdw.querybuilder.Model\",\"name\":\"2VR_FI_CATALOGO_TEXTOS\",\"label\":\"Catálogo de textos (unión)\",\"modificationDate\":0,\"deploymentDate\":0,\"#objectStatus\":\"0\",\"output\":\"ee945e39-c9b8-4c0f-ad57-2508cb1bd974\",\"nodes\":{\"ee945e39-c9b8-4c0f-ad57-2508cb1bd974\":{\"name\":\"2VR_FI_CATALOGO_TEXTOS\"},\"b81e6b8d-beaf-4310-8004-4fb3b2e974e3\":{\"name\":\"0COMP_CODE_TEXT\"},\"83120db1-8f93-4236-a6f1-e9aaf1f81a35\":{\"name\":\"Projection 1\"},\"d451c46e-0693-4008-af43-7d48a0d7908a\":{\"name\":\"Calculated Columns 1\"},\"362d3196-ca41-48f8-a488-f6df89b8b110\":{\"name\":\"0FM_AREA_TEXT\"},\"4e937f46-4a22-4aa4-aaf1-93d30a2fb002\":{\"name\":\"Filter 1\"},\"c0b9a3e1-254e-4e63-a076-1170b94a9a20\":{\"name\":\"Projection 2\"},\"29caa279-0640-43f3-8f4e-d4e80659c08f\":{\"name\":\"Calculated Columns 2\"},\"fef62e86-f914-4d46-b944-6797254a7627\":{\"name\":\"Union 1\"}},\"diagrams\":{\"905f08ff-a9f4-49e5-802a-f2a0fb3beb30\":{}}},\"ee945e39-c9b8-4c0f-ad57-2508cb1bd974\":{\"classDefinition\":\"sap.cdw.querybuilder.Output\",\"name\":\"2VR_FI_CATALOGO_TEXTOS\",\"type\":\"graphicView\",\"isPinToMemoryEnabled\":false,\"isAllowConsumption\":true,\"modificationDate\":0,\"deploymentDate\":0,\"#objectStatus\":\"0\",\"elements\":{\"dc944fa5-2a9c-4590-a115-ffa0fca95fca\":{\"name\":\"CODIGO\"},\"13040675-24de-4e2a-9207-04fb3cfa33c5\":{\"name\":\"TEXTO\"},\"b7988273-10e3-4e6d-8679-89c1f1f93413\":{\"name\":\"OBJETO\"},\"a65d74fe-f72b-49b1-b586-f175a5880aa6\":{\"name\":\"IDIOMA\"}}},\"4363d5e0-ad33-4b9b-91eb-1c048d9621cc\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.EntitySymbol\",\"name\":\"Entity Symbol 1\",\"x\":-420,\"y\":-20,\"width\":160,\"height\":40,\"displayName\":\"Entity Symbol 1\",\"object\":\"b81e6b8d-beaf-4310-8004-4fb3b2e974e3\"},\"752427ce-79ee-4097-a825-793905da3596\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.RenameSymbol\",\"x\":-230,\"y\":-16,\"object\":\"83120db1-8f93-4236-a6f1-e9aaf1f81a35\"},\"9ccca217-373b-45e6-b7da-b6e56560790b\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.CalculatedSymbol\",\"x\":-80,\"y\":-16,\"object\":\"d451c46e-0693-4008-af43-7d48a0d7908a\"},\"30b5a861-5e61-4367-adbc-9871d9d3163d\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.EntitySymbol\",\"name\":\"Entity Symbol 2\",\"x\":-420,\"y\":70,\"width\":160,\"height\":40,\"displayName\":\"Entity Symbol 2\",\"object\":\"362d3196-ca41-48f8-a488-f6df89b8b110\"},\"50bee11b-56cf-4264-acf6-d4ff84e09946\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.FilterSymbol\",\"font\":\"bold 11px \\\"72\\\",\\\"72full\\\",Arial,Helvetica,sans-serif\",\"x\":-230,\"y\":74,\"object\":\"4e937f46-4a22-4aa4-aaf1-93d30a2fb002\"},\"97a59381-e41f-40aa-97cd-1116dec3e11c\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.RenameSymbol\",\"x\":-80,\"y\":74,\"object\":\"c0b9a3e1-254e-4e63-a076-1170b94a9a20\"},\"d4eca22f-1a7c-4857-95e8-d5b9148eec7a\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.CalculatedSymbol\",\"x\":70,\"y\":74,\"object\":\"29caa279-0640-43f3-8f4e-d4e80659c08f\"},\"fdc49e85-0e11-4a5f-8f89-0a264fe53288\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.UnionSymbol\",\"font\":\"bold 11px \\\"72\\\",\\\"72full\\\",Arial,Helvetica,sans-serif\",\"x\":220,\"y\":-16,\"object\":\"fef62e86-f914-4d46-b944-6797254a7627\"},\"cd14af0b-061c-4146-9bae-96a717800eab\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.OutputSymbol\",\"x\":330,\"y\":-20,\"width\":140,\"height\":40,\"object\":\"ee945e39-c9b8-4c0f-ad57-2508cb1bd974\"},\"3878450a-dd81-4473-87be-c73ca4740e93\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"-260,0 -245.0,0 -245.0,0 -230,0\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"4363d5e0-ad33-4b9b-91eb-1c048d9621cc\",\"targetSymbol\":\"752427ce-79ee-4097-a825-793905da3596\"},\"1ba87f7d-9f4e-4c1f-89a1-792d2ff13f52\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"-182,0 -131.0,0 -131.0,0 -80,0\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"752427ce-79ee-4097-a825-793905da3596\",\"targetSymbol\":\"9ccca217-373b-45e6-b7da-b6e56560790b\"},\"edf9e7eb-9510-4fce-aadf-e1a945541ba6\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"-32,0 94.0,0 94.0,0 220,0\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"9ccca217-373b-45e6-b7da-b6e56560790b\",\"targetSymbol\":\"fdc49e85-0e11-4a5f-8f89-0a264fe53288\"},\"9b072332-f4a4-4bcb-9020-9f64529ef8ed\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"-260,90 -245.0,90 -245.0,90 -230,90\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"30b5a861-5e61-4367-adbc-9871d9d3163d\",\"targetSymbol\":\"50bee11b-56cf-4264-acf6-d4ff84e09946\"},\"186f63cd-5997-4984-b2fd-b2c5d6f8166c\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"-182,90 -131.0,90 -131.0,90 -80,90\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"50bee11b-56cf-4264-acf6-d4ff84e09946\",\"targetSymbol\":\"97a59381-e41f-40aa-97cd-1116dec3e11c\"},\"c96605d0-a1fe-42e3-a383-3de0a7212173\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"-32,90 19.0,90 19.0,90 70,90\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"97a59381-e41f-40aa-97cd-1116dec3e11c\",\"targetSymbol\":\"d4eca22f-1a7c-4857-95e8-d5b9148eec7a\"},\"78a7ad47-e0f5-4782-bffe-797287d74a0a\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"118,90 169.0,90 169.0,0 220,0\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"d4eca22f-1a7c-4857-95e8-d5b9148eec7a\",\"targetSymbol\":\"fdc49e85-0e11-4a5f-8f89-0a264fe53288\"},\"86bfc3f5-e0c3-4ff0-8e6c-2938d79f5bb0\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.AssociationSymbol\",\"points\":\"268,0 299.0,0 299.0,0 330,0\",\"contentOffsetX\":5,\"contentOffsetY\":5,\"sourceSymbol\":\"fdc49e85-0e11-4a5f-8f89-0a264fe53288\",\"targetSymbol\":\"cd14af0b-061c-4146-9bae-96a717800eab\"},\"905f08ff-a9f4-49e5-802a-f2a0fb3beb30\":{\"classDefinition\":\"sap.cdw.querybuilder.ui.Diagram\",\"symbols\":{\"4363d5e0-ad33-4b9b-91eb-1c048d9621cc\":{\"name\":\"Entity Symbol 1\"},\"752427ce-79ee-4097-a825-793905da3596\":{},\"9ccca217-373b-45e6-b7da-b6e56560790b\":{},\"30b5a861-5e61-4367-adbc-9871d9d3163d\":{\"name\":\"Entity Symbol 2\"},\"50bee11b-56cf-4264-acf6-d4ff84e09946\":{},\"97a59381-e41f-40aa-97cd-1116dec3e11c\":{},\"d4eca22f-1a7c-4857-95e8-d5b9148eec7a\":{},\"fdc49e85-0e11-4a5f-8f89-0a264fe53288\":{},\"cd14af0b-061c-4146-9bae-96a717800eab\":{},\"3878450a-dd81-4473-87be-c73ca4740e93\":{},\"1ba87f7d-9f4e-4c1f-89a1-792d2ff13f52\":{},\"edf9e7eb-9510-4fce-aadf-e1a945541ba6\":{},\"9b072332-f4a4-4bcb-9020-9f64529ef8ed\":{},\"186f63cd-5997-4984-b2fd-b2c5d6f8166c\":{},\"c96605d0-a1fe-42e3-a383-3de0a7212173\":{},\"78a7ad47-e0f5-4782-bffe-797287d74a0a\":{},\"86bfc3f5-e0c3-4ff0-8e6c-2938d79f5bb0\":{}}}}}"
+    }
+  }
+}

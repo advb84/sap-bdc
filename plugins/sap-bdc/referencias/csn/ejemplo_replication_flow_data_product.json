@@ -1,0 +1,171 @@
+{
+  "replicationflows": {
+    "analytics.AbsenceManagement:v1.RepFlow": {
+      "kind": "sap.dis.replicationflow",
+      "contents": {
+        "sourceSystem": [
+          {
+            "connectionType": "BUSINESS_DATA_PRODUCT",
+            "connectionId": "SFCPART000000",
+            "container": "/_SYS_SAP_DSP_HANA_REMOTE_SOURCES%2FDWC_SFCPART000000.SFCPART000000%2Fsap.bdc.sf.analytics.AbsenceManagement:v1/absencemanagement",
+            "maxConnections": 10,
+            "metadata": {
+              "isSourceHDLFDeltashare": true,
+              "containerPathHDLFDeltashare": "/_SYS_SAP_DSP_HANA_REMOTE_SOURCES/DWC_SFCPART000000.SFCPART000000"
+            }
+          }
+        ],
+        "targetSystem": [
+          {
+            "connectionType": "HANA",
+            "connectionId": "$DWC",
+            "maxConnections": 10,
+            "container": "/SFCPART000000"
+          }
+        ],
+        "replicationTasks": [
+          {
+            "name": "$task_c393e9",
+            "priority": 50,
+            "loadType": "REPLICATE",
+            "truncate": true,
+            "sourceObject": {
+              "name": "AbsenceManagement",
+              "definition": {
+                "columns": [
+                  {
+                    "name": "assignmentId",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_255",
+                    "key": true
+                  },
+                  {
+                    "name": "absenceId",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_255",
+                    "key": true
+                  },
+                  {
+                    "name": "startDate",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "com.sap.core.date",
+                    "key": true
+                  },
+                  {
+                    "name": "absenceType",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_255"
+                  },
+                  {
+                    "name": "totalAbsenceDuration",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.decimal_34_1"
+                  }
+                ]
+              }
+            },
+            "targetObject": {
+              "name": "analytics.AbsenceManagement:v1.AbsenceManagement_Delta",
+              "definition": {
+                "columns": [
+                  {
+                    "name": "assignmentId",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_255",
+                    "key": true
+                  },
+                  {
+                    "name": "absenceId",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_255",
+                    "key": true
+                  },
+                  {
+                    "name": "startDate",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "com.sap.core.date",
+                    "key": true
+                  },
+                  {
+                    "name": "absenceType",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_255"
+                  },
+                  {
+                    "name": "totalAbsenceDuration",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.decimal_34_1"
+                  },
+                  {
+                    "name": "Change_Type",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_1"
+                  },
+                  {
+                    "name": "Change_Date",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "com.sap.core.timestamp"
+                  }
+                ]
+              },
+              "metadata": {
+                "isNew": false
+              },
+              "properties": {
+                "com.sap.datasuite.cdc.mode.column": "Change_Type",
+                "com.sap.datasuite.cdc.timestamp.column": "Change_Date",
+                "com.sap.datasuite.tableCategory": "DELTA"
+              }
+            },
+            "deltaCheckInterval": 3600
+          }
+        ],
+        "vTypes": {
+          "scalar": {
+            "string_255": {
+              "name": "string_255",
+              "description": "String(255)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 255
+            },
+            "decimal_34_1": {
+              "name": "decimal_34_1",
+              "description": "Decimal(34,1)",
+              "vflow.type": "scalar",
+              "template": "decimal",
+              "value.precision": 34,
+              "value.scale": 1
+            },
+            "string_1": {
+              "name": "string_1",
+              "description": "String(1)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 1
+            }
+          }
+        }
+      },
+      "@EndUserText.label": "analytics.AbsenceManagement RepFlow",
+      "sources": {},
+      "@DataWarehouse.contentImport.readOnly": true,
+      "targets": {
+        "analytics.AbsenceManagement:v1.AbsenceManagement_Delta": {
+          "elements": {
+            "assignmentId": {},
+            "absenceId": {},
+            "startDate": {},
+            "absenceType": {},
+            "totalAbsenceDuration": {},
+            "Change_Type": {},
+            "Change_Date": {}
+          }
+        }
+      },
+      "connections": {
+        "SFCPART000000": {}
+      }
+    }
+  }
+}

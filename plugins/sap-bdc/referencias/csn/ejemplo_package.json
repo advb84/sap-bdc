@@ -1,0 +1,15 @@
+{
+  "repositoryPackages": {
+    "FI_REAL_VS_PLAN": {
+      "requires": [],
+      "_kind": "repositoryPackage",
+      "_packageProperties": {
+        "@EndUserText.label": "Real frente a plan",
+        "purpose": "Objetos del desarrollo real frente a plan",
+        "contentDelivery": {
+          "semantic_version": "1.0.4"
+        }
+      }
+    }
+  }
+}

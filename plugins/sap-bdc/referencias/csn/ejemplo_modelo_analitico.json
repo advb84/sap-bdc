@@ -1,0 +1,806 @@
+{
+  "definitions": {
+    "5AM_FI_REAL_VS_PLAN": {
+      "kind": "entity",
+      "@EndUserText.label": "Real frente a plan",
+      "@ObjectModel.modelingPattern": {
+        "#": "ANALYTICAL_CUBE"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "ANALYTICAL_PROVIDER"
+        },
+        {
+          "#": "_DWC_AM_EDITABLE_DIMENSION_NAMES"
+        }
+      ],
+      "@DataWarehouse.editorType": {
+        "#": "DWCQueryModelEditor"
+      },
+      "@DataWarehouse.hanaCatalog.viewType": {
+        "#": "CALCULATION_VIEW"
+      },
+      "elements": {
+        "SourceLedger": {
+          "@EndUserText.label": "Source ledger"
+        },
+        "Ledger": {
+          "@EndUserText.label": "Ledger in general ledger accounting"
+        },
+        "CompanyCode": {
+          "@EndUserText.label": "Company code"
+        },
+        "FiscalYear": {
+          "@EndUserText.label": "Fiscal year"
+        },
+        "AccountingDocument": {
+          "@EndUserText.label": "Journal entry"
+        },
+        "FinancialPlanningReqTransSqnc": {
+          "@EndUserText.label": "Financial planning request transaction sequence number"
+        },
+        "FinancialPlanningDataPacket": {
+          "@EndUserText.label": "Financial planning data packet number"
+        },
+        "ActualPlanJournalEntryItem": {
+          "@EndUserText.label": "Actual plan journal entry item"
+        },
+        "FiscalPeriod": {
+          "@EndUserText.label": "Fiscal period"
+        },
+        "FiscalYearPeriod": {
+          "@EndUserText.label": "Fiscal year period"
+        },
+        "FiscalYearVariant": {
+          "@EndUserText.label": "Fiscal year variant"
+        },
+        "PostingDate": {
+          "@EndUserText.label": "Posting date"
+        },
+        "DocumentDate": {
+          "@EndUserText.label": "Journal entry date"
+        },
+        "ChartOfAccounts": {
+          "@EndUserText.label": "Chart of accounts"
+        },
+        "GLAccount": {
+          "@EndUserText.label": "G/l account"
+        },
+        "ControllingArea": {
+          "@EndUserText.label": "Controlling area"
+        },
+        "CostCenter": {
+          "@EndUserText.label": "Cost center"
+        },
+        "CostCenterCategory": {
+          "@EndUserText.label": "Cost center category"
+        },
+        "ProfitCenter": {
+          "@EndUserText.label": "Profit center"
+        },
+        "Customer": {
+          "@EndUserText.label": "Customer number"
+        },
+        "Supplier": {
+          "@EndUserText.label": "Supplier"
+        },
+        "BusinessTransactionType": {
+          "@EndUserText.label": "Business transaction type"
+        },
+        "CompanyCodeCurrency": {
+          "@EndUserText.label": "Company code currency"
+        },
+        "GlobalCurrency": {
+          "@EndUserText.label": "Global currency"
+        },
+        "TransactionCurrency": {
+          "@EndUserText.label": "Transaction currency"
+        },
+        "PlanningCategory": {
+          "@EndUserText.label": "Planning category"
+        },
+        "Segment": {
+          "@EndUserText.label": "Segment"
+        },
+        "FunctionalArea": {
+          "@EndUserText.label": "Functional area"
+        },
+        "OrderID": {
+          "@EndUserText.label": "Order"
+        },
+        "TipoDato": {
+          "@EndUserText.label": "Tipo de dato (REAL/PLAN)"
+        },
+        "ImporteRealCC": {
+          "@EndUserText.label": "Real (sociedad)",
+          "@AnalyticsDetails.measureType": {
+            "#": "BASE"
+          }
+        },
+        "ImportePlanCC": {
+          "@EndUserText.label": "Plan (sociedad)",
+          "@AnalyticsDetails.measureType": {
+            "#": "BASE"
+          }
+        },
+        "DesviacionCC": {
+          "@EndUserText.label": "Desviación Real-Plan (sociedad)",
+          "@AnalyticsDetails.measureType": {
+            "#": "BASE"
+          }
+        },
+        "ImporteRealGC": {
+          "@EndUserText.label": "Real (global)",
+          "@AnalyticsDetails.measureType": {
+            "#": "BASE"
+          }
+        },
+        "ImportePlanGC": {
+          "@EndUserText.label": "Plan (global)",
+          "@AnalyticsDetails.measureType": {
+            "#": "BASE"
+          }
+        },
+        "DesviacionGC": {
+          "@EndUserText.label": "Desviación Real-Plan (global)",
+          "@AnalyticsDetails.measureType": {
+            "#": "BASE"
+          }
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": {
+            "ref": [
+              "4VF_FI_REAL_VS_PLAN"
+            ],
+            "as": "4VF_FI_REAL_VS_PLAN"
+          },
+          "columns": [
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "SourceLedger"
+              ],
+              "as": "SourceLedger"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "Ledger"
+              ],
+              "as": "Ledger"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "CompanyCode"
+              ],
+              "as": "CompanyCode"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "FiscalYear"
+              ],
+              "as": "FiscalYear"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "AccountingDocument"
+              ],
+              "as": "AccountingDocument"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "FinancialPlanningReqTransSqnc"
+              ],
+              "as": "FinancialPlanningReqTransSqnc"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "FinancialPlanningDataPacket"
+              ],
+              "as": "FinancialPlanningDataPacket"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ActualPlanJournalEntryItem"
+              ],
+              "as": "ActualPlanJournalEntryItem"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "FiscalPeriod"
+              ],
+              "as": "FiscalPeriod"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "FiscalYearPeriod"
+              ],
+              "as": "FiscalYearPeriod"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "FiscalYearVariant"
+              ],
+              "as": "FiscalYearVariant"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "PostingDate"
+              ],
+              "as": "PostingDate"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "DocumentDate"
+              ],
+              "as": "DocumentDate"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ChartOfAccounts"
+              ],
+              "as": "ChartOfAccounts"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "GLAccount"
+              ],
+              "as": "GLAccount"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ControllingArea"
+              ],
+              "as": "ControllingArea"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "CostCenter"
+              ],
+              "as": "CostCenter"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "CostCenterCategory"
+              ],
+              "as": "CostCenterCategory"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ProfitCenter"
+              ],
+              "as": "ProfitCenter"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "Customer"
+              ],
+              "as": "Customer"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "Supplier"
+              ],
+              "as": "Supplier"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "BusinessTransactionType"
+              ],
+              "as": "BusinessTransactionType"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "CompanyCodeCurrency"
+              ],
+              "as": "CompanyCodeCurrency"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "GlobalCurrency"
+              ],
+              "as": "GlobalCurrency"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "TransactionCurrency"
+              ],
+              "as": "TransactionCurrency"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "PlanningCategory"
+              ],
+              "as": "PlanningCategory"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "Segment"
+              ],
+              "as": "Segment"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "FunctionalArea"
+              ],
+              "as": "FunctionalArea"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "OrderID"
+              ],
+              "as": "OrderID"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "TipoDato"
+              ],
+              "as": "TipoDato"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ImporteRealCC"
+              ],
+              "as": "ImporteRealCC"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ImportePlanCC"
+              ],
+              "as": "ImportePlanCC"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "DesviacionCC"
+              ],
+              "as": "DesviacionCC"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ImporteRealGC"
+              ],
+              "as": "ImporteRealGC"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "ImportePlanGC"
+              ],
+              "as": "ImportePlanGC"
+            },
+            {
+              "ref": [
+                "4VF_FI_REAL_VS_PLAN",
+                "DesviacionGC"
+              ],
+              "as": "DesviacionGC"
+            }
+          ],
+          "mixin": {}
+        }
+      }
+    }
+  },
+  "businessLayerDefinitions": {
+    "5AM_FI_REAL_VS_PLAN": {
+      "identifier": {
+        "key": "5AM_FI_REAL_VS_PLAN"
+      },
+      "text": "Real vs Plan (FI)",
+      "sourceModel": {
+        "factSources": {
+          "4VF_FI_REAL_VS_PLAN": {
+            "text": "4VF_FI_REAL_VS_PLAN",
+            "dataEntity": {
+              "key": "4VF_FI_REAL_VS_PLAN"
+            }
+          }
+        },
+        "dimensionSources": {}
+      },
+      "exposedAssociations": {},
+      "attributes": {
+        "SourceLedger": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "SourceLedger"
+            }
+          },
+          "text": "Source ledger",
+          "duplicated": false
+        },
+        "Ledger": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "Ledger"
+            }
+          },
+          "text": "Ledger in general ledger accounting",
+          "duplicated": false
+        },
+        "CompanyCode": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "CompanyCode"
+            }
+          },
+          "text": "Company code",
+          "duplicated": false
+        },
+        "FiscalYear": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "FiscalYear"
+            }
+          },
+          "text": "Fiscal year",
+          "duplicated": false
+        },
+        "AccountingDocument": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "AccountingDocument"
+            }
+          },
+          "text": "Journal entry",
+          "duplicated": false
+        },
+        "FinancialPlanningReqTransSqnc": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "FinancialPlanningReqTransSqnc"
+            }
+          },
+          "text": "Financial planning request transaction sequence number",
+          "duplicated": false
+        },
+        "FinancialPlanningDataPacket": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "FinancialPlanningDataPacket"
+            }
+          },
+          "text": "Financial planning data packet number",
+          "duplicated": false
+        },
+        "ActualPlanJournalEntryItem": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ActualPlanJournalEntryItem"
+            }
+          },
+          "text": "Actual plan journal entry item",
+          "duplicated": false
+        },
+        "FiscalPeriod": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "FiscalPeriod"
+            }
+          },
+          "text": "Fiscal period",
+          "duplicated": false
+        },
+        "FiscalYearPeriod": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "FiscalYearPeriod"
+            }
+          },
+          "text": "Fiscal year period",
+          "duplicated": false
+        },
+        "FiscalYearVariant": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "FiscalYearVariant"
+            }
+          },
+          "text": "Fiscal year variant",
+          "duplicated": false
+        },
+        "PostingDate": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "PostingDate"
+            }
+          },
+          "text": "Posting date",
+          "duplicated": false
+        },
+        "DocumentDate": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "DocumentDate"
+            }
+          },
+          "text": "Journal entry date",
+          "duplicated": false
+        },
+        "ChartOfAccounts": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ChartOfAccounts"
+            }
+          },
+          "text": "Chart of accounts",
+          "duplicated": false
+        },
+        "GLAccount": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "GLAccount"
+            }
+          },
+          "text": "G/l account",
+          "duplicated": false
+        },
+        "ControllingArea": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ControllingArea"
+            }
+          },
+          "text": "Controlling area",
+          "duplicated": false
+        },
+        "CostCenter": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "CostCenter"
+            }
+          },
+          "text": "Cost center",
+          "duplicated": false
+        },
+        "CostCenterCategory": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "CostCenterCategory"
+            }
+          },
+          "text": "Cost center category",
+          "duplicated": false
+        },
+        "ProfitCenter": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ProfitCenter"
+            }
+          },
+          "text": "Profit center",
+          "duplicated": false
+        },
+        "Customer": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "Customer"
+            }
+          },
+          "text": "Customer number",
+          "duplicated": false
+        },
+        "Supplier": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "Supplier"
+            }
+          },
+          "text": "Supplier",
+          "duplicated": false
+        },
+        "BusinessTransactionType": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "BusinessTransactionType"
+            }
+          },
+          "text": "Business transaction type",
+          "duplicated": false
+        },
+        "CompanyCodeCurrency": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "CompanyCodeCurrency"
+            }
+          },
+          "text": "Company code currency",
+          "duplicated": false
+        },
+        "GlobalCurrency": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "GlobalCurrency"
+            }
+          },
+          "text": "Global currency",
+          "duplicated": false
+        },
+        "TransactionCurrency": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "TransactionCurrency"
+            }
+          },
+          "text": "Transaction currency",
+          "duplicated": false
+        },
+        "PlanningCategory": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "PlanningCategory"
+            }
+          },
+          "text": "Planning category",
+          "duplicated": false
+        },
+        "Segment": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "Segment"
+            }
+          },
+          "text": "Segment",
+          "duplicated": false
+        },
+        "FunctionalArea": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "FunctionalArea"
+            }
+          },
+          "text": "Functional area",
+          "duplicated": false
+        },
+        "OrderID": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "OrderID"
+            }
+          },
+          "text": "Order",
+          "duplicated": false
+        },
+        "TipoDato": {
+          "attributeType": "AnalyticModelAttributeType.FactSourceAttribute",
+          "attributeMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "TipoDato"
+            }
+          },
+          "text": "Tipo de dato (REAL/PLAN)",
+          "duplicated": false
+        }
+      },
+      "measures": {
+        "ImporteRealCC": {
+          "measureType": "AnalyticModelMeasureType.FactSourceMeasure",
+          "measureMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ImporteRealCC"
+            }
+          },
+          "text": "Real (sociedad)",
+          "isAuxiliary": false
+        },
+        "ImportePlanCC": {
+          "measureType": "AnalyticModelMeasureType.FactSourceMeasure",
+          "measureMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ImportePlanCC"
+            }
+          },
+          "text": "Plan (sociedad)",
+          "isAuxiliary": false
+        },
+        "DesviacionCC": {
+          "measureType": "AnalyticModelMeasureType.FactSourceMeasure",
+          "measureMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "DesviacionCC"
+            }
+          },
+          "text": "Desviación Real-Plan (sociedad)",
+          "isAuxiliary": false
+        },
+        "ImporteRealGC": {
+          "measureType": "AnalyticModelMeasureType.FactSourceMeasure",
+          "measureMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ImporteRealGC"
+            }
+          },
+          "text": "Real (global)",
+          "isAuxiliary": false
+        },
+        "ImportePlanGC": {
+          "measureType": "AnalyticModelMeasureType.FactSourceMeasure",
+          "measureMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "ImportePlanGC"
+            }
+          },
+          "text": "Plan (global)",
+          "isAuxiliary": false
+        },
+        "DesviacionGC": {
+          "measureType": "AnalyticModelMeasureType.FactSourceMeasure",
+          "measureMapping": {
+            "4VF_FI_REAL_VS_PLAN": {
+              "key": "DesviacionGC"
+            }
+          },
+          "text": "Desviación Real-Plan (global)",
+          "isAuxiliary": false
+        }
+      },
+      "crossCalculations": {},
+      "version": "1.7.4",
+      "supportedCapabilities": {},
+      "variables": {}
+    }
+  }
+}

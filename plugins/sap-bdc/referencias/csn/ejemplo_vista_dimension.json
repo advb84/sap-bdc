@@ -1,0 +1,129 @@
+{
+  "definitions": {
+    "2VD_FI_CENTRO_COSTE": {
+      "kind": "entity",
+      "@EndUserText.label": "Centro de coste",
+      "@ObjectModel.modelingPattern": {
+        "#": "ANALYTICAL_DIMENSION"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "ANALYTICAL_DIMENSION"
+        }
+      ],
+      "@DataWarehouse.consumption.external": false,
+      "@Hierarchy.parentChild": [
+        {
+          "name": "CentroCosteJerarquia",
+          "label": "Jerarquía de centros de coste",
+          "recurse": {
+            "parent": [
+              {
+                "=": "ParentCostCenter"
+              }
+            ],
+            "child": [
+              {
+                "=": "CostCenter"
+              }
+            ]
+          }
+        }
+      ],
+      "elements": {
+        "CostCenter": {
+          "@EndUserText.label": "Centro de coste",
+          "type": "cds.String",
+          "length": 10,
+          "key": true,
+          "notNull": true,
+          "@ObjectModel.text.association": {
+            "=": "_Texto"
+          }
+        },
+        "ParentCostCenter": {
+          "@EndUserText.label": "Centro de coste superior",
+          "type": "cds.String",
+          "length": 10
+        },
+        "CostCenterCategory": {
+          "@EndUserText.label": "Tipo de centro de coste",
+          "type": "cds.String",
+          "length": 1
+        },
+        "_Texto": {
+          "type": "cds.Association",
+          "@EndUserText.label": "Textos del centro de coste",
+          "on": [
+            {
+              "ref": [
+                "CostCenter"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "_Texto",
+                "CostCenter"
+              ]
+            }
+          ],
+          "target": "2VT_FI_CENTRO_COSTE"
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": {
+            "ref": [
+              "1TR_S4C_CENTRO_COSTE"
+            ]
+          },
+          "columns": [
+            {
+              "ref": [
+                "CostCenter"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "ParentCostCenter"
+              ]
+            },
+            {
+              "ref": [
+                "CostCenterCategory"
+              ]
+            },
+            {
+              "ref": [
+                "_Texto"
+              ]
+            }
+          ],
+          "mixin": {
+            "_Texto": {
+              "type": "cds.Association",
+              "target": "2VT_FI_CENTRO_COSTE",
+              "on": [
+                {
+                  "ref": [
+                    "$projection",
+                    "CostCenter"
+                  ]
+                },
+                "=",
+                {
+                  "ref": [
+                    "_Texto",
+                    "CostCenter"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

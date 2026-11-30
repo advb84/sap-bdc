@@ -1,0 +1,17 @@
+{
+  "description": "Mantiene aplicados los parches del equipo en el servidor MCP de SAP Datasphere al empezar cada sesión",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/herramientas/autoparche.ps1\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,624 @@
+{
+  "definitions": {
+    "4VF_FI_REAL_VS_PLAN": {
+      "kind": "entity",
+      "@EndUserText.label": "Real frente a plan hechos ledger 0L",
+      "@ObjectModel.modelingPattern": {
+        "#": "ANALYTICAL_FACT"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "ANALYTICAL_FACT"
+        }
+      ],
+      "@DataWarehouse.consumption.external": true,
+      "@DataWarehouse.sqlEditor.query": "SELECT\n    \"SourceLedger\",\n    \"Ledger\",\n    \"CompanyCode\",\n    \"FiscalYear\",\n    \"AccountingDocument\",\n    \"FinancialPlanningReqTransSqnc\",\n    \"FinancialPlanningDataPacket\",\n    \"ActualPlanJournalEntryItem\",\n    \"FiscalPeriod\",\n    \"FiscalYearPeriod\",\n    \"FiscalYearVariant\",\n    \"PostingDate\",\n    \"DocumentDate\",\n    \"ChartOfAccounts\",\n    \"GLAccount\",\n    \"ControllingArea\",\n    \"CostCenter\",\n    \"CostCenterCategory\",\n    \"ProfitCenter\",\n    \"Customer\",\n    \"Supplier\",\n    \"BusinessTransactionType\",\n    \"CompanyCodeCurrency\",\n    \"GlobalCurrency\",\n    \"TransactionCurrency\",\n    \"/SAP/1_PLANNINGCATEGORY\" AS \"PlanningCategory\",\n    \"/SAP/1_SEGMENT\" AS \"Segment\",\n    \"/SAP/1_FUNCTIONALAREA\" AS \"FunctionalArea\",\n    \"/SAP/1_ORDERID\" AS \"OrderID\",\n    CASE WHEN \"SourceLedger\" = '' THEN 'PLAN' ELSE 'REAL' END AS \"TipoDato\",\n    CASE WHEN \"SourceLedger\" <> '' THEN \"AmountInCompanyCodeCurrency\" ELSE 0 END AS \"ImporteRealCC\",\n    CASE WHEN \"SourceLedger\" = '' THEN \"AmountInCompanyCodeCurrency\" ELSE 0 END AS \"ImportePlanCC\",\n    CASE WHEN \"SourceLedger\" = '' THEN 0 - \"AmountInCompanyCodeCurrency\" ELSE \"AmountInCompanyCodeCurrency\" END AS \"DesviacionCC\",\n    CASE WHEN \"SourceLedger\" <> '' THEN \"AmountInGlobalCurrency\" ELSE 0 END AS \"ImporteRealGC\",\n    CASE WHEN \"SourceLedger\" = '' THEN \"AmountInGlobalCurrency\" ELSE 0 END AS \"ImportePlanGC\",\n    CASE WHEN \"SourceLedger\" = '' THEN 0 - \"AmountInGlobalCurrency\" ELSE \"AmountInGlobalCurrency\" END AS \"DesviacionGC\"\nFROM \"3VF_CO_COSTES_REAL_PLAN\"\nWHERE \"Ledger\" = '0L'",
+      "elements": {
+        "SourceLedger": {
+          "@EndUserText.label": "Source ledger",
+          "type": "cds.String",
+          "length": 2,
+          "key": true
+        },
+        "Ledger": {
+          "@EndUserText.label": "Ledger in general ledger accounting",
+          "type": "cds.String",
+          "length": 2,
+          "key": true
+        },
+        "CompanyCode": {
+          "@EndUserText.label": "Company code",
+          "type": "cds.String",
+          "length": 4,
+          "key": true
+        },
+        "FiscalYear": {
+          "@EndUserText.label": "Fiscal year",
+          "type": "cds.String",
+          "length": 4,
+          "key": true
+        },
+        "AccountingDocument": {
+          "@EndUserText.label": "Journal entry",
+          "type": "cds.String",
+          "length": 10,
+          "key": true
+        },
+        "FinancialPlanningReqTransSqnc": {
+          "@EndUserText.label": "Financial planning request transaction sequence number",
+          "type": "cds.String",
+          "length": 23,
+          "key": true
+        },
+        "FinancialPlanningDataPacket": {
+          "@EndUserText.label": "Financial planning data packet number",
+          "type": "cds.String",
+          "length": 6,
+          "key": true
+        },
+        "ActualPlanJournalEntryItem": {
+          "@EndUserText.label": "Actual plan journal entry item",
+          "type": "cds.String",
+          "length": 12,
+          "key": true
+        },
+        "FiscalPeriod": {
+          "@EndUserText.label": "Fiscal period",
+          "type": "cds.String",
+          "length": 3
+        },
+        "FiscalYearPeriod": {
+          "@EndUserText.label": "Fiscal year period",
+          "type": "cds.String",
+          "length": 7
+        },
+        "FiscalYearVariant": {
+          "@EndUserText.label": "Fiscal year variant",
+          "type": "cds.String",
+          "length": 2
+        },
+        "PostingDate": {
+          "@EndUserText.label": "Posting date",
+          "type": "cds.String",
+          "length": 8
+        },
+        "DocumentDate": {
+          "@EndUserText.label": "Journal entry date",
+          "type": "cds.String",
+          "length": 8
+        },
+        "ChartOfAccounts": {
+          "@EndUserText.label": "Chart of accounts",
+          "type": "cds.String",
+          "length": 4
+        },
+        "GLAccount": {
+          "@EndUserText.label": "G/l account",
+          "type": "cds.String",
+          "length": 10
+        },
+        "ControllingArea": {
+          "@EndUserText.label": "Controlling area",
+          "type": "cds.String",
+          "length": 4
+        },
+        "CostCenter": {
+          "@EndUserText.label": "Cost center",
+          "type": "cds.String",
+          "length": 10
+        },
+        "CostCenterCategory": {
+          "@EndUserText.label": "Cost center category",
+          "type": "cds.String",
+          "length": 1
+        },
+        "ProfitCenter": {
+          "@EndUserText.label": "Profit center",
+          "type": "cds.String",
+          "length": 10
+        },
+        "Customer": {
+          "@EndUserText.label": "Customer number",
+          "type": "cds.String",
+          "length": 10
+        },
+        "Supplier": {
+          "@EndUserText.label": "Supplier",
+          "type": "cds.String",
+          "length": 10
+        },
+        "BusinessTransactionType": {
+          "@EndUserText.label": "Business transaction type",
+          "type": "cds.String",
+          "length": 4
+        },
+        "CompanyCodeCurrency": {
+          "@EndUserText.label": "Company code currency",
+          "type": "cds.String",
+          "length": 5
+        },
+        "GlobalCurrency": {
+          "@EndUserText.label": "Global currency",
+          "type": "cds.String",
+          "length": 5
+        },
+        "TransactionCurrency": {
+          "@EndUserText.label": "Transaction currency",
+          "type": "cds.String",
+          "length": 5
+        },
+        "PlanningCategory": {
+          "@EndUserText.label": "Planning category",
+          "type": "cds.String",
+          "length": 10
+        },
+        "Segment": {
+          "@EndUserText.label": "Segment",
+          "type": "cds.String",
+          "length": 10
+        },
+        "FunctionalArea": {
+          "@EndUserText.label": "Functional area",
+          "type": "cds.String",
+          "length": 16
+        },
+        "OrderID": {
+          "@EndUserText.label": "Order",
+          "type": "cds.String",
+          "length": 12
+        },
+        "TipoDato": {
+          "@EndUserText.label": "Tipo de dato (REAL/PLAN)",
+          "type": "cds.String",
+          "length": 4
+        },
+        "ImporteRealCC": {
+          "@EndUserText.label": "Real (sociedad)",
+          "type": "cds.Decimal",
+          "precision": 13,
+          "scale": 2,
+          "@Analytics.measure": true,
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        },
+        "ImportePlanCC": {
+          "@EndUserText.label": "Plan (sociedad)",
+          "type": "cds.Decimal",
+          "precision": 13,
+          "scale": 2,
+          "@Analytics.measure": true,
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        },
+        "DesviacionCC": {
+          "@EndUserText.label": "Desviación Real-Plan (sociedad)",
+          "type": "cds.Decimal",
+          "precision": 13,
+          "scale": 2,
+          "@Analytics.measure": true,
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        },
+        "ImporteRealGC": {
+          "@EndUserText.label": "Real (global)",
+          "type": "cds.Decimal",
+          "precision": 13,
+          "scale": 2,
+          "@Analytics.measure": true,
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        },
+        "ImportePlanGC": {
+          "@EndUserText.label": "Plan (global)",
+          "type": "cds.Decimal",
+          "precision": 13,
+          "scale": 2,
+          "@Analytics.measure": true,
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        },
+        "DesviacionGC": {
+          "@EndUserText.label": "Desviación Real-Plan (global)",
+          "type": "cds.Decimal",
+          "precision": 13,
+          "scale": 2,
+          "@Analytics.measure": true,
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": {
+            "ref": [
+              "3VF_CO_COSTES_REAL_PLAN"
+            ]
+          },
+          "columns": [
+            {
+              "ref": [
+                "SourceLedger"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "Ledger"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "CompanyCode"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "FiscalYear"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "AccountingDocument"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "FinancialPlanningReqTransSqnc"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "FinancialPlanningDataPacket"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "ActualPlanJournalEntryItem"
+              ],
+              "key": true
+            },
+            {
+              "ref": [
+                "FiscalPeriod"
+              ]
+            },
+            {
+              "ref": [
+                "FiscalYearPeriod"
+              ]
+            },
+            {
+              "ref": [
+                "FiscalYearVariant"
+              ]
+            },
+            {
+              "ref": [
+                "PostingDate"
+              ]
+            },
+            {
+              "ref": [
+                "DocumentDate"
+              ]
+            },
+            {
+              "ref": [
+                "ChartOfAccounts"
+              ]
+            },
+            {
+              "ref": [
+                "GLAccount"
+              ]
+            },
+            {
+              "ref": [
+                "ControllingArea"
+              ]
+            },
+            {
+              "ref": [
+                "CostCenter"
+              ]
+            },
+            {
+              "ref": [
+                "CostCenterCategory"
+              ]
+            },
+            {
+              "ref": [
+                "ProfitCenter"
+              ]
+            },
+            {
+              "ref": [
+                "Customer"
+              ]
+            },
+            {
+              "ref": [
+                "Supplier"
+              ]
+            },
+            {
+              "ref": [
+                "BusinessTransactionType"
+              ]
+            },
+            {
+              "ref": [
+                "CompanyCodeCurrency"
+              ]
+            },
+            {
+              "ref": [
+                "GlobalCurrency"
+              ]
+            },
+            {
+              "ref": [
+                "TransactionCurrency"
+              ]
+            },
+            {
+              "ref": [
+                "/SAP/1_PLANNINGCATEGORY"
+              ],
+              "as": "PlanningCategory"
+            },
+            {
+              "ref": [
+                "/SAP/1_SEGMENT"
+              ],
+              "as": "Segment"
+            },
+            {
+              "ref": [
+                "/SAP/1_FUNCTIONALAREA"
+              ],
+              "as": "FunctionalArea"
+            },
+            {
+              "ref": [
+                "/SAP/1_ORDERID"
+              ],
+              "as": "OrderID"
+            },
+            {
+              "xpr": [
+                "case",
+                "when",
+                {
+                  "ref": [
+                    "SourceLedger"
+                  ]
+                },
+                "=",
+                {
+                  "val": ""
+                },
+                "then",
+                {
+                  "val": "PLAN"
+                },
+                "else",
+                {
+                  "val": "REAL"
+                },
+                "end"
+              ],
+              "as": "TipoDato"
+            },
+            {
+              "xpr": [
+                "case",
+                "when",
+                {
+                  "ref": [
+                    "SourceLedger"
+                  ]
+                },
+                "<>",
+                {
+                  "val": ""
+                },
+                "then",
+                {
+                  "ref": [
+                    "AmountInCompanyCodeCurrency"
+                  ]
+                },
+                "else",
+                {
+                  "val": 0
+                },
+                "end"
+              ],
+              "as": "ImporteRealCC"
+            },
+            {
+              "xpr": [
+                "case",
+                "when",
+                {
+                  "ref": [
+                    "SourceLedger"
+                  ]
+                },
+                "=",
+                {
+                  "val": ""
+                },
+                "then",
+                {
+                  "ref": [
+                    "AmountInCompanyCodeCurrency"
+                  ]
+                },
+                "else",
+                {
+                  "val": 0
+                },
+                "end"
+              ],
+              "as": "ImportePlanCC"
+            },
+            {
+              "xpr": [
+                "case",
+                "when",
+                {
+                  "ref": [
+                    "SourceLedger"
+                  ]
+                },
+                "=",
+                {
+                  "val": ""
+                },
+                "then",
+                {
+                  "xpr": [
+                    {
+                      "val": 0
+                    },
+                    "-",
+                    {
+                      "ref": [
+                        "AmountInCompanyCodeCurrency"
+                      ]
+                    }
+                  ]
+                },
+                "else",
+                {
+                  "ref": [
+                    "AmountInCompanyCodeCurrency"
+                  ]
+                },
+                "end"
+              ],
+              "as": "DesviacionCC"
+            },
+            {
+              "xpr": [
+                "case",
+                "when",
+                {
+                  "ref": [
+                    "SourceLedger"
+                  ]
+                },
+                "<>",
+                {
+                  "val": ""
+                },
+                "then",
+                {
+                  "ref": [
+                    "AmountInGlobalCurrency"
+                  ]
+                },
+                "else",
+                {
+                  "val": 0
+                },
+                "end"
+              ],
+              "as": "ImporteRealGC"
+            },
+            {
+              "xpr": [
+                "case",
+                "when",
+                {
+                  "ref": [
+                    "SourceLedger"
+                  ]
+                },
+                "=",
+                {
+                  "val": ""
+                },
+                "then",
+                {
+                  "ref": [
+                    "AmountInGlobalCurrency"
+                  ]
+                },
+                "else",
+                {
+                  "val": 0
+                },
+                "end"
+              ],
+              "as": "ImportePlanGC"
+            },
+            {
+              "xpr": [
+                "case",
+                "when",
+                {
+                  "ref": [
+                    "SourceLedger"
+                  ]
+                },
+                "=",
+                {
+                  "val": ""
+                },
+                "then",
+                {
+                  "xpr": [
+                    {
+                      "val": 0
+                    },
+                    "-",
+                    {
+                      "ref": [
+                        "AmountInGlobalCurrency"
+                      ]
+                    }
+                  ]
+                },
+                "else",
+                {
+                  "ref": [
+                    "AmountInGlobalCurrency"
+                  ]
+                },
+                "end"
+              ],
+              "as": "DesviacionGC"
+            }
+          ],
+          "where": [
+            {
+              "ref": [
+                "Ledger"
+              ]
+            },
+            "=",
+            {
+              "val": "0L"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

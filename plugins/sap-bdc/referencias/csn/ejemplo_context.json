@@ -1,0 +1,10 @@
+{
+  "definitions": {
+    "fi.ejemplo": {
+      "kind": "context",
+      "@DataWarehouse.csnContext.Type": {
+        "#": "NAMESPACE"
+      }
+    }
+  }
+}
