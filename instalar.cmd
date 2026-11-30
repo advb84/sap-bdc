@@ -53,6 +53,7 @@ if errorlevel 1 (
   if errorlevel 1 goto :fin_error
 ) else (
   call claude plugin marketplace update inetum-sap-bdc >nul 2>nul
+  if errorlevel 1 goto :fin_error
   echo       Ya estaba registrado: actualizado.
 )
 
@@ -63,6 +64,7 @@ if errorlevel 1 (
   if errorlevel 1 goto :fin_error
 ) else (
   call claude plugin update sap-bdc@inetum-sap-bdc >nul 2>nul
+  if errorlevel 1 goto :fin_error
   echo       sap-bdc ya estaba instalado: actualizado.
 )
 
@@ -74,15 +76,18 @@ if errorlevel 1 (
   choice /C SN /M "Instalar tambien el plugin de datos (sap-bdc-datos)"
   if not errorlevel 2 (
     call claude plugin install sap-bdc-datos@inetum-sap-bdc
+    if errorlevel 1 goto :fin_error
   )
 ) else (
   call claude plugin update sap-bdc-datos@inetum-sap-bdc >nul 2>nul
+  if errorlevel 1 goto :fin_error
   echo       sap-bdc-datos ya estaba instalado: actualizado.
 )
 
 set "PYDATOS=%USERPROFILE%\.claude\plugins\data\sap-bdc-datos-inetum-sap-bdc\.venv\Scripts\python.exe"
 if exist "%PYDATOS%" (
   "%PYDATOS%" "%DESTINO%\plugins\sap-bdc-datos\herramientas\parche_cli_datasphere.py" >nul 2>nul
+  if errorlevel 1 goto :fin_error
   echo       Servidor de datos: parches al dia.
 )
 
@@ -97,6 +102,7 @@ pause
 exit /b 0
 
 :fin_error
+echo [ERROR] Instalacion o actualizacion incompleta.
 echo.
 pause
 exit /b 1
