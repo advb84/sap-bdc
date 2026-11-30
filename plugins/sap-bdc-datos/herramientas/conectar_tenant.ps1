@@ -16,15 +16,33 @@ function Plano([Security.SecureString]$s) {
     try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }
 }
 
+if ($Alias -notmatch '^[A-Za-z0-9][A-Za-z0-9-]*$') { throw 'Alias de tenant inválido.' }
 if ($Alias -eq 'inetum-bdc') {
     Write-Host 'inetum-bdc ya va por el plugin sap-bdc-datos: usa /plugin configure sap-bdc-datos@inetum-sap-bdc.'; exit 1
 }
 $cfg = Join-Path $Workspace "$Alias\tenant.cmd"
 if (-not (Test-Path $cfg)) { Write-Host "No existe $cfg. Da de alta antes el tenant (pídeselo a Claude)."; exit 1 }
+$Workspace = (Resolve-Path -LiteralPath $Workspace).ProviderPath
 $py = Join-Path $env:USERPROFILE '.claude\plugins\data\sap-bdc-datos-inetum-sap-bdc\.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { Write-Host 'Falta el servidor MCP: en Claude Code ejecuta antes /sap-bdc-datos:configurar.'; exit 1 }
 $lanzador = Join-Path $PSScriptRoot 'lanzar_mcp.py'
 $nombre = "sap-datasphere-$($Alias.ToLower())"
+
+$confPath = Join-Path $env:USERPROFILE '.claude.json'
+$conf = if (Test-Path -LiteralPath $confPath) {
+    Get-Content -LiteralPath $confPath -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+$actual = $conf.mcpServers.$nombre
+$argsActuales = @($actual.args)
+$rutaIgual = ($argsActuales.Count -eq 3 -and $argsActuales[2] -eq $Workspace) -or
+    ($argsActuales.Count -eq 2 -and $Workspace -eq 'C:\Claude\tenants')
+$registroIgual = $actual -and $actual.command -eq $py -and $rutaIgual -and
+    $argsActuales[0] -eq $lanzador -and $argsActuales[1] -eq $Alias
+if ($actual -and -not $registroIgual) {
+    Write-Host "  Ya existe un registro distinto para $nombre."
+    $r = Read-Host '  ¿Lo sustituyo? (S/N)'
+    if ($r -notmatch '^[sS]$') { Write-Host 'Sin cambios.'; exit 0 }
+}
 
 Write-Host ''
 Write-Host "Tenant $Alias - credenciales del OAuth Client 'Technical User' (solo lectura)."
@@ -36,18 +54,15 @@ Write-DspCredencial $Alias $id $sec
 $id = $null; $sec = $null
 Write-Host "  [OK] Credencial guardada en Windows ($(Get-DspObjetivo $Alias))."
 
-$conf = Get-Content (Join-Path $env:USERPROFILE '.claude.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$actual = $conf.mcpServers.$nombre
-if ($actual -and (($actual.args -join ' ') -like '*lanzar_mcp.py*') -and $actual.command -eq $py) {
+if ($registroIgual) {
     Write-Host "  [OK] $nombre ya estaba registrado."
 } else {
     if ($actual) {
-        Write-Host "  Ya existe un registro $nombre antiguo (puede tener el secret escrito en .claude.json)."
-        $r = Read-Host '  ¿Lo sustituyo? (S/N)'
-        if ($r -notmatch '^[sS]') { Write-Host 'Sin cambios en el registro.'; exit 0 }
         & claude mcp remove $nombre -s user | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "No se pudo quitar el registro de $nombre." }
     }
-    & claude mcp add $nombre -s user -- $py $lanzador $Alias | Out-Null
+    & claude mcp add $nombre -s user -- $py $lanzador $Alias $Workspace | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "No se pudo registrar $nombre." }
     Write-Host "  [OK] $nombre registrado en Claude Code."
 }
 Write-Host ''

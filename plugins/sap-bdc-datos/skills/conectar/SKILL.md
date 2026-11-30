@@ -14,7 +14,7 @@ Herramientas: `${CLAUDE_PLUGIN_ROOT}/herramientas` (en adelante, `<HERR>`). Ento
 3. **OAuth Client:** que la persona cree en el tenant (*System > Administration > App Integration*) un OAuth Client **Technical User**, *Client Credentials*, con roles de solo lectura. Espera a que diga que lo tiene.
 4. **Conectar:** pídele que ejecute en su terminal (en la app de escritorio, en el panel *Terminal*):
    ```
-   powershell -ExecutionPolicy Bypass -File "<HERR>\conectar_tenant.ps1" <ALIAS>
+   powershell -ExecutionPolicy Bypass -File "<HERR>\conectar_tenant.ps1" <ALIAS> -Workspace "<workspace>"
    ```
    Escribe el comando con la ruta real de `<HERR>` y el alias ya puestos, listo para copiar. Explícale qué hace: lee las URLs de `<workspace>\<ALIAS>\tenant.cmd` (así sabe a qué tenant conectarse), pide Client ID y Secret sin mostrarlos, los guarda en Windows como `sap-datasphere-mcp:<ALIAS>` y registra el servidor `sap-datasphere-<alias>`. Si ya había un registro antiguo con el secret escrito, pregunta si lo sustituye.
 5. **Probar:** que abra una **sesión nueva** de Claude Code (`/reload-plugins` no carga los servidores registrados con `claude mcp add`) y te pida *«Ejecuta test_connection de <ALIAS>»*. Comprueba `mode` = `real`, `base_url` = `DSP_HOST` del `tenant.cmd` y `oauth_status.has_token` = `true`. Si venía de un registro antiguo, recuérdale revocar el secret viejo en el tenant.

@@ -13,6 +13,7 @@ import os
 import re
 import sys
 from ctypes import wintypes
+from urllib.parse import urlsplit
 
 WORKSPACE = r'C:\Claude\tenants'
 
@@ -51,6 +52,8 @@ def main():
     if len(sys.argv) < 2:
         fallo('uso: lanzar_mcp.py <ALIAS> [workspace]', 1)
     alias = sys.argv[1]
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]*', alias):
+        fallo('alias de tenant inválido', 2)
     workspace = sys.argv[2] if len(sys.argv) > 2 else WORKSPACE
     cfg = os.path.join(workspace, alias, 'tenant.cmd')
     if not os.path.isfile(cfg):
@@ -63,6 +66,16 @@ def main():
                 v[m.group(1).upper()] = m.group(2).strip()
     if not v.get('DSP_HOST') or not v.get('DSP_TOKEN_URL'):
         fallo(f'faltan DSP_HOST o DSP_TOKEN_URL en {cfg}', 2)
+    for clave in ('DSP_HOST', 'DSP_TOKEN_URL'):
+        try:
+            url = urlsplit(v[clave])
+            valida = (url.scheme == 'https' and url.hostname and url.username is None
+                      and not url.fragment and not re.search(r'[\s\\]', v[clave]))
+            _ = url.port
+        except ValueError:
+            valida = False
+        if not valida:
+            fallo(f'{clave} requiere una URL HTTPS válida sin credenciales', 2)
     cred = leer_credencial(alias)
     if not cred:
         fallo(f"no hay credencial para '{alias}': ejecuta conectar_tenant.ps1 {alias}", 3)
