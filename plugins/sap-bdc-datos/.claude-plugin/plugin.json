@@ -1,0 +1,41 @@
+{
+  "name": "sap-bdc-datos",
+  "displayName": "SAP Datasphere — Inetum BDC (datos)",
+  "version": "1.4.0",
+  "description": "Consulta de datos de SAP Datasphere desde Claude Code por MCP: inetum-bdc ya configurado y tenants de cliente con /sap-bdc-datos:conectar (lo usa también el vigilante de cargas de sap-bdc). Credenciales siempre cifradas (Claude Code o Administrador de credenciales de Windows), nunca en ficheros. Tras instalarlo, ejecuta /sap-bdc-datos:configurar.",
+  "author": {
+    "name": "Equipo SAP BDC · Inetum"
+  },
+  "license": "LicenseRef-Inetum-uso-interno",
+  "keywords": ["sap", "datasphere", "mcp", "inetum"],
+  "dependencies": ["sap-bdc"],
+  "userConfig": {
+    "client_id": {
+      "type": "string",
+      "title": "Client ID (Technical User)",
+      "description": "Client ID del OAuth Client 'Technical User' (Client Credentials, solo lectura) creado en App Integration del tenant inetum-bdc",
+      "sensitive": true,
+      "required": true
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Client Secret (Technical User)",
+      "description": "Client Secret del mismo OAuth Client. Se guarda cifrado en el almacén de credenciales del sistema",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "sap-datasphere-inetum-bdc": {
+      "command": "${CLAUDE_PLUGIN_DATA}/.venv/Scripts/sap-datasphere-mcp.exe",
+      "env": {
+        "USE_MOCK_DATA": "false",
+        "DATASPHERE_TOOL_PROFILE": "lean",
+        "DATASPHERE_BASE_URL": "https://inetum-sapbdc-ds.eu10.hcs.cloud.sap",
+        "DATASPHERE_TOKEN_URL": "https://inetum-sapbdc-ds.authentication.eu10.hana.ondemand.com/oauth/token",
+        "DATASPHERE_CLIENT_ID": "${user_config.client_id}",
+        "DATASPHERE_CLIENT_SECRET": "${user_config.client_secret}"
+      }
+    }
+  }
+}

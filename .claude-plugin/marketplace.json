@@ -1,0 +1,19 @@
+{
+  "name": "inetum-sap-bdc",
+  "description": "Plugins de Claude Code del equipo SAP BDC de Inetum",
+  "owner": {
+    "name": "Equipo SAP BDC · Inetum"
+  },
+  "plugins": [
+    {
+      "name": "sap-bdc",
+      "source": "./plugins/sap-bdc",
+      "description": "SAP Datasphere para el equipo: workspace por tenant, nomenclatura v2, ejemplos CSN validados, tenant inetum-bdc preconfigurado y flujos con confirmación y cuadre"
+    },
+    {
+      "name": "sap-bdc-datos",
+      "source": "./plugins/sap-bdc-datos",
+      "description": "Opcional: servidor MCP del tenant inetum-bdc ya configurado, con credenciales cifradas, para consultar datos desde Claude"
+    }
+  ]
+}
