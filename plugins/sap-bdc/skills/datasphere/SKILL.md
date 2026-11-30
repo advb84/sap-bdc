@@ -5,15 +5,12 @@ description: Trabajo del equipo SAP BDC de Inetum con cualquier tenant y espacio
 
 # SAP Datasphere — equipo SAP BDC de Inetum
 
-**Referencias del plugin:** `${CLAUDE_PLUGIN_ROOT}/referencias` (en adelante, `<REF>`). **Conocimiento de tenants compartidos:** `${CLAUDE_PLUGIN_ROOT}/tenants/<alias>/conocimiento.md`. Ambos son de solo lectura.
+**Referencias del plugin:** `${CLAUDE_PLUGIN_ROOT}/referencias` (en adelante, `<REF>`). **Conocimiento de tenants compartidos:** `${CLAUDE_PLUGIN_ROOT}/tenants/<alias>/conocimiento.md`. **Flujo de revisión:** `${CLAUDE_PLUGIN_ROOT}/skills/revisor/SKILL.md`. Son de solo lectura.
 
 Antes de nada:
-1. Lee `<REF>/reglas.md` (reglas obligatorias, nomenclatura v2 resumida, CLI, formato CSN, consulta de datos y checklist de análisis) y aplícalas durante toda la tarea.
-2. Lee la norma de nomenclatura activa: `<alias>\docs\nomenclatura.md` si existe; si no, `<REF>/nomenclatura.md` (v2 del equipo).
-3. Si trabajas con un tenant que tiene `conocimiento.md` en el plugin (p. ej. `inetum-bdc`), léelo.
-4. Si el directorio de trabajo no tiene `CLAUDE.md` ni `_plantilla\`, propone ejecutar `/sap-bdc:init` antes de seguir.
-
-Siempre: tenant y espacio explícitos, `--host` en cada comando, confirmación antes de escribir en Datasphere, nada de credenciales en ficheros.
+1. Lee los apartados «Al empezar cualquier tarea» y «Reglas obligatorias» de `<REF>/reglas.md` y aplícalos durante toda la tarea.
+2. Lee solo los apartados adicionales que requiera el flujo: «CLI» para operar por CLI, «Consultar datos» antes de usar MCP o explorar datos, «Checklist de análisis» para diseñar modelos, «Formato CSN validado» para generar o modificar CSN y «Documentación» al cerrar un desarrollo. Localiza encabezados con Grep y lee sus rangos.
+3. Para proponer nombres nuevos, lee la norma activa: `<alias>\docs\nomenclatura.md` si existe; si no, `<REF>/nomenclatura.md`.
 
 ## Flujo A — Alta de un tenant nuevo
 1. Pide: alias (minúsculas y guiones, p. ej. `cliente-x-prd`), URL del tenant, Authorization URL y Token URL (en *System → Administration → App Integration*).
@@ -39,14 +36,14 @@ Siempre: tenant y espacio explícitos, `--host` en cada comando, confirmación a
    - vista Fact + AM: copia `<REF>/csn/ejemplo_gen.py`;
    - vistas gráficas: copia `<REF>/csn/ejemplo_vistas_graficas_gen.py` y cambia su `sys.path.insert(...)` para que apunte a `<REF>/csn` (ahí está `vista_grafica.py`).
    Valida que los JSON cargan y que no quedan nombres del ejemplo.
-6. **Revisión y confirmación:** lanza el agente **`revisor-csn`** del plugin sobre la carpeta del desarrollo (indica el alias y la ruta) y guarda su informe como `revision_csn_<AAAA-MM-DD>.md` en el desarrollo (como hace `/sap-bdc:revisor`). Si su veredicto es ⛔, corrige y vuelve a lanzarlo. Después muestra su informe resumido, los objetos (con nombre técnico y business name), el tenant, el espacio y el orden de creación. Espera OK.
+6. **Revisión y confirmación:** sigue «Revisar» y «Guardar y presentar» del flujo de revisión. Si el veredicto es ⛔, corrige y repite la revisión. Muestra el resumen, objetos (nombre técnico y business name), tenant, espacio y orden de creación. Espera OK.
 7. **Creación** en orden de dependencias: tablas → vistas de texto → dimensiones → DAC → hechos → modelos analíticos → flujos → task chains. `datasphere objects <tipo> create --space <ESPACIO> --file-path <X>.json --host <HOST>`. Guarda salidas en `log_0X_*.txt`. Respuesta correcta: `Saved and deployed '<X>'` (los packages responden `Saved`).
-8. **Validación:** relee con `read`; para vistas y AM compara agregados con el origen (mismos filtros) y presenta la tabla de cuadre; para vistas gráficas comprueba además que el diagrama abre en el editor; para medidas restringidas/calculadas valida cada una con datos; para task chains ejecuta (`run_task_chain` del MCP) y revisa `get_task_history`. No des por terminado sin validar.
+8. **Validación:** relee con `read`; para vistas y AM compara agregados con el origen (mismos filtros) y presenta la tabla de cuadre; para vistas gráficas comprueba además que el diagrama abre en el editor; para medidas restringidas/calculadas valida cada una con datos; para task chains, con OK explícito para ejecutarlas, usa `run_task_chain` del MCP y revisa `get_task_history`. No des por terminado sin validar.
 9. **README.md** del desarrollo y, si aplica, actualiza `<alias>\docs\aprendizajes.md`.
 
 ## Flujo D — Modificar un objeto existente
 1. `read` a `ref\<X>_antes.json` (copia de seguridad).
-2. No cambies el nombre técnico (es inmutable); si el rediseño requiere un objeto nuevo, nómbralo según la norma. Edita una copia, revísala con el agente **`revisor-csn`**, y muestra el diff, su informe y el impacto (consumidores aguas abajo si se conocen). Espera OK.
+2. No cambies el nombre técnico (es inmutable); si el rediseño requiere un objeto nuevo, nómbralo según la norma. Edita una copia, sigue «Revisar» y «Guardar y presentar» del flujo de revisión y muestra el diff, el informe y el impacto (consumidores aguas abajo si se conocen). Con un veredicto ⛔, corrige y repite la revisión. Espera OK.
 3. En producción, sigue la práctica de copia del equipo (`reglas.md`).
 4. `update --technical-name <X> --file-path ... --host <HOST>`, valida y registra en el README.
 

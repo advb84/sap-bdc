@@ -18,7 +18,11 @@ Si `$ARGUMENTS` es una ruta existente con `.json`, salta al paso 2. Si no:
 3. **Desarrollo:** lista las subcarpetas del espacio que tienen `.json` en su raíz (salvo `inventario`, `ref` y `consultas`), de la más reciente a la más antigua, con su fecha y el número de JSON. Pregunta cuál o cuáles (multiSelect). Si no hay ninguna, dilo y para.
 
 ## 2. Revisar
-Para cada desarrollo elegido, lanza el agente **`sap-bdc:revisor-csn`** (herramienta Agent, `subagent_type: "sap-bdc:revisor-csn"`) con este encargo: *«Revisa el desarrollo de la carpeta <ruta> (tenant <ALIAS>, espacio <ESPACIO>). Workspace: <workspace>. Devuelve el informe con el formato indicado.»* Si son varios, lánzalos a la vez.
+Para cada desarrollo elegido:
+
+1. Resuelve `${CLAUDE_PLUGIN_ROOT}/referencias` en el llamador. Con un Python 3 disponible ejecuta `python "<referencias>/csn/validar_csn.py" "<ruta>"` localmente. El código 1 indica hallazgos estructurales. Si Python falta o la ejecución falla, pasa la incidencia al agente para revisión manual.
+2. Lanza **`sap-bdc:revisor-csn`** con carpeta, alias, espacio, workspace, ruta absoluta de referencias y hallazgos del validador. El agente conserva las comprobaciones de nomenclatura, dependencias, semántica y seguridad. Si son varios desarrollos, puedes lanzar sus agentes a la vez.
+3. Los errores estructurales pendientes bloquean el despliegue.
 
 ## 3. Guardar y presentar
 1. Guarda cada informe tal cual en `<desarrollo>\revision_csn_<AAAA-MM-DD>.md` (si existe, añade `_<HHMM>`).
