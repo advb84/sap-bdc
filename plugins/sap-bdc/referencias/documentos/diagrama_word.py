@@ -5,7 +5,7 @@ No es una imagen: cada caja es una forma de Word con su texto, y cada flecha es 
 pegado a sus cajas (si mueves una caja en Word, la flecha la sigue). Se puede cambiar texto, color,
 tamaño, añadir o borrar cajas desde Word (Insertar > Formas, o copiar y pegar una caja).
 
-Uso (normalmente a través de DocInetum.diagrama):
+Uso (normalmente a través de DocSapBdc.diagrama):
     columnas = [[('t1', '1TT_X', 'tabla', 'cabecera')], [('v1', '1VD_X', 'persistida', '')]]
     aristas = [('t1', 'v1')]
     xml = lienzo(columnas, aristas, titulos=['Origen', 'Vistas'], leyenda=['tabla', 'persistida'], id_base=100)

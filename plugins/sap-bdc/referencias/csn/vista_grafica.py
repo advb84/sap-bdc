@@ -104,6 +104,109 @@ def _cadena_a_grafo(cfg):
     return nodos
 
 
+def _distribuir_diagrama(contenido, simbolos):
+    """Coloca un flujo de una salida con un sucesor como máximo por símbolo."""
+    nodos = {}
+    enlaces = []
+    for clave in simbolos:
+        simbolo = contenido[clave]
+        if simbolo["classDefinition"].endswith(".AssociationSymbol"):
+            enlaces.append(simbolo)
+        else:
+            nodos[clave] = simbolo
+
+    entradas = {clave: [] for clave in nodos}
+    salientes = set()
+    for enlace in enlaces:
+        origen, destino = enlace["sourceSymbol"], enlace["targetSymbol"]
+        if origen not in nodos or destino not in nodos or origen in salientes:
+            raise ValueError("el diagrama requiere enlaces entre símbolos con un único sucesor")
+        salientes.add(origen)
+        entradas[destino].append(origen)
+    salidas = nodos.keys() - salientes
+    if len(salidas) != 1:
+        raise ValueError("el diagrama requiere una única salida")
+    salida = next(iter(salidas))
+
+    for destino, origenes in entradas.items():
+        principal = contenido.get(nodos[destino].get("object"), {}).get("leftInput")
+        if principal is not None:
+            origenes.sort(key=lambda origen: nodos[origen].get("object") != principal)
+
+    medidas = {clave: (simbolo.get("width", 48), simbolo.get("height", 32))
+               for clave, simbolo in nodos.items()}
+    alto_fila = max(alto for _, alto in medidas.values()) + 34
+    visitados = set()
+
+    def colocar(clave, x):
+        if clave in visitados:
+            raise ValueError("el diagrama contiene un ciclo o una rama compartida")
+        visitados.add(clave)
+        ancho = medidas[clave][0]
+        posiciones = {clave: (x, 0)}
+        franjas = {0: [(x, x + ancho)]}
+        distancia = max(56, 32 + 8 * len(entradas[clave]))
+        for indice, origen in enumerate(entradas[clave]):
+            rama, ocupadas = colocar(origen, x - distancia - medidas[origen][0])
+            inicio_ruta = rama[origen][0] + medidas[origen][0]
+            ocupadas[0].append((inicio_ruta, x))
+            fila = 0 if indice == 0 else 1
+            if indice:
+                while any(
+                    a < d and c < b
+                    for nivel, intervalos in ocupadas.items()
+                    for a, b in intervalos
+                    for c, d in franjas.get(nivel + fila, ())
+                ):
+                    fila += 1
+            posiciones.update({nodo: (px, nivel + fila)
+                               for nodo, (px, nivel) in rama.items()})
+            for nivel, intervalos in ocupadas.items():
+                franjas.setdefault(nivel + fila, []).extend(intervalos)
+        return posiciones, franjas
+
+    posiciones, _ = colocar(salida, 0)
+    if len(posiciones) != len(nodos):
+        raise ValueError("el diagrama contiene símbolos desconectados de la salida")
+
+    izquierda = min(x for x, _ in posiciones.values())
+    centros = {}
+    for clave, (x, fila) in posiciones.items():
+        ancho, alto = medidas[clave]
+        centro_y = 20 + fila * alto_fila
+        x = x - izquierda - 420
+        nodos[clave].update(x=x, y=centro_y - alto // 2)
+        centros[clave] = (x, x + ancho, centro_y)
+
+    orden_entradas = {destino: {origen: i for i, origen in enumerate(origenes)}
+                      for destino, origenes in entradas.items()}
+    for enlace in enlaces:
+        origen, destino = enlace["sourceSymbol"], enlace["targetSymbol"]
+        _, x1, y1 = centros[origen]
+        x2, _, y2 = centros[destino]
+        if y1 == y2:
+            puntos = [(x1, y1), (x2, y2)]
+        else:
+            indice = orden_entradas[destino][origen]
+            giro = x2 - 16 - indice * 8
+            puerto = y2 + min(12, 4 + indice * 3)
+            puntos = [(x1, y1), (giro, y1), (giro, puerto), (x2, puerto)]
+        enlace["points"] = " ".join(f"{x},{y}" for x, y in puntos)
+
+
+def reordenar_vista(csn, nombre):
+    """Reubica los símbolos de una vista exportada sin modificar su lógica."""
+    ajustes = csn["editorSettings"][nombre]
+    modelo = json.loads(ajustes["uiModel"])
+    contenido = modelo["contents"]
+    diagramas = [objeto for objeto in contenido.values()
+                 if objeto.get("classDefinition") == "sap.cdw.querybuilder.ui.Diagram"]
+    if len(diagramas) != 1:
+        raise ValueError("se requiere un único diagrama gráfico")
+    _distribuir_diagrama(contenido, diagramas[0]["symbols"])
+    ajustes["uiModel"] = json.dumps(modelo, ensure_ascii=False, separators=(",", ":"))
+
+
 def build_view(cfg):
     sem = cfg["semantica"]
     pattern, caps, data_cat = PATRON[sem]
@@ -484,62 +587,36 @@ def build_view(cfg):
         out["hierarchies"] = out_hier
     contents[ids["out"]] = out
 
-    # ------------------------------------------------------------------ 4) diagrama (columnas por profundidad, filas por rama)
-    depth, row = {}, {}
-    fila = 0
-    for nd in nodos:
-        ins = [nd[k] for k in ("entrada", "izq", "der") if nd.get(k)] + nd.get("entradas", [])
-        if not ins:
-            depth[nd["id"]], row[nd["id"]] = 0, fila
-            fila += 1
-        else:
-            depth[nd["id"]] = 1 + max(depth[i] for i in ins)
-            row[nd["id"]] = min(row[i] for i in ins) if nd["tipo"] in ("join", "union") else row[ins[0]]
-    sym, centro = {}, {}
+    # ------------------------------------------------------------------ 4) diagrama
+    sym = {}
     for nd in nodos:
         nid, t = nd["id"], nd["tipo"]
-        x, y = -420 + 150 * depth[nid], -20 + 90 * row[nid]
         cls = UI_NODE[t][2]
-        s = {"classDefinition": f"sap.cdw.querybuilder.ui.{cls}"}
+        simbolo = {"classDefinition": f"sap.cdw.querybuilder.ui.{cls}", "object": NID[nid]}
         if t == "origen":
             n = sum(1 for v in sym.values() if v["classDefinition"].endswith("EntitySymbol")) + 1
-            s.update(name=f"Entity Symbol {n}", x=x, y=y, width=160, height=40, displayName=f"Entity Symbol {n}")
-            centro[nid] = (x + 160, y + 20)
-        else:
-            if t in ("filtro", "join", "union", "agregacion"):
-                s["font"] = FONT
-            s.update(x=x + 40, y=y + 4)
-            centro[nid] = (x + 88, y + 20)
-        s["object"] = NID[nid]
-        sym[_uid()] = s
-        centro[nid] = (centro[nid], s["x"])
-    xo = -420 + 150 * (max(depth.values()) + 1)
-    yo = -20 + 90 * row[last]
+            simbolo.update(name=f"Entity Symbol {n}", width=160, height=40, displayName=f"Entity Symbol {n}")
+        elif t in ("filtro", "join", "union", "agregacion"):
+            simbolo["font"] = FONT
+        sym[_uid()] = simbolo
     sym_out = _uid()
-    sym[sym_out] = {"classDefinition": "sap.cdw.querybuilder.ui.OutputSymbol", "x": xo, "y": yo, "width": 140, "height": 40,
-                    "object": ids["out"]}
+    sym[sym_out] = {"classDefinition": "sap.cdw.querybuilder.ui.OutputSymbol", "width": 140,
+                    "height": 40, "object": ids["out"]}
     sym_of = {v["object"]: k for k, v in sym.items()}
     symbols = {}
-    for sid, s in sym.items():
-        contents[sid] = s
-        symbols[sid] = {"name": s["name"]} if "name" in s else {}
+    for sid, simbolo in sym.items():
+        contents[sid] = simbolo
+        symbols[sid] = {"name": simbolo["name"]} if "name" in simbolo else {}
     for nd in nodos:
         nid = nd["id"]
         nxt = succ_node.get(nid)
-        (x1, y1), _ = centro[nid]
-        if nxt:
-            x2, y2 = centro[nxt][1], -20 + 90 * row[nxt] + 20
-            tsym = sym_of[NID[nxt]]
-        else:
-            x2, y2 = xo, yo + 20
-            tsym = sym_out
-        xm = (x1 + x2) / 2
         aid = _uid()
         contents[aid] = {"classDefinition": "sap.cdw.querybuilder.ui.AssociationSymbol",
-                         "points": f"{x1},{y1} {xm},{y1} {xm},{y2} {x2},{y2}", "contentOffsetX": 5, "contentOffsetY": 5,
-                         "sourceSymbol": sym_of[NID[nid]], "targetSymbol": tsym}
+                         "contentOffsetX": 5, "contentOffsetY": 5,
+                         "sourceSymbol": sym_of[NID[nid]], "targetSymbol": sym_of[NID[nxt]] if nxt else sym_out}
         symbols[aid] = {}
     contents[ids["dia"]] = {"classDefinition": "sap.cdw.querybuilder.ui.Diagram", "symbols": symbols}
+    _distribuir_diagrama(contents, symbols)
 
     # ------------------------------------------------------------------ 5) CSN
     corto = bool(asocs) and len(origenes) == 1 and isinstance(final["from"], dict) and "ref" in final["from"]
@@ -652,3 +729,27 @@ def save(csn, path):
     v = next(iter(csn["definitions"]))
     ui = json.loads(csn["editorSettings"][v]["uiModel"])["contents"]
     print(f"OK {p.name}: {len(csn['definitions'][v]['elements'])} elementos, {len(ui)} objetos en uiModel")
+
+
+def _main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Reordena el diagrama de una vista gráfica exportada.")
+    parser.add_argument("origen", type=pathlib.Path)
+    parser.add_argument("destino", type=pathlib.Path, help="fichero nuevo con el mismo nombre")
+    args = parser.parse_args()
+    if args.origen.name != args.destino.name or args.origen.suffix.lower() != ".json":
+        parser.error("origen y destino deben ser ficheros .json con el mismo nombre")
+    try:
+        csn = json.loads(args.origen.read_text(encoding="utf-8-sig"))
+        reordenar_vista(csn, args.origen.stem)
+        with args.destino.open("x", encoding="utf-8") as salida:
+            json.dump(csn, salida, ensure_ascii=False, indent=2)
+            salida.write("\n")
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        parser.error(str(error))
+    print(args.destino)
+
+
+if __name__ == "__main__":
+    _main()
