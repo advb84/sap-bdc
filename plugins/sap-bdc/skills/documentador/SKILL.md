@@ -1,6 +1,6 @@
 ---
 name: documentador
-description: Documentador de modelos de SAP Datasphere. Pregunta en qué tenant, espacio y qué documentar (un desarrollo, un objeto con su linaje o un flujo), descarga las definiciones con el CLI (solo lectura), lanza el agente documentador-dsp y genera un Word con el formato Word elegido para ese tenant, diagramas EDITABLES y la evaluación frente a las buenas prácticas de SAP, más su PDF. Úsala cuando el usuario pida documentar un modelo, un flujo, un desarrollo o un espacio de Datasphere.
+description: Documentador de modelos de SAP Datasphere. Pregunta en qué tenant, espacio y qué documentar (un desarrollo, un objeto con su linaje o un flujo), descarga las definiciones con el CLI (solo lectura), lanza el agente documentador-dsp y genera un Word con el formato Word elegido para ese tenant, diagramas EDITABLES y la evaluación frente a las buenas prácticas de SAP. Genera PDF solo si se solicita. Úsala cuando el usuario pida documentar un modelo, un flujo, un desarrollo o un espacio de Datasphere.
 ---
 
 # Documentador de modelos
@@ -22,6 +22,8 @@ Workspace: `C:\Claude\tenants` (o el directorio de trabajo, si tiene `CLAUDE.md`
 
 4. **Formato Word** (solo si vas a generar un documento): si todavía no lo indicó, pregunta «¿En qué formato Word quieres que lo documente?». Ofrece el formato del tenant si existe `<workspace>/<ALIAS>/docs/plantilla_word.docx`, un Word que la persona elija y el formato estándar de SAP BDC. Si elige otro Word, pide una ruta local o un archivo adjunto disponible en la sesión. No le pidas editar el Word ni añadir campos. Usa el archivo elegido en una copia de salida y limita el contenido al encargo. Si incluye información de otro proyecto que no debe llegar a la entrega, pide una plantilla en blanco del mismo formato antes de generar la versión final. No busques en otros tenants.
 
+
+5. **Entrega:** si la persona no lo indicó, pregunta junto al formato «¿Quieres solo Word o también una copia en PDF?». Si ya eligió, respeta la elección. La ausencia de confirmación de PDF deja únicamente el Word.
 
 Si solo piden cambiar el Word o regenerar una entrega desde un `spec.json` vigente, reutiliza ese spec y salta a «Generar el documento». Verifica que corresponda al tenant, tema y alcance elegidos. Si piden actualizar el contenido, vuelve a comprobar solo lo afectado. El archivo Word lo usa el generador local.
 
@@ -51,12 +53,12 @@ Usa una opción de formato: `--workspace "<workspace>"` para la plantilla confir
 
 ```
 python "<DOCS>/generar_documento.py" "<carpeta>\spec.json" "<carpeta>\<ALIAS>_Modelo_<tema>_v<N>.docx" <opción_de_formato>
-powershell -ExecutionPolicy Bypass -File "<DOCS>/exportar_pdf.ps1" "<carpeta>\<ALIAS>_Modelo_<tema>_v<N>.docx"
 ```
-Necesita `python-docx` (si falta: `pip install --user python-docx`) y Word para el PDF. Si el docx está abierto en Word, pide que lo cierren.
+Necesita `python-docx` (si falta: `pip install --user python-docx`). Con Word instalado, actualiza el índice y los campos ejecutando `exportar_pdf.ps1 <ruta.docx> -SoloWord`. Ejecuta el mismo script sin `-SoloWord` únicamente si la persona eligió también PDF. Si el docx está abierto en Word, pide que lo cierren.
 
-Comprueba el PDF renderizando a baja resolución **solo** la página del primer diagrama (PyMuPDF): que no haya texto cortado en las cajas. Si lo hay, sube `pt` o acorta subtítulos en el spec y regenera.
+Comprueba que las filas crezcan con el contenido y se lean en orden. Si se generó PDF, comprueba a baja resolución la página del primer diagrama y una página con tablas. Si hay una caja cortada, ajusta sus etiquetas en el spec y regenera.
+
 
 ## 5. Presentar
-Resumen en 5–8 líneas: objetos documentados, capas, resultado de buenas prácticas (críticos y mejorables con su código) formato Word usado y rutas del docx y el PDF. Recuerda que **los diagramas son formas de Word**: se editan haciendo clic en la caja; para añadir una caja, copia y pega otra, y para unirla, *Insertar > Formas > Conector acodado* arrastrando de punto a punto.
+Resumen en 5–8 líneas: objetos documentados, capas, resultado de buenas prácticas (críticos y mejorables con su código) formato Word usado y ruta del Word. Incluye la ruta del PDF si se pidió. Recuerda que **los diagramas son formas de Word**: se editan haciendo clic en la caja; para añadir una caja, copia y pega otra, y para unirla, *Insertar > Formas > Conector acodado* arrastrando de punto a punto.
 No ofrezcas cambiar nada en el tenant; si la persona quiere aplicar una recomendación, sigue el flujo D de `sap-bdc:datasphere`.

@@ -23,13 +23,13 @@ Con `--workspace` el alias se toma de `tenant` en el spec. Si el tenant no tiene
 | `sap_bdc_docx.py` | Clase `DocSapBdc`. Métodos: portada (título, subtítulo, dos líneas), `h1`, `h2`, `p` (con `**negrita**`), `lista`, `code`, `tabla(cabecera, filas, anchos)`, `nota(título, líneas…)`, `imagen(ruta, ancho_cm, pie)`, `diagrama(columnas, aristas, titulos, leyenda, pie=…)`, `salto`, `guardar`. También cambia la referencia del pie (`ref_pie`). |
 | `diagrama_word.py` | Diagramas de flujo por capas **editables en Word** (formas y conectores nativos pegados a las cajas). Úsalo en lugar de imágenes PNG. |
 | `generar_documento.py` | Documento técnico-funcional completo de un modelo a partir de un spec JSON (lo usa `/sap-bdc:documentador`). |
-| `exportar_pdf.ps1` | Con Word: actualiza el índice y los campos, guarda y exporta a PDF junto al .docx. |
+| `exportar_pdf.ps1` | Con Word: actualiza el índice y los campos. Usa `-SoloWord` para dejar únicamente el .docx. Exporta a PDF si se solicita. |
 
 ## Pasos
 1. Copia `sap_bdc_docx.py` a la carpeta del documento (o añade esta carpeta a `sys.path`) y escribe un `gen_doc.py` con el contenido.
 2. `python gen_doc.py`. Necesita `python-docx` (`pip install --user python-docx`).
-3. `powershell -ExecutionPolicy Bypass -File exportar_pdf.ps1 <documento.docx>`.
-4. Revisión: renderiza **solo 2 o 3 páginas** a baja resolución (por ejemplo, con PyMuPDF a 60–70 dpi): la portada, una página con tabla y otra con figura. No hace falta revisar el documento entero.
+3. Actualiza el índice con `powershell -ExecutionPolicy Bypass -File exportar_pdf.ps1 <documento.docx> -SoloWord`. Quita `-SoloWord` cuando se haya pedido también PDF.
+4. Si se pidió PDF, renderiza **solo 2 o 3 páginas** a baja resolución (por ejemplo, con PyMuPDF a 60–70 dpi): la portada, una página con tabla y otra con figura. No hace falta revisar el documento entero.
 
 ## Diagramas
 Usa siempre `doc.diagrama(...)`: salen como formas de Word que la persona puede mover y editar. No dibujes diagramas con Pillow salvo que se pida una imagen.

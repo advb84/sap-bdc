@@ -81,6 +81,42 @@ def set_text(p, text):
     return p
 
 
+def ajustar_filas_tabla(tabla, *, cabecera=False):
+    """Mantiene el estilo y calcula las alturas según el contenido generado."""
+    flotante = tabla.tblPr.find(W('tblpPr'))
+    if flotante is not None:
+        tabla.tblPr.remove(flotante)
+
+    for i, fila in enumerate(tabla.tr_lst):
+        es_cabecera = cabecera and i == 0
+        props_fila = fila.get_or_add_trPr()
+        for prop in ('trHeight', 'tblHeader', 'cantSplit'):
+            for nodo in props_fila.findall(W(prop)):
+                props_fila.remove(nodo)
+        altura = props_fila.get_or_add_trHeight()
+        altura.set(W('val'), '0')
+        altura.set(W('hRule'), 'auto')
+        if es_cabecera:
+            props_fila.append(props_fila.makeelement(W('tblHeader'), {}))
+            props_fila.append(props_fila.makeelement(W('cantSplit'), {}))
+
+        for celda in fila.tc_lst:
+            v_align = celda.get_or_add_tcPr().get_or_add_vAlign()
+            v_align.set(W('val'), 'top')
+            for parrafo in celda.p_lst:
+                props = parrafo.get_or_add_pPr()
+                props.get_or_add_keepNext().val = es_cabecera
+                props.get_or_add_keepLines().val = False
+                props.get_or_add_pageBreakBefore().val = False
+                props.get_or_add_jc().set(W('val'), 'left')
+                espacio = props.get_or_add_spacing()
+                espacio.attrib.clear()
+                espacio.set(W('before'), '0')
+                espacio.set(W('after'), '0')
+                espacio.set(W('line'), '240')
+                espacio.set(W('lineRule'), 'auto')
+
+
 class DocSapBdc:
     def __init__(self, titulo, subtitulo='', linea1='Equipo SAP BDC', linea2='',
                  ref_pie=None, plantilla=None):
@@ -246,6 +282,7 @@ class DocSapBdc:
             n = set_text(deepcopy(ps[1]), l)
             prev.addnext(n)
             prev = n
+        ajustar_filas_tabla(t)
         self._add(t)
         return self.vacio()
 
@@ -260,6 +297,12 @@ class DocSapBdc:
         )
         anchos = anchos or [1] * n
         cols = [int(total * a / sum(anchos)) for a in anchos]
+        cols[-1] += total - sum(cols)
+        t.tblPr.get_or_add_tblLayout().set(W('type'), 'fixed')
+        ancho_tabla = t.tblPr.find(W('tblW'))
+        if ancho_tabla is not None:
+            ancho_tabla.set(W('type'), 'dxa')
+            ancho_tabla.set(W('w'), str(total))
         for g in list(grid):
             grid.remove(g)
         for c in cols:
@@ -272,17 +315,17 @@ class DocSapBdc:
         def fila(tpl, valores):
             tr = deepcopy(tpl)
             tcs = tr.findall(W('tc'))
-            tc_tpl = tcs[0]
             for tc in tcs:
                 tr.remove(tc)
-            for v, c in zip(valores, cols):
-                tc = deepcopy(tc_tpl)
+            for i, (v, c) in enumerate(zip(valores, cols)):
+                tc = deepcopy(tcs[min(i, len(tcs) - 1)])
                 tcw = tc.find(W('tcPr') + '/' + W('tcW'))
                 if tcw is not None:
                     tcw.set(W('w'), str(c)); tcw.set(W('type'), 'dxa')
-                gs = tc.find(W('tcPr') + '/' + W('gridSpan'))
-                if gs is not None:
-                    gs.getparent().remove(gs)
+                for prop in ('gridSpan', 'vMerge', 'hMerge'):
+                    combinacion = tc.find(W('tcPr') + '/' + W(prop))
+                    if combinacion is not None:
+                        combinacion.getparent().remove(combinacion)
                 ps = tc.findall(W('p'))
                 for extra in ps[1:]:
                     tc.remove(extra)
@@ -293,6 +336,7 @@ class DocSapBdc:
         t.append(fila(tr_cab, cabecera))
         for f in filas:
             t.append(fila(tr_fila, f))
+        ajustar_filas_tabla(t, cabecera=True)
         self._add(t)
         return self.vacio()
 

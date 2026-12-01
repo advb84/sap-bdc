@@ -84,6 +84,35 @@ class GenerarDocumentoTest(unittest.TestCase):
         self.assertEqual(salida.sections[0].header.paragraphs[0].text, "Cabecera cliente-directo")
         self.assertEqual(plantilla.read_bytes(), original)
 
+    def test_tablas_no_heredan_alturas_de_ejemplo_de_la_plantilla(self):
+        from docx.enum.table import WD_ROW_HEIGHT_RULE
+        from docx.oxml.ns import qn
+        from docx.shared import Cm
+
+        self.preparar("cliente-tablas")
+        plantilla = self.documento(GENERADOR.with_name("plantilla_sap_bdc.docx"))
+        for tabla in plantilla.tables:
+            for fila in tabla.rows:
+                fila.height = Cm(5)
+                fila.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+                fila.cells[0].paragraphs[0].paragraph_format.page_break_before = True
+        ruta_cliente = self.raiz / "formato-tablas.docx"
+        plantilla.save(ruta_cliente)
+        resultado = self.generar("--plantilla", ruta_cliente)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        salida = self.documento(self.salida)
+        self.assertGreaterEqual(len(salida.tables), 2)
+        for tabla in salida.tables:
+            for fila in tabla.rows:
+                self.assertEqual(fila.height_rule, WD_ROW_HEIGHT_RULE.AUTO)
+                self.assertEqual(fila.height, 0)
+                for celda in fila.cells:
+                    for p in celda.paragraphs:
+                        self.assertFalse(p.paragraph_format.page_break_before)
+        cabecera = salida.tables[1].rows[0]._tr.trPr
+        self.assertIsNotNone(cabecera.find(qn("w:tblHeader")))
+        self.assertIsNone(salida.tables[1].rows[1]._tr.trPr.find(qn("w:tblHeader")))
+
     def test_ausencia_y_errores_no_producen_un_documento_con_otro_formato(self):
         ruta = self.preparar("cliente-sin-plantilla", tiene_plantilla=False)
         self.assertEqual(self.generar("--workspace", self.raiz).returncode, 2)
