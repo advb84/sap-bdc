@@ -74,3 +74,31 @@ class ResumirLinajeTest(unittest.TestCase):
             self.assertEqual(len(datos["objetos"]), 1)
             self.assertEqual(datos["enlaces"][0]["referencia"], "ORIGEN")
             self.assertEqual(datos["enlaces"][0]["estado"], "ausente_o_ambigua")
+
+    def test_detalle_acotado_solo_para_el_alcance_sin_literales(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            p = Path(carpeta)
+            csn = {"definitions": {
+                "OTRA": {"params": {"FUERA_DE_ALCANCE": {}}},
+                "V": {
+                    "elements": {**{f"K{i}": {"key": True} for i in range(10)},
+                                 "IMPORTE": {"@Aggregation.default": {"#": "SUM"}}},
+                    "params": {"P_ANIO": {}},
+                    "@DataWarehouse.consumption.external": False,
+                    "query": {"SELECT": {"from": {"join": "left", "args": [
+                        {"ref": ["A"]}, {"ref": ["B"]}]},
+                        "where": [{"ref": ["K0"]}, "=", {"val": "LITERAL_NO_INCLUIDO"}]}},
+                },
+            }}
+            (p / "v.json").write_text(json.dumps(csn), encoding="utf-8")
+            datos = self.resumen(p, "--raiz", "V", "--detalle")
+            evidencia = datos["objetos"][0]["evidencia"]
+            self.assertEqual(evidencia["claves"]["total"], 10)
+            self.assertEqual(len(evidencia["claves"]["muestra"]), 8)
+            self.assertEqual(evidencia["medidas"]["muestra"], ["IMPORTE"])
+            self.assertEqual(evidencia["parametros"]["muestra"], ["P_ANIO"])
+            self.assertFalse(evidencia["exposicion_declarada"])
+            self.assertEqual(evidencia["consulta"], {"joins": {"left": 1}, "bloques_con_filtros": 1})
+            for texto in ("FUERA_DE_ALCANCE", "LITERAL_NO_INCLUIDO"):
+                self.assertNotIn(texto, json.dumps(datos))
+            self.assertNotIn("evidencia", self.resumen(p, "--raiz", "V")["objetos"][0])

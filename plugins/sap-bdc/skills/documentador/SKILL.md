@@ -23,6 +23,8 @@ Workspace: `C:\Claude\tenants` (o el directorio de trabajo, si tiene `CLAUDE.md`
 4. **Formato Word** (solo si vas a generar un documento): si todavía no lo indicó, pregunta «¿En qué formato Word quieres que lo documente?». Ofrece el formato del tenant si existe `<workspace>/<ALIAS>/docs/plantilla_word.docx`, un Word que la persona elija y el formato estándar de SAP BDC. Si elige otro Word, pide una ruta local o un archivo adjunto disponible en la sesión. No le pidas editar el Word ni añadir campos. Usa el archivo elegido en una copia de salida y limita el contenido al encargo. Si incluye información de otro proyecto que no debe llegar a la entrega, pide una plantilla en blanco del mismo formato antes de generar la versión final. No busques en otros tenants.
 
 
+Si solo piden cambiar el Word o regenerar una entrega desde un `spec.json` vigente, reutiliza ese spec y salta a «Generar el documento». Verifica que corresponda al tenant, tema y alcance elegidos. Si piden actualizar el contenido, vuelve a comprobar solo lo afectado. El archivo Word lo usa el generador local.
+
 ## 2. Reunir definiciones (solo lectura)
 Si ya están disponibles los CSN del alcance, trabaja con ellos. Usa el CLI para obtener las definiciones que falten cuando la tarea requiera consultarlas en SAP.
 
@@ -37,10 +39,10 @@ Carpeta: `<ALIAS>\espacios\<ESPACIO>\documentacion\<tema_sin_espacios>\csn\`.
 - Si el CLI falla por sesión caducada, pide a la persona que ejecute `<ALIAS>\scripts\login.cmd` y espera.
 
 ## 3. Documentar
-- Sobre la carpeta de CSN ejecuta `python "<DOCS>/resumir_linaje.py" "<carpeta>/csn"`. Añade `--raiz <nombre técnico>` por objeto raíz y `--consumidores` solo si se pidieron y sus CSN están disponibles. El resumen incluye fuentes locales, dependencias sin exportación e incidencias. Las referencias ambiguas se quedan sin asignar.
+- Sobre la carpeta de CSN ejecuta `python "<DOCS>/resumir_linaje.py" "<carpeta>/csn"`. Para un informe técnico-funcional añade `--detalle` y guarda la salida una vez como `<carpeta>/evidencia_linaje.json`, fuera de `csn/`. Pasa su ruta al subagente. Para guardarlo redirige la salida al archivo desde la terminal, sin mostrarla en el chat. Añade `--raiz <nombre técnico>` por objeto raíz y `--consumidores` solo si se pidieron y sus CSN están disponibles. El resumen incluye fuentes locales, dependencias sin exportación e incidencias. Las referencias ambiguas se quedan sin asignar.
 - Si el encargo pide únicamente las fuentes o el mapa estructural, responde con ese resumen y las dependencias sin comprobar. Termina ahí si el alcance queda cubierto. Si falla el resumen, inspecciona solo los CSN pertinentes.
-- Si se pidió **documentación técnico-funcional**, lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace, la ruta absoluta de `<REF>`, el resumen local de linaje y, si existe, `<ALIAS>\docs\`. Devuelve un bloque JSON (spec).
-- Guarda el spec en `documentacion\<tema>\spec.json`. Si no es JSON válido o le faltan claves, pídele al agente que lo corrija (SendMessage) antes de seguir.
+- Si se pidió **documentación técnico-funcional**, lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace, la ruta absoluta de `<REF>`, la ruta del resumen de linaje y, si existe, `<ALIAS>\docs\`. No pegues el resumen ni los CSN en el encargo. Devuelve un bloque JSON (spec).
+- Guarda el spec directamente, sin repetirlo en el chat, en `documentacion\<tema>\spec.json`. Si no es JSON válido o le faltan claves, pídele al agente que lo corrija (SendMessage) antes de seguir.
 - Completa en el spec: `linea2` = «<Mes AAAA> · Versión 1.0» (o la siguiente si ya existe un documento), `ref_pie` = «Ref. Modelo <tema>», `fecha_csn` = fecha de la descarga. Fija `tenant` al alias ya elegido para resolver la plantilla correcta.
 
 ## 4. Generar el documento

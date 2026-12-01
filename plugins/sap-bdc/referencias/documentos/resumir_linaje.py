@@ -55,7 +55,42 @@ def referencias(nombre, objeto, csn):
             yield "tarea", destino
 
 
-def cargar(carpeta):
+def detalle_definicion(objeto):
+    elementos = mapa(objeto.get("elements"))
+    detalle = {}
+    campos = {
+        "claves": [nombre for nombre, elem in elementos.items() if mapa(elem).get("key") is True],
+        "medidas": [nombre for nombre, elem in elementos.items()
+                    if mapa(elem).get("@Analytics.measure") is True or "@Aggregation.default" in mapa(elem)],
+        "parametros": list(mapa(objeto.get("params"))),
+    }
+    for etiqueta, nombres in campos.items():
+        if nombres:
+            detalle[etiqueta] = {"total": len(nombres), "muestra": nombres[:8]}
+    for anotacion, etiqueta in (
+        ("@DataWarehouse.consumption.external", "exposicion_declarada"),
+        ("@DataWarehouse.dataAccessControl", "dac_declarado"),
+    ):
+        if anotacion in objeto:
+            detalle[etiqueta] = bool(objeto[anotacion])
+    query = mapa(objeto.get("query"))
+    if query:
+        pendientes = [query]
+        joins = defaultdict(int)
+        filtros = 0
+        while pendientes:
+            nodo = mapa(pendientes.pop())
+            if isinstance(nodo.get("join"), str):
+                joins[nodo["join"]] += 1
+            if nodo.get("where") or nodo.get("having"):
+                filtros += 1
+            pendientes.extend(nodo[k] for k in ("SELECT", "SET", "from") if k in nodo)
+            pendientes.extend(lista(nodo.get("args")))
+        detalle["consulta"] = {"joins": dict(joins), "bloques_con_filtros": filtros}
+    return detalle
+
+
+def cargar(carpeta, detalle=False):
     objetos = []
     incidencias = []
     archivo_tipos = carpeta / "_tipos.json"
@@ -94,6 +129,10 @@ def cargar(carpeta):
                         ficha[etiqueta] = valor
                 if isinstance(objeto.get("elements"), dict):
                     ficha["elementos"] = len(objeto["elements"])
+                if detalle and seccion == "definitions":
+                    evidencia = detalle_definicion(objeto)
+                    if evidencia:
+                        ficha["evidencia"] = evidencia
                 if seccion == "replicationflows":
                     tareas = lista(mapa(objeto.get("contents")).get("replicationTasks"))
                     ficha["replicaciones"] = [
@@ -112,10 +151,10 @@ def leer(ruta):
     return json.loads(ruta.read_text(encoding="utf-8-sig"))
 
 
-def resumir(carpeta, raices, consumidores=False):
+def resumir(carpeta, raices, consumidores=False, *, detalle=False):
     if not carpeta.is_dir():
         raise ValueError("se requiere un directorio con las exportaciones CSN")
-    objetos, incidencias = cargar(carpeta)
+    objetos, incidencias = cargar(carpeta, detalle)
     indice = defaultdict(list)
     calificados = defaultdict(list)
     for i, (ficha, _) in enumerate(objetos):
@@ -190,9 +229,10 @@ def main():
     parser.add_argument("carpeta", type=Path)
     parser.add_argument("--raiz", action="append", default=[], help="nombre técnico o ESPACIO.nombre")
     parser.add_argument("--consumidores", action="store_true", help="incluye consumidores ya exportados")
+    parser.add_argument("--detalle", action="store_true", help="añade evidencia acotada para documentación")
     args = parser.parse_args()
     try:
-        resultado = resumir(args.carpeta.resolve(), args.raiz, args.consumidores)
+        resultado = resumir(args.carpeta.resolve(), args.raiz, args.consumidores, detalle=args.detalle)
     except (OSError, ValueError, RecursionError) as error:
         parser.error(str(error))
     print(json.dumps(resultado, ensure_ascii=True, separators=(",", ":")))
