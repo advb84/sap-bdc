@@ -21,6 +21,6 @@ Herramientas: `${CLAUDE_PLUGIN_ROOT}/herramientas` (en adelante, `<HERR>`). Ento
 
 **Cambiar el secret:** el mismo comando del paso 4 y una sesión nueva.
 **Quitar un tenant:** `claude mcp remove sap-datasphere-<alias> -s user` y `cmdkey /delete:sap-datasphere-mcp:<ALIAS>` (los ejecuta la persona, o tú con su OK).
-**Perfil de herramientas:** `lean` por defecto; para todas, añadir `set DSP_MCP_PROFILE=full` al `tenant.cmd`.
+**Perfil de herramientas:** `lean` por defecto. Si la persona solicita auditoría de solo lectura, usa `set DSP_MCP_PROFILE=auditoria` en el `tenant.cmd` de ese alias, después de su OK para cambiar la configuración local. Reinicia la sesión para aplicar el perfil. Auditoría admite conexión, metadatos, definiciones e historial de cargas. El servidor rechaza llamadas fuera de su lista de lectura antes de acceder a SAP. El perfil no modifica los permisos del CLI ni del tenant. `full` amplía el catálogo normal cuando se solicita.
 
 Resume qué se ha hecho y qué falta.

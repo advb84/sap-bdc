@@ -36,6 +36,8 @@ Para usar un ZIP local añade `-Archivo <ZIP> -Sha256 <SHA-256 publicado>` e ind
 
 Descomprimir el zip nuevo y volver a ejecutar `instalar.cmd`: copia la versión nueva al PC y actualiza los plugins. Se aplica en la siguiente sesión de Claude Code (o con `/reload-plugins`). El workspace (`C:\Claude\tenants`) no se toca.
 
+El plugin de datos ofrece un [perfil MCP de auditoría por tenant](plugins/sap-bdc-datos/README.md#perfil-mcp-de-auditoría). Restringe las herramientas del servidor. El revisor de CSN sigue siendo el agente que evalúa las definiciones.
+
 ## Consultar o refrescar un inventario
 
 - `/sap-bdc:inventario` resume la copia local del tenant y espacio seleccionados, e indica su fecha si está disponible.

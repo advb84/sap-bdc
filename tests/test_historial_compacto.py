@@ -13,6 +13,7 @@ PARCHE = (Path(__file__).resolve().parents[1]
 SERVIDOR = '''
 # _resolve_datasphere_cli
 # _dsp_entity_path
+# _dsp_audit_tools_allowed
 def esquema(enhanced, herramienta):
     return herramienta(input_schema=enhanced["get_task_history"]["inputSchema"])
 

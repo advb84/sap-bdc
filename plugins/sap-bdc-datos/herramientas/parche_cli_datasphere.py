@@ -4,6 +4,7 @@
 #      y variables de valor único) -> .../<entidad>(P1='v1',P2='v2')/Set; get_asset_variables funciona
 #      (permiso y lector de $metadata que faltaban) y busca también en el $metadata analítico;
 #      metadatos leídos en UTF-8; la sesión HTTP se abre antes de usarla.
+#   4. Auditoría: lista cerrada de herramientas de solo lectura y rechazo antes de ejecutar.
 # Si falta algún punto de anclaje (versión distinta del paquete), no escribe nada.
 # Uso: <python del entorno> parche_cli_datasphere.py [ruta a sap_datasphere_mcp_server.py]
 import pathlib, re, sys, sysconfig
@@ -238,6 +239,41 @@ def _dsp_compact_history(result):
         "Historial: modo real y simulado", veces=2)
     s = s[:inicio] + tramo + s[fin:]
     hechos.append("Historial compacto")
+
+# ------------------------------------------------------------------ 4. Perfil de auditoría
+if "_dsp_audit_tools_allowed" not in s:
+    helper = """
+_DSP_AUDIT_TOOLS = frozenset({
+    "test_connection", "list_spaces", "get_space_info", "get_space_assets",
+    "list_catalog_assets", "get_asset_details", "get_asset_by_compound_key",
+    "get_object_definition", "get_deployed_objects", "get_asset_variables",
+    "search_tables", "get_table_schema", "get_analytical_metadata",
+    "get_relational_entity_metadata", "list_relational_entities",
+    "list_analytical_datasets", "get_analytical_model", "get_task_status",
+    "get_task_history", "get_task_log",
+})
+
+
+def _dsp_audit_tools_allowed(name):
+    profile = os.environ.get("DATASPHERE_TOOL_PROFILE", "lean").strip().lower()
+    return profile != "auditoria" or name in _DSP_AUDIT_TOOLS
+
+
+"""
+    lista = "async def handle_list_tools() -> list[Tool]:"
+    s = sustituir(s, lista, helper + lista, "Auditoría: definición de herramientas")
+    s = sustituir(s, "    tools = [t for t in tools if t.name not in _hidden]",
+                  "    tools = [t for t in tools if t.name not in _hidden and _dsp_audit_tools_allowed(t.name)]",
+                  "Auditoría: listado filtrado")
+    ancla = '    """Handle tool calls with validation, authorization, consent checks, and telemetry"""'
+    s = sustituir(s, ancla, ancla + """
+    if not _dsp_audit_tools_allowed(name):
+        return [types.TextContent(
+            type="text",
+            text=">>> Perfil de auditoría <<<\\nHerramienta no permitida en este perfil de solo lectura."
+        )]
+""", "Auditoría: control antes de ejecutar")
+    hechos.append("Perfil de auditoría")
 
 if not hechos:
     print("El parche ya estaba aplicado: " + str(f))

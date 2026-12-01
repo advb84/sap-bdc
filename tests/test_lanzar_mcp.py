@@ -74,3 +74,25 @@ class LanzarMcpTest(unittest.TestCase):
                     lanzador.main()
                 self.assertEqual(salida.exception.code, 2)
                 cred.assert_not_called()
+
+    def test_auditoria_no_arranca_sin_control_y_rechaza_perfiles_desconocidos(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            tenant = Path(carpeta) / "cliente"
+            tenant.mkdir()
+            cfg = tenant / "tenant.cmd"
+            modulo = Path(carpeta) / "servidor.py"
+            modulo.write_text("# sin parche", encoding="utf-8")
+            for perfil, codigo in (("auditoria", 4), ("desconocido", 2)):
+                with self.subTest(perfil=perfil):
+                    cfg.write_text(
+                        "set DSP_HOST=https://dsp.invalid\n"
+                        "set DSP_TOKEN_URL=https://oauth.invalid/token\n"
+                        f"set DSP_MCP_PROFILE={perfil}\n", encoding="utf-8"
+                    )
+                    with (patch.object(sys, "argv", [str(RUTA), tenant.name, carpeta]),
+                          patch.object(lanzador, "find_spec", return_value=types.SimpleNamespace(origin=modulo)),
+                          patch.object(lanzador, "leer_credencial") as cred,
+                          patch("sys.stderr"), self.assertRaises(SystemExit) as salida):
+                        lanzador.main()
+                    self.assertEqual(salida.exception.code, codigo)
+                    cred.assert_not_called()

@@ -9,6 +9,8 @@ Se ejecuta con el Python del entorno del plugin sap-bdc-datos y arranca el servi
 así que el protocolo MCP por stdio no pasa por intermediarios. Lo registra conectar_tenant.ps1.
 """
 import ctypes
+from importlib.util import find_spec
+from pathlib import Path
 import os
 import re
 import sys
@@ -84,6 +86,18 @@ def main():
             valida = False
         if not valida:
             fallo(f'{clave} requiere una URL HTTPS válida sin credenciales', 2)
+    perfil = (v.get('DSP_MCP_PROFILE') or 'lean').lower()
+    if perfil not in {'lean', 'full', 'auditoria'}:
+        fallo('DSP_MCP_PROFILE debe ser lean, full o auditoria', 2)
+    if perfil == 'auditoria':
+        spec = find_spec('sap_datasphere_mcp_server')
+        try:
+            codigo = Path(spec.origin).read_text(encoding='utf-8') if spec and spec.origin else ''
+        except OSError:
+            codigo = ''
+        if ('and _dsp_audit_tools_allowed(t.name)' not in codigo
+                or 'if not _dsp_audit_tools_allowed(name):' not in codigo):
+            fallo('falta el control de solo lectura: ejecuta /sap-bdc-datos:configurar', 4)
     cred = leer_credencial(alias)
     if not cred:
         fallo(f"no hay credencial para '{alias}': ejecuta conectar_tenant.ps1 {alias}", 3)
@@ -91,7 +105,7 @@ def main():
     os.environ['USE_MOCK_DATA'] = 'false'
     os.environ['DATASPHERE_BASE_URL'] = v['DSP_HOST']
     os.environ['DATASPHERE_TOKEN_URL'] = v['DSP_TOKEN_URL']
-    os.environ['DATASPHERE_TOOL_PROFILE'] = v.get('DSP_MCP_PROFILE') or 'lean'
+    os.environ['DATASPHERE_TOOL_PROFILE'] = perfil
     os.environ['DATASPHERE_CLIENT_ID'], os.environ['DATASPHERE_CLIENT_SECRET'] = cred
     del cred
 
