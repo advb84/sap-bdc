@@ -1,6 +1,14 @@
 # Candidata SAP BDC 2.0
 
-Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.5 con `sap-bdc-datos` 1.5.0-rc.2.
+Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.6 con `sap-bdc-datos` 1.5.0-rc.2.
+
+## Cambios de RC6 desde RC5
+
+- La evidencia SQL incluye las funciones de agregación declaradas y, cuando se pueden extraer de forma acotada, las condiciones WHERE del SELECT estructurado y del SQL del editor. Los filtros complejos, de ramas múltiples, demasiado largos o con posibles datos sensibles quedan señalados para revisión puntual.
+- El documentador responde a una petición exclusivamente estructural de linaje con el resumen local. La documentación técnico-funcional, la evaluación de buenas prácticas y la generación de documentos mantienen su flujo.
+- El paquete consolida la carga selectiva y los resúmenes deterministas de inventario, CSN, linaje, AFO y antecedentes, con revisión local por huellas y evidencia por familia.
+
+El cierre de las fases 2 y 3 se refiere a carga de contexto y procesamiento determinista local. La equivalencia SQL general, las conexiones reales, la regresión contra SAP y el rollback completo quedan en validación. Los datos no respaldan un porcentaje de ahorro global.
 
 ## Cambios de RC5 desde RC4
 
@@ -160,3 +168,13 @@ Para comparar con `dc9ea84`, se repitieron los tres encargos con Sonnet 5.5 usan
 | Total de estos tres casos | 188.643 | 108.831 | −42,3 % | 23 → 12 |
 
 La salida pasó de 6.511 a 3.195 tokens (−50,9 %). En la revisión SQL, 1.9.0 comprobó el texto exacto del filtro y las agregaciones SUM. RC5 acreditó la existencia del WHERE y que las seis medidas tenían una agregación declarada. En la cadena se detectaron los mismos problemas del control negativo y en réplica se cubrieron todos los campos pedidos. No se conectó con SAP. Este total corresponde a los tres encargos, con menor detalle semántico de SQL en RC5.
+
+## Cierre local de las fases 2 y 3
+
+**Fase 2, completada en el alcance local.** La plantilla de workspace mantiene las reglas básicas y la skill carga el archivo de reglas operativas directamente. La plantilla anterior se conserva como referencia en Git. La migración de workspaces existentes requiere aplicar el flujo documentado para preservar reglas y notas propias. Los flujos de inventario, revisión y documentación usan evidencia local acotada. Las pruebas comparativas verificaron el ahorro en encargos representativos, sin establecer una cifra global.
+
+**Fase 3, completada en el alcance local.** Python cubre recuentos y antecedentes del inventario, linaje estructural, validación de CSN, evidencia de SQL, cadenas y flujos de réplica, comparación de segundas revisiones y resumen AFO. Se conservan las comprobaciones semánticas y las condiciones de aprobación antes de escritura. Los casos que el resumen no cubre se derivan a una lectura puntual.
+
+**Prueba SQL de cierre.** En el mismo CSN y encargo con Sonnet 5.5, la RC6 confirmó 36 columnas, el filtro `Ledger = '0L'` en el SQL de texto y en el SELECT, y seis medidas con `SUM` declarado. Lo hizo leyendo reglas y ejecutando el validador una vez, sin abrir el CSN desde Claude. La entrada fue 25.444 tokens en RC6 frente a 53.946 en 1.9.0 (−52,8 %), incluidas lecturas y creación de caché. La RC5 registró 25.295 sin verificar el detalle del filtro ni la función de agregación. Se reutilizó la medición 1.9.0 y se ejecutó una sola pasada nueva. El caso no verifica la equivalencia del SQL completo, ni el origen o los datos en SAP.
+
+Las fases 4 a 8 conservan las pruebas de conexiones y datos reales, la coordinación en el flujo instalado, la regresión integrada, el rollback completo y la aprobación de la versión estable. La RC6 es una candidata para validación.

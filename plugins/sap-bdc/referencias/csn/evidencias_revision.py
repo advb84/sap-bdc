@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 
+from evidencia_filtros import filtro_csn, filtro_sql
+
 
 LIMITE = 8
 TIPOS_INVENTARIO = (
@@ -147,6 +149,11 @@ def evidencias_sql(objeto):
     select = mapa(query.get("SELECT"))
     resumen = {"origenes_csn": muestra(sorted(set(origenes(query)))),
                "where_en_select": bool(select.get("where"))}
+    if "SET" in query:
+        resumen["filtro_select_csn"] = {"estado": "requiere_revision_por_rama"}
+    else:
+        resumen["filtro_select_csn"] = filtro_csn(select.get("where"))
+    resumen["filtro_sql_editor"] = filtro_sql(objeto.get("@DataWarehouse.sqlEditor.query"))
     columnas = lista(select.get("columns"))
     nombres = []
     for columna in columnas:

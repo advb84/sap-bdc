@@ -35,7 +35,8 @@ Carpeta: `<ALIAS>\espacios\<ESPACIO>\documentacion\<tema_sin_espacios>\csn\`.
 
 ## 3. Documentar
 - Sobre la carpeta de CSN ejecuta `python "<DOCS>/resumir_linaje.py" "<carpeta>/csn"`. Añade `--raiz <nombre técnico>` por objeto raíz y `--consumidores` solo si se pidieron y sus CSN están disponibles. El resumen incluye fuentes locales, dependencias sin exportación e incidencias. Las referencias ambiguas se quedan sin asignar.
-Lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace, la ruta absoluta de `<REF>`, el resumen local de linaje y, si existe, `<ALIAS>\docs\`. Devuelve un bloque JSON (spec).
+- Si el encargo pide únicamente las fuentes o el mapa estructural, responde con ese resumen y las dependencias sin comprobar. Termina ahí si el alcance queda cubierto. Si falla el resumen, inspecciona solo los CSN pertinentes.
+- Si se pidió **documentación técnico-funcional**, lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace, la ruta absoluta de `<REF>`, el resumen local de linaje y, si existe, `<ALIAS>\docs\`. Devuelve un bloque JSON (spec).
 - Guarda el spec en `documentacion\<tema>\spec.json`. Si no es JSON válido o le faltan claves, pídele al agente que lo corrija (SendMessage) antes de seguir.
 - Completa en el spec: `linea2` = «<Mes AAAA> · Versión 1.0» (o la siguiente si ya existe un documento), `ref_pie` = «Ref. Modelo <tema>», `fecha_csn` = fecha de la descarga.
 

@@ -1,8 +1,10 @@
 """Comprobaciones estructurales locales para exportaciones CSN de Datasphere."""
 
 import argparse
+from collections import Counter
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from evidencias_revision import evidencias_cadena, evidencias_replica, evidencias_sql, indexar, mapa
@@ -129,9 +131,23 @@ def resumir_definicion(csn, nombre, objeto):
         medidas = [mapa(e) for e in elementos.values() if mapa(e).get("@Analytics.measure") is True]
         if medidas:
             resumen["medidas_csn"] = len(medidas)
-            resumen["medidas_sin_agregacion_declarada"] = sum(
-                not e.get("@Aggregation.default") for e in medidas
-            )
+            funciones = Counter()
+            sin_declaracion = no_interpretables = 0
+            for medida in medidas:
+                if "@Aggregation.default" not in medida:
+                    sin_declaracion += 1
+                    continue
+                funcion = medida["@Aggregation.default"]
+                funcion = mapa(funcion).get("#") if isinstance(funcion, dict) else funcion
+                if isinstance(funcion, str) and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,31}", funcion):
+                    funciones[funcion] += 1
+                else:
+                    no_interpretables += 1
+            resumen["medidas_sin_agregacion_declarada"] = sin_declaracion
+            if funciones:
+                resumen["agregaciones_declaradas"] = dict(sorted(funciones.items()))
+            if no_interpretables:
+                resumen["medidas_con_agregacion_no_interpretable"] = no_interpretables
     consulta = objeto.get("query")
     select = consulta.get("SELECT") if isinstance(consulta, dict) else None
     columnas = select.get("columns") if isinstance(select, dict) else None

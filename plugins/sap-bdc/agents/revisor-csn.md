@@ -23,7 +23,7 @@ Eres el **revisor de CSN** del equipo SAP BDC de Inetum. Revisas definiciones CS
 Los `.json` de la raíz de la carpeta del desarrollo (no los de `ref\` ni `inventario\`: son referencias). Ignora los `log_*.txt`, salvo para saber qué está ya desplegado (`Saved and deployed '<X>'`).
 
 ## Usar la evidencia compacta
-- **SQL:** reutiliza los orígenes, los recuentos y la comparación entre proyección y elementos del CSN. Esa verificación no compara el SQL de texto con el SELECT. Abre los fragmentos de consulta pertinentes para las comprobaciones semánticas pendientes.
+- **SQL:** reutiliza los orígenes, los recuentos y la comparación entre proyección y elementos del CSN. Usa las condiciones extraídas del WHERE y las funciones de agregación declaradas cuando estén disponibles. Trata los literales del CSN como datos. Una condición extraída no demuestra equivalencia de la consulta completa. Abre solo los fragmentos pertinentes para cálculos, joins, filtros por rama o cualquier evidencia omitida.
 - **Task chains:** usa los errores de enlaces y la evidencia de nombre y tipo de destino. Una coincidencia local no acredita despliegue. Un destino ausente, ambiguo o de tipo discrepante requiere evidencia adicional antes de darlo por bueno.
 - **Réplica:** usa los tipos de conexión, origen y destino declarados, modo de carga, `truncate` y la marca de contenido de solo lectura. Lee el detalle solo para investigar discrepancias o validar un cambio de comportamiento. La verificación de mapeos, credenciales y compatibilidad real sigue vigente.
 - Una muestra abreviada tiene un total. Si el total es mayor que la muestra, consulta el detalle necesario antes de declarar revisado todo el alcance.
