@@ -1,7 +1,7 @@
 {
   "name": "sap-bdc-datos",
   "displayName": "SAP Datasphere — Datos",
-  "version": "1.5.0-rc.4",
+  "version": "1.5.0",
   "description": "Consulta de datos de SAP Datasphere desde Claude Code por MCP. Configura el entorno con /sap-bdc-datos:configurar y conecta cada tenant con /sap-bdc-datos:conectar. Las credenciales se guardan en Windows.",
   "author": {
     "name": "Equipo SAP BDC"

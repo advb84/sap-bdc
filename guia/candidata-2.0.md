@@ -191,3 +191,13 @@ Las fases 4 a 8 conservan las pruebas de conexiones y datos reales, la coordinac
 | 8 · Publicación | ZIP y prerelease privada para probar la candidata. | Publicar la estable después del piloto y la aprobación expresa. |
 
 En el piloto puede usarse cualquier modelo que cubra la función probada. Grupo de Vinculación es uno de los casos disponibles. Para el diagrama, comprobar legibilidad de ramas y joins, separación entre nodos, enlace a la salida y resolución de referencias antes del nodo de fórmula. Toda escritura en SAP conserva su confirmación. Las comprobaciones de tokens documentadas pertenecen a las versiones y encargos indicados en cada tabla.
+
+
+## Cierre de la versión 2.0.0
+
+- Inventario real por CLI en un espacio del piloto, con nueve tipos exportados y copia local aislada. La prueba solo hizo lecturas en SAP.
+- El editor de Datasphere abrió y mostró las ramas y enlaces hasta la salida de una vista gráfica existente del piloto. La captura acredita el aspecto visible, no la equivalencia de datos ni el estado de despliegue.
+- Actualización RC15 → RC16 y retroceso RC16 → RC15 del catálogo actual, en un perfil aislado de Claude Code, con ambos plugins habilitados.
+- 35 pruebas offline. El ahorro de tokens disponible corresponde a los casos y candidatas indicados en este documento. No se ha estimado un porcentaje global.
+
+El paquete estable se publica en GitHub Releases. El actualizador consulta ese canal por defecto. El PR de integración de la rama de trabajo y la promoción de ramas siguen su propio flujo de revisión.
