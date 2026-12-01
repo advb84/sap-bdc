@@ -1,6 +1,14 @@
 # Candidata SAP BDC 2.0
 
-Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata: `sap-bdc` 2.0.0-rc.1 y `sap-bdc-datos` 1.5.0-rc.1.
+Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.2 con `sap-bdc-datos` 1.5.0-rc.1.
+
+## Cambios de RC2 desde RC1
+
+- El validador CSN comprueba el JSON del diagrama y las referencias de sus enlaces.
+- El revisor acota las búsquedas y las lecturas de ejemplos según el objeto.
+- El plugin incluye un flujo y un generador local para cadenas de persistencia con tareas previas. La reutilización de un paso de snapshot requiere una referencia real compatible. El horario nativo se activa aparte y con autorización.
+
+La RC2 está destinada a validación. Las comprobaciones de snapshot y horario en SAP, el rollback completo en Claude Code y la validación del ahorro en inventario siguen pendientes.
 
 ## Auditoría y alcance
 
