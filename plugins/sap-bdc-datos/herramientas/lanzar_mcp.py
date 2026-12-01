@@ -59,11 +59,17 @@ def main():
     if not os.path.isfile(cfg):
         fallo(f'no existe {cfg}', 2)
     v = {}
-    with open(cfg, encoding='utf-8', errors='replace') as f:
+    patron = re.compile(r'^\s*set\s+(?:"([A-Za-z_]+)=([^"]*)"|([A-Za-z_]+)=([^"]*))\s*$', re.IGNORECASE)
+    claves = {'DSP_HOST', 'DSP_TOKEN_URL', 'DSP_MCP_PROFILE'}
+    with open(cfg, encoding='utf-8-sig', errors='replace') as f:
         for linea in f:
-            m = re.match(r'^\s*set\s+([A-Za-z_]+)=(.*)$', linea)
+            m = patron.fullmatch(linea.rstrip('\r\n'))
             if m:
-                v[m.group(1).upper()] = m.group(2).strip()
+                clave = (m[1] or m[3]).upper()
+                if clave in claves:
+                    if clave in v:
+                        fallo(f'{clave} tiene varias definiciones en {cfg}', 2)
+                    v[clave] = (m[2] if m[1] else m[4]).strip()
     if not v.get('DSP_HOST') or not v.get('DSP_TOKEN_URL'):
         fallo(f'faltan DSP_HOST o DSP_TOKEN_URL en {cfg}', 2)
     for clave in ('DSP_HOST', 'DSP_TOKEN_URL'):
@@ -71,6 +77,8 @@ def main():
             url = urlsplit(v[clave])
             valida = (url.scheme == 'https' and url.hostname and url.username is None
                       and not url.fragment and not re.search(r'[\s\\]', v[clave]))
+            if clave == 'DSP_HOST':
+                valida = valida and url.path in ('', '/') and not url.query
             _ = url.port
         except ValueError:
             valida = False

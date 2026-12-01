@@ -21,6 +21,18 @@ Requisitos: app de escritorio de Claude y Claude Code en la terminal, Node.js 20
 4. Si se instaló el plugin de datos: introducir el Client ID y el Secret del OAuth Client *Technical User* con `/plugin configure sap-bdc-datos@inetum-sap-bdc` en Claude Code y ejecutar `/sap-bdc-datos:configurar`.
 
 ## Actualizar
+
+En Windows puedes seguir instalando desde el ZIP completo de GitHub Releases. El paquete también incluye un actualizador de PowerShell que usa el acceso a GitHub configurado en Git y verifica el SHA-256 del archivo.
+
+| Acción | PowerShell desde el ZIP descomprimido |
+|---|---|
+| Consultar la versión estable publicada | `.\actualizar.ps1` |
+| Instalar la estable publicada | `.\actualizar.ps1 -Instalar` |
+| Probar RC7 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.7 -Instalar` |
+| Volver a RC6 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.6 -Instalar -PermitirRetroceso` |
+
+Para usar un ZIP local añade `-Archivo <ZIP> -Sha256 <SHA-256 publicado>` e indica `-Version`. Elige el valor de SHA-256 de la publicación de confianza. Tras instalar o volver a una versión anterior, abre una nueva sesión de Claude Code.
+
 Descomprimir el zip nuevo y volver a ejecutar `instalar.cmd`: copia la versión nueva al PC y actualiza los plugins. Se aplica en la siguiente sesión de Claude Code (o con `/reload-plugins`). El workspace (`C:\Claude\tenants`) no se toca.
 
 ## Consultar o refrescar un inventario
@@ -42,5 +54,5 @@ Descomprimir el zip nuevo y volver a ejecutar `instalar.cmd`: copia la versión 
 - Documentos con formato Inetum: `plugins/sap-bdc/referencias/documentos/` (librería `inetum_docx.py` y `exportar_pdf.ps1`; usa la guía como plantilla, así que si cambia la guía, comprueba que la librería sigue generando bien).
 - Conocimiento compartido de un tenant: `plugins/sap-bdc/tenants/<alias>/conocimiento.md`.
 - Herramientas MCP (conectar tenants de cliente, lanzador, limpieza de secretos): `plugins/sap-bdc-datos/herramientas/`.
-- Guía: se genera con `python _publicar\gen_guia.py` (sube `VERSION` en el script) y `powershell -ExecutionPolicy Bypass -File plugins\sap-bdc\referencias\documentos\exportar_pdf.ps1 <guia.docx>`. Deja en `guia\` solo la última versión: la librería de documentos la usa como plantilla.
+- Guía: se genera con `python _publicar\gen_guia.py` (sube `VERSION` en el script) y `powershell -ExecutionPolicy Bypass -File plugins\sap-bdc\referencias\documentos\exportar_pdf.ps1 <guia.docx>`. Deja en `guia` solo la última versión: la librería de documentos la usa como plantilla.
 - Validar: `claude plugin validate C:\Claude\sap-bdc-plugins`.

@@ -21,9 +21,9 @@ class LanzarMcpTest(unittest.TestCase):
             tenant = Path(carpeta) / "cliente-1"
             tenant.mkdir()
             (tenant / "tenant.cmd").write_text(
-                "set DSP_HOST=https://dsp.example.invalid\n"
+                'SET "DSP_HOST=https://dsp.example.invalid"\n'
                 "set DSP_TOKEN_URL=https://oauth.example.invalid/oauth/token\n",
-                encoding="utf-8",
+                encoding="utf-8-sig",
             )
             servidor = types.SimpleNamespace(main_sync=lambda: (
                 os.environ["DATASPHERE_BASE_URL"], os.environ["DATASPHERE_TOKEN_URL"],
@@ -55,4 +55,22 @@ class LanzarMcpTest(unittest.TestCase):
                               patch("sys.stderr"), self.assertRaises(SystemExit) as salida):
                             lanzador.main()
                         self.assertEqual(salida.exception.code, 2)
+                cred.assert_not_called()
+
+    def test_definiciones_ambiguas_y_host_con_ruta_se_rechazan_antes_de_credenciales(self):
+        for config in (
+            "set DSP_HOST=https://uno.invalid\nSET DSP_HOST=https://dos.invalid\n",
+            'SET "DSP_HOST=https://uno.invalid/otro"\n',
+        ):
+            with self.subTest(config=config), tempfile.TemporaryDirectory() as carpeta:
+                tenant = Path(carpeta) / "cliente"
+                tenant.mkdir()
+                (tenant / "tenant.cmd").write_text(
+                    config + "set DSP_TOKEN_URL=https://oauth.invalid/token\n", encoding="utf-8"
+                )
+                with (patch.object(sys, "argv", [str(RUTA), tenant.name, carpeta]),
+                      patch.object(lanzador, "leer_credencial") as cred,
+                      patch("sys.stderr"), self.assertRaises(SystemExit) as salida):
+                    lanzador.main()
+                self.assertEqual(salida.exception.code, 2)
                 cred.assert_not_called()

@@ -178,3 +178,16 @@ La salida pasó de 6.511 a 3.195 tokens (−50,9 %). En la revisión SQL, 1.9.0 
 **Prueba SQL de cierre.** En el mismo CSN y encargo con Sonnet 5.5, la RC6 confirmó 36 columnas, el filtro `Ledger = '0L'` en el SQL de texto y en el SELECT, y seis medidas con `SUM` declarado. Lo hizo leyendo reglas y ejecutando el validador una vez, sin abrir el CSN desde Claude. La entrada fue 25.444 tokens en RC6 frente a 53.946 en 1.9.0 (−52,8 %), incluidas lecturas y creación de caché. La RC5 registró 25.295 sin verificar el detalle del filtro ni la función de agregación. Se reutilizó la medición 1.9.0 y se ejecutó una sola pasada nueva. El caso no verifica la equivalencia del SQL completo, ni el origen o los datos en SAP.
 
 Las fases 4 a 8 conservan las pruebas de conexiones y datos reales, la coordinación en el flujo instalado, la regresión integrada, el rollback completo y la aprobación de la versión estable. La RC6 es una candidata para validación.
+
+
+## Candidata RC7 para validar la versión estable
+
+| Fase | Entrega para el piloto | Validación de cierre |
+|---|---|---|
+| 4 · MCP y CLI | El lanzador admite el formato estándar de Windows con comillas y BOM, rechaza hosts ambiguos antes de cargar credenciales y mantiene la selección explícita de host. | Verificar MCP y CLI en ámbitos autorizados con una consulta de lectura pequeña y un inventario explícito. |
+| 5 · Agentes | La revisión inicial comparte referencia e inventario con el validador. Tras una corrección, el flujo compara huellas y revisa cambios y dependientes según su alcance. | Comprobar en una sesión del plugin que el revisor acota una segunda pasada y que un error bloqueante conserva su efecto. |
+| 6 · Regresión | 29 pruebas offline de validación, linaje, inventario, arranque MCP y revisión diferencial. | Comprobar en el editor una vista gráfica con joins y en local un CSN SQL, una cadena con persistencia de vista final y un flujo de réplica. |
+| 7 · Actualización y rollback | Actualizador de PowerShell con comprobación de canal, versión y SHA-256. Instalación desde ZIP con retroceso explícito. | Verificar la versión registrada después de cada operación con un perfil aislado. |
+| 8 · Publicación | ZIP y prerelease privada para probar la candidata. | Publicar la estable después del piloto y la aprobación expresa. |
+
+En el piloto puede usarse cualquier modelo que cubra la función probada. Grupo de Vinculación es uno de los casos disponibles. Para el diagrama, comprobar legibilidad de ramas y joins, separación entre nodos, enlace a la salida y resolución de referencias antes del nodo de fórmula. Toda escritura en SAP conserva su confirmación. Las comprobaciones de tokens documentadas pertenecen a las versiones y encargos indicados en cada tabla.

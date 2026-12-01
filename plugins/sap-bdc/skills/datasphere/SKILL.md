@@ -36,14 +36,14 @@ Sigue la skill `sap-bdc:inventario` en `${CLAUDE_PLUGIN_ROOT}/skills/inventario/
    - vista Fact + AM: copia `<REF>/csn/ejemplo_gen.py`;
    - vistas gráficas: copia `<REF>/csn/ejemplo_vistas_graficas_gen.py` y cambia su `sys.path.insert(...)` para que apunte a `<REF>/csn` (ahí está `vista_grafica.py`).
    Valida que los JSON cargan y que no quedan nombres del ejemplo.
-6. **Revisión y confirmación:** sigue «Revisar» y «Guardar y presentar» del flujo de revisión. Si el veredicto es ⛔, corrige y repite la revisión. Muestra el resumen, objetos (nombre técnico y business name), tenant, espacio y orden de creación. Espera OK.
+6. **Revisión y confirmación:** sigue «Revisar» y «Guardar y presentar» del flujo de revisión. Si el veredicto es ⛔, corrige y aplica «Segunda revisión» del flujo de revisión. Muestra el resumen, objetos (nombre técnico y business name), tenant, espacio y orden de creación. Espera OK.
 7. **Creación** en orden de dependencias: tablas → vistas de texto → dimensiones → DAC → hechos → modelos analíticos → flujos → task chains. `datasphere objects <tipo> create --space <ESPACIO> --file-path <X>.json --host <HOST>`. Guarda salidas en `log_0X_*.txt`. Respuesta correcta: `Saved and deployed '<X>'` (los packages responden `Saved`).
 8. **Validación:** relee con `read`; para vistas y AM compara agregados con el origen (mismos filtros) y presenta la tabla de cuadre; para vistas gráficas comprueba además que el diagrama abre en el editor; para medidas restringidas/calculadas valida cada una con datos; para task chains, con OK explícito para ejecutarlas, usa `run_task_chain` del MCP y revisa `get_task_history`. No des por terminado sin validar.
 9. **README.md** del desarrollo y, si aplica, actualiza `<alias>\docs\aprendizajes.md`.
 
 ## Flujo D — Modificar un objeto existente
 1. `read` a `ref\<X>_antes.json` (copia de seguridad).
-2. No cambies el nombre técnico (es inmutable); si el rediseño requiere un objeto nuevo, nómbralo según la norma. Edita una copia, sigue «Revisar» y «Guardar y presentar» del flujo de revisión y muestra el diff, el informe y el impacto (consumidores aguas abajo si se conocen). Con un veredicto ⛔, corrige y repite la revisión. Espera OK.
+2. No cambies el nombre técnico (es inmutable); si el rediseño requiere un objeto nuevo, nómbralo según la norma. Edita una copia, sigue «Revisar» y «Guardar y presentar» del flujo de revisión y muestra el diff, el informe y el impacto (consumidores aguas abajo si se conocen). Con un veredicto ⛔, corrige y aplica «Segunda revisión» del flujo de revisión. Espera OK.
 3. En producción, sigue la práctica de copia del equipo (`reglas-operativas.md`).
 4. `update --technical-name <X> --file-path ... --host <HOST>`, valida y registra en el README.
 

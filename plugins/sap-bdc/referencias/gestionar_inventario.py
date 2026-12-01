@@ -134,6 +134,7 @@ def host_del_tenant(espacio):
         raise ValueError("tenant.cmd debe definir DSP_HOST una sola vez")
     host = encontrados[0]
     url = urlsplit(host)
+    _ = url.port
     if (url.scheme != "https" or not url.hostname or url.username is not None
             or url.path not in ("", "/") or url.query or url.fragment
             or re.search(r"[\s\\]", host)):

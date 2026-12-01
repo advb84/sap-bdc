@@ -28,12 +28,13 @@ class GestionarInventarioTest(unittest.TestCase):
         )
         return espacio
 
-    def actualizar(self, registros, fallo=None):
+    def actualizar(self, registros, fallo=None, espacio=None):
+        espacio = espacio or self.espacio
         def pagina(comando, **_):
             tipo = comando[2]
             self.assertEqual(comando[1:4], ["objects", tipo, "list"])
             self.assertEqual(comando[4:8], ["--space", "CONTROL", "--top", "200"])
-            self.assertEqual(comando[-2:], ["--host", "https://norte.example.invalid"])
+            self.assertEqual(comando[-2:], ["--host", f"https://{espacio.parent.parent.name}.example.invalid"])
             inicio = int(comando[9])
             if fallo == (tipo, inicio):
                 return subprocess.CompletedProcess(comando, 1, "", "")
@@ -42,7 +43,7 @@ class GestionarInventarioTest(unittest.TestCase):
 
         with patch.object(inventario, "comando_cli", return_value=["cli"]), \
                 patch.object(inventario.subprocess, "run", side_effect=pagina) as cli:
-            salida = inventario.actualizar(self.espacio)
+            salida = inventario.actualizar(espacio)
             return salida, cli.call_args_list
 
     def test_historial_paginacion_y_cambios_por_espacio(self):
@@ -65,6 +66,9 @@ class GestionarInventarioTest(unittest.TestCase):
 
         otro = self.crear_espacio("sur")
         self.assertEqual(inventario.diferencias(otro)["copias_completas"], 0)
+        self.actualizar({"views": [{"technicalName": "V200", "businessName": "Otro tenant"}]}, espacio=otro)
+        self.assertEqual(resumir(otro, "V200")["tipos"]["views"]["coincidencia"]["businessName"], "Otro tenant")
+        self.assertEqual(resumir(self.espacio, "V200")["tipos"]["views"]["coincidencia"]["businessName"], "Nuevo")
 
     def test_actualizacion_incompleta_preserva_la_copia_y_no_infiere_bajas(self):
         vistas = [{"technicalName": f"V{i}"} for i in range(201)]
