@@ -73,3 +73,7 @@ Esta prueba muestra separación de contexto y nomenclatura, y que se puede carga
 Se compararon los commits `dc9ea84` y `6e48d5d` con Sonnet 5.5, el mismo encargo y herramientas de solo lectura. El caso constaba de la cadena de ejemplo, su vista destino y una copia de control con un enlace a un ID de nodo inexistente y un objeto destino sin evidencia local. Ambas versiones detectaron los dos problemas del control y distinguieron la evidencia local del estado real de despliegue. La 1.9.0 registró 38.005 tokens de entrada y 2.882 de salida. La candidata registró 38.863 de entrada (+2,3 %) y 3.370 de salida. Ambas realizaron seis llamadas de lectura y búsqueda. Los valores incluyen caché. Se descartó la primera ejecución porque la base no pudo abrir sus instrucciones.
 
 El validador Python de la candidata detectó cero errores en ambos ficheros, incluido el control. La comprobación de los extremos de enlaces de task chain sigue siendo manual. Durante la inspección de la siguiente familia se identificó otro caso: el ejemplo de replication flow de un data product contiene dos puntos en su nombre de objeto, que Windows no admite en un nombre de fichero. El validador rechaza la copia con el nombre adaptado a Windows. Conviene tratar expresamente esos nombres antes de usar esa familia como prueba de cobertura.
+
+## Cierre de auditoría
+
+Consulta el [informe de cierre de la fase 1](auditoria-fase-1.md) para el inventario de las ocho skills, los seis casos comparados y el traspaso de hallazgos a las fases siguientes.
