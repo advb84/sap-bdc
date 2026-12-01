@@ -1,4 +1,4 @@
-# Plugins de Claude Code — equipo SAP BDC de Inetum
+# Plugins de Claude Code — equipo SAP BDC
 
 Marketplace `inetum-sap-bdc` con dos plugins:
 
