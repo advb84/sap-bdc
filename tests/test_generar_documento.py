@@ -1,0 +1,82 @@
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+GENERADOR = (Path(__file__).resolve().parents[1]
+             / "plugins/sap-bdc/referencias/documentos/generar_documento.py")
+
+
+@unittest.skipUnless(importlib.util.find_spec("docx"), "requiere python-docx")
+class GenerarDocumentoTest(unittest.TestCase):
+    def setUp(self):
+        from docx import Document
+
+        self.documento = Document
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        self.raiz = Path(carpeta.name)
+        self.spec = self.raiz / "spec.json"
+        self.salida = self.raiz / "salida.docx"
+
+    def preparar(self, alias, tiene_plantilla=True):
+        tenant = self.raiz / alias
+        docs = tenant / "docs"
+        docs.mkdir(parents=True)
+        (tenant / "tenant.cmd").write_text("", encoding="utf-8")
+        self.spec.write_text(json.dumps({
+            "tenant": alias, "titulo": "Modelo de prueba", "cifras": ["Un objeto"],
+            "diagramas": [{"columnas": [[["a", "Origen", "tabla", ""]]], "aristas": []}],
+        }), encoding="utf-8")
+        ruta = docs / "plantilla_word.docx"
+        if tiene_plantilla:
+            doc = self.documento()
+            doc.sections[0].header.paragraphs[0].text = f"Cabecera {alias}"
+            doc.sections[0].footer.paragraphs[0].text = f"Pie {alias}"
+            doc.add_paragraph("{{TITULO}}", "Title")
+            doc.add_paragraph("{{CONTENIDO_SAP_BDC}}")
+            doc.add_paragraph("Texto fijo de cierre")
+            doc.save(ruta)
+        return ruta
+
+    def generar(self, *opciones, salida=None):
+        return subprocess.run([
+            sys.executable, "-B", str(GENERADOR), str(self.spec),
+            str(salida or self.salida), *map(str, opciones),
+        ], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+
+    def test_tenant_y_plantilla_puntual_preservan_el_formato_original(self):
+        plantilla_a = self.preparar("cliente-a")
+        plantilla_b = self.preparar("cliente-b")
+        original_b = plantilla_b.read_bytes()
+        for opciones, esperado in ((("--workspace", self.raiz), "cliente-b"),
+                                   (("--plantilla", plantilla_a), "cliente-a")):
+            with self.subTest(opciones=opciones):
+                resultado = self.generar(*opciones)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                doc = self.documento(self.salida)
+                self.assertEqual(doc.sections[0].header.paragraphs[0].text, f"Cabecera {esperado}")
+                self.assertEqual(doc.sections[0].footer.paragraphs[0].text, f"Pie {esperado}")
+                textos = [p.text for p in doc.paragraphs]
+                self.assertIn("Modelo de prueba", textos)
+                self.assertLess(textos.index("Resumen"), textos.index("Texto fijo de cierre"))
+                self.assertIn("wsp", doc.element.xml)
+        self.assertEqual(plantilla_b.read_bytes(), original_b)
+
+    def test_ausencia_y_errores_no_producen_un_documento_con_otro_formato(self):
+        ruta = self.preparar("cliente-sin-plantilla", tiene_plantilla=False)
+        self.assertEqual(self.generar("--workspace", self.raiz).returncode, 2)
+        self.assertFalse(self.salida.exists())
+        self.documento().save(ruta)
+        self.assertEqual(self.generar("--plantilla", ruta).returncode, 2)
+        self.assertFalse(self.salida.exists())
+        original = ruta.read_bytes()
+        self.assertEqual(self.generar("--plantilla", ruta, salida=ruta).returncode, 2)
+        self.assertEqual(ruta.read_bytes(), original)
+        resultado = self.generar("--estandar")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertTrue(self.salida.is_file())

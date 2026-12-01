@@ -21,8 +21,9 @@ Estructura del spec (todas las claves salvo 'titulo' son opcionales):
 }
 Estados de buenas prácticas: "cumple", "mejora", "critico", "nota", "no_comprobado".
 """
-import json, os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import argparse
+import json
+from pathlib import Path
 from sap_bdc_docx import DocSapBdc
 
 ESTADO = {'cumple': 'Cumple', 'mejora': 'Mejorable', 'critico': 'Crítico', 'nota': 'Nota', 'no_comprobado': 'No comprobado'}
@@ -32,10 +33,32 @@ def _lst(v):
     return ', '.join(v) if isinstance(v, list) else (v or '')
 
 
-def generar(spec, salida):
+def plantilla_del_tenant(workspace, alias):
+    if not isinstance(alias, str) or not alias or Path(alias).name != alias or alias in {'.', '..'}:
+        raise ValueError('Indica un alias de tenant válido en el spec.')
+    raiz = Path(workspace).resolve(strict=True)
+    tenant = raiz / alias
+    if tenant.resolve().parent != raiz or tenant.resolve().name.casefold() != alias.casefold():
+        raise ValueError('La carpeta del tenant debe estar dentro del workspace indicado.')
+    if not (tenant / 'tenant.cmd').is_file():
+        raise ValueError(f'El tenant {alias} no está configurado en el workspace indicado.')
+    plantilla = tenant / 'docs' / 'plantilla_word.docx'
+    if not plantilla.resolve().is_relative_to(tenant.resolve()):
+        raise ValueError('La plantilla del tenant apunta fuera de su carpeta.')
+    if not plantilla.is_file():
+        raise ValueError(f'No hay plantilla Word para {alias}: {plantilla}. Puedes elegir --estandar.')
+    return plantilla
+
+
+def generar(spec, salida, *, plantilla=None):
     s = spec
+    if plantilla is not None:
+        destino = Path(salida)
+        origen = Path(plantilla)
+        if destino.resolve() == origen.resolve() or (destino.exists() and origen.exists() and destino.samefile(origen)):
+            raise ValueError('La salida debe ser distinta de la plantilla original.')
     doc = DocSapBdc(titulo=s['titulo'], subtitulo=s.get('subtitulo', ''), linea1='Equipo SAP BDC',
-                    linea2=s.get('linea2', ''), ref_pie=s.get('ref_pie', 'Ref. ' + s['titulo']))
+                    linea2=s.get('linea2', ''), ref_pie=s.get('ref_pie', 'Ref. ' + s['titulo']), plantilla=plantilla)
     # 1. Resumen
     doc.h1('Resumen')
     for p in s.get('resumen', []):
@@ -103,5 +126,18 @@ def generar(spec, salida):
 
 
 if __name__ == '__main__':
-    spec = json.load(open(sys.argv[1], encoding='utf-8'))
-    print('Guardado:', generar(spec, sys.argv[2]))
+    parser = argparse.ArgumentParser(description='Genera un informe Word de SAP BDC.')
+    parser.add_argument('spec', type=Path)
+    parser.add_argument('salida', type=Path)
+    opciones = parser.add_mutually_exclusive_group()
+    opciones.add_argument('--workspace', type=Path, help='Busca la plantilla del tenant indicado en el spec.')
+    opciones.add_argument('--plantilla', type=Path, help='Usa un Word de cliente para esta ejecución.')
+    opciones.add_argument('--estandar', action='store_true', help='Usa el formato estándar.')
+    args = parser.parse_args()
+    try:
+        spec = json.loads(args.spec.read_text(encoding='utf-8-sig'))
+        plantilla = plantilla_del_tenant(args.workspace, spec.get('tenant')) if args.workspace else args.plantilla
+        print('Guardado:', generar(spec, args.salida, plantilla=plantilla))
+        print('Formato:', plantilla if plantilla else 'SAP BDC estándar')
+    except (OSError, ValueError, KeyError) as error:
+        parser.exit(2, f'Error al generar Word: {error}\n')

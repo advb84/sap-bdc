@@ -30,7 +30,7 @@ En Windows puedes seguir instalando desde el ZIP completo de GitHub Releases. El
 |---|---|
 | Consultar la versión estable publicada | `.\actualizar.ps1` |
 | Instalar la estable publicada | `.\actualizar.ps1 -Instalar` |
-| Probar RC11 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.11 -Instalar` |
+| Probar RC12 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.12 -Instalar` |
 | Volver a RC6 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.6 -Instalar -PermitirRetroceso` |
 
 Para usar un ZIP local añade `-Archivo <ZIP> -Sha256 <SHA-256 publicado>` e indica `-Version`. Elige el valor de SHA-256 de la publicación de confianza. Tras instalar o volver a una versión anterior, abre una nueva sesión de Claude Code.
@@ -53,7 +53,7 @@ Descomprimir el zip nuevo y volver a ejecutar `instalar.cmd`: copia la versión 
 ## Mantener
 - Ejemplos CSN: `plugins/sap-bdc/referencias/csn/` (índice en su `README.md`).
 - Norma de nomenclatura: `plugins/sap-bdc/referencias/nomenclatura.md`.
-- Documentos con formato estándar: `plugins/sap-bdc/referencias/documentos/` (librería `sap_bdc_docx.py` y `exportar_pdf.ps1`; incluye una plantilla Word propia).
+- Documentos con formato estándar: `plugins/sap-bdc/referencias/documentos/` (librería `sap_bdc_docx.py` y `exportar_pdf.ps1`; incluye un formato estándar y admite plantillas Word por tenant).
 - Conocimiento compartido de un tenant: `plugins/sap-bdc/tenants/<alias>/conocimiento.md`.
 - Herramientas MCP (conectar tenants de cliente, lanzador, limpieza de secretos): `plugins/sap-bdc-datos/herramientas/`.
 - Guía: se genera con `python _publicar\gen_guia.py` (sube `VERSION` en el script) y `powershell -ExecutionPolicy Bypass -File plugins\sap-bdc\referencias\documentos\exportar_pdf.ps1 <guia.docx>`. Deja en `guia` solo la última versión: la librería de documentos la usa como plantilla.

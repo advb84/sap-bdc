@@ -2,7 +2,7 @@
 """Documentos Word con formato estándar, generados sobre la guía del equipo como plantilla.
 
 Conserva la portada, el índice (campo TOC), las cabeceras, los pies, los estilos y las fuentes incrustadas
-de la plantilla; borra su cuerpo y escribe el contenido nuevo clonando sus párrafos y tablas.
+de la plantilla. Inserta el informe en el marcador de una plantilla de cliente o utiliza el formato estándar.
 
 Uso (copia este fichero o añade su carpeta a sys.path):
     from sap_bdc_docx import DocSapBdc
@@ -20,8 +20,12 @@ Listanivel1; una tabla de varias filas (cabecera + fila) y otra de una fila (not
 """
 import os, re
 from copy import deepcopy
+from pathlib import Path
+from zipfile import BadZipFile
+from docx.opc.exceptions import PackageNotFoundError
 from docx import Document
 from docx.shared import Cm
+from docx.section import Section
 from docx.text.paragraph import Paragraph
 from docx.oxml.ns import qn
 
@@ -80,7 +84,21 @@ def set_text(p, text):
 class DocSapBdc:
     def __init__(self, titulo, subtitulo='', linea1='Equipo SAP BDC', linea2='',
                  ref_pie=None, plantilla=None):
-        self.d = Document(plantilla or plantilla_por_defecto())
+        if plantilla is not None:
+            ruta = Path(plantilla)
+            if ruta.suffix.lower() != '.docx' or not ruta.is_file():
+                raise ValueError(f'La plantilla debe ser un archivo Word .docx existente: {ruta}')
+            try:
+                self.d = Document(ruta)
+            except (BadZipFile, PackageNotFoundError, KeyError) as error:
+                raise ValueError(f'No se pudo abrir la plantilla Word: {ruta}') from error
+            if not any(_estilo(p._p) == 'Ttulo1' for p in self.d.paragraphs) or any(
+                p.text.strip() == '{{CONTENIDO_SAP_BDC}}' for p in self.d.paragraphs
+            ):
+                self._preparar_plantilla_cliente(titulo, subtitulo, linea2)
+                return
+        else:
+            self.d = Document(plantilla_por_defecto())
         body = self.d.element.body
         els = list(body.iterchildren())
         h1 = [e for e in els if _estilo(e) == 'Ttulo1']
@@ -129,6 +147,49 @@ class DocSapBdc:
                     br.getparent().remove(br)
         if ref_pie:
             self._pie(ref_pie)
+
+    def _preparar_plantilla_cliente(self, titulo, subtitulo, version):
+        marcador = '{{CONTENIDO_SAP_BDC}}'
+        parrafos = self.d.paragraphs
+        anclas = [p for p in parrafos if p.text.strip() == marcador]
+        if len(anclas) != 1 or anclas[0]._p.find('.//' + W('sectPr')) is not None:
+            raise ValueError(f'Pon {marcador} una sola vez en un párrafo propio fuera de tablas y saltos de sección.')
+        self.ancla = anclas[0]._p
+        anclas[0].clear()
+        campos = {'{{TITULO}}': titulo, '{{SUBTITULO}}': subtitulo, '{{VERSION}}': version}
+        for p in parrafos:
+            campo = p.text.strip()
+            if campo in campos and p.runs:
+                p.runs[0].text = campos[campo]
+                for run in p.runs[1:]:
+                    run.text = ''
+
+        for atributo, estilo in (
+            ('t_h1', 'Heading 1'), ('t_h2', 'Heading 2'), ('t_lista', 'List Bullet'),
+            ('t_normal', 'Normal'), ('t_code', 'Normal'), ('t_vacio', 'Normal'),
+        ):
+            parrafo = self.d.add_paragraph(style=estilo if estilo in self.d.styles else None)
+            setattr(self, atributo, parrafo._p)
+            parrafo._p.getparent().remove(parrafo._p)
+
+        estilo_tabla = next((e for e in ('SAP BDC Tabla', 'Table Grid') if e in self.d.styles), None)
+        for atributo, filas in (('t_tabla', 2), ('t_nota', 1)):
+            tabla = self.d.add_table(rows=filas, cols=1, style=estilo_tabla)
+            if atributo == 't_nota':
+                tabla.cell(0, 0).add_paragraph()
+            setattr(self, atributo, tabla._tbl)
+            tabla._tbl.getparent().remove(tabla._tbl)
+
+        # La sección del marcador puede tener márgenes distintos de los de la portada.
+        finales = (p.find(W('pPr') + '/' + W('sectPr')) for p in self.ancla.itersiblings(W('p')))
+        propiedades = next((f for f in finales if f is not None), self.d.element.body.sectPr)
+        seccion_word = Section(propiedades, self.d.part)
+        medidas = (seccion_word.page_width, seccion_word.left_margin, seccion_word.right_margin)
+        if all(m is not None for m in medidas):
+            ancho, izquierda, derecha = medidas
+            self.ancho_contenido_cm = (ancho - izquierda - derecha) / Cm(1)
+        self.n_fig = 0
+        self.n_diag = 0
 
     # ---------- pie ----------
     def _pie(self, ref):
@@ -190,7 +251,10 @@ class DocSapBdc:
         t = deepcopy(self.t_tabla)
         n = len(cabecera)
         grid = t.find(W('tblGrid'))
-        total = sum(int(g.get(W('w'))) for g in grid.findall(W('gridCol')))
+        ancho_cliente = getattr(self, 'ancho_contenido_cm', None)
+        total = Cm(ancho_cliente).twips if ancho_cliente else sum(
+            int(g.get(W('w'))) for g in grid.findall(W('gridCol'))
+        )
         anchos = anchos or [1] * n
         cols = [int(total * a / sum(anchos)) for a in anchos]
         for g in list(grid):
@@ -278,6 +342,7 @@ class DocSapBdc:
             jc = ppr.makeelement(W('jc'), {}); ppr.append(jc)
         jc.set(W('val'), 'center')
         r = p.makeelement(W('r'), {})
+        ancho_cm = min(ancho_cm, getattr(self, 'ancho_contenido_cm', ancho_cm))
         r.append(etree.fromstring(lienzo(columnas, aristas, titulos, leyenda, ancho_cm, id_base=base)))
         p.append(r)
         self._add(p)

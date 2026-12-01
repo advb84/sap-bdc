@@ -1,11 +1,21 @@
-# Documentos con formato estándar
+# Formatos Word para documentación de modelos
 
-Cuando alguien pida un documento «formato estándar» (documentación de un modelo, manual o entrega), **no analices la plantilla**: usa esta librería. La plantilla ya está analizada.
+Por defecto el generador utiliza `plantilla_sap_bdc.docx`. Puedes guardar un Word de cliente como `docs/plantilla_word.docx` dentro de la carpeta de su tenant. El documentador ofrece ese formato al elegir el tenant y también admite un archivo distinto para una sola entrega.
 
-## Plantilla
-- Plantilla Word incluida junto al generador (`plantilla_sap_bdc.docx`).
-- Conserva la portada, el índice, las cabeceras, los pies, los estilos y las fuentes Poppins incrustadas.
-- La librería la encuentra sola; si no la encuentra, pásale `plantilla=<ruta>`.
+## Preparar el Word del cliente
+
+- Guarda una copia como `.docx` y deja la portada, cabeceras, pies, estilos e índice que quieras conservar.
+- Pon `{{CONTENIDO_SAP_BDC}}` una sola vez, en un párrafo independiente del documento, fuera de tablas. El informe se inserta en ese punto y el resto del documento se conserva. Quita el contenido de ejemplo que no deba salir en la entrega.
+- Puedes usar `{{TITULO}}`, `{{SUBTITULO}}` y `{{VERSION}}` en párrafos independientes de la portada. Las secciones usan los estilos de título y texto de Word. Para personalizar las tablas del informe, puedes crear un estilo de tabla llamado `SAP BDC Tabla`.
+- El generador escribe otro archivo y conserva la plantilla original. Guarda los formatos de clientes en su workspace local.
+
+```text
+python generar_documento.py spec.json salida.docx --workspace "C:\Claude\tenants"
+python generar_documento.py spec.json salida.docx --plantilla "C:\Modelos\Plantilla Cliente.docx"
+python generar_documento.py spec.json salida.docx --estandar
+```
+
+Con `--workspace` el alias se toma de `tenant` en el spec. Si el tenant no tiene plantilla, puedes elegir `--estandar`. Una plantilla elegida que no se puede abrir o a la que le falta el marcador da un error.
 
 ## Ficheros
 | Fichero | Para qué |
@@ -23,13 +33,6 @@ Cuando alguien pida un documento «formato estándar» (documentación de un mod
 
 ## Diagramas
 Usa siempre `doc.diagrama(...)`: salen como formas de Word que la persona puede mover y editar. No dibujes diagramas con Pillow salvo que se pida una imagen.
-
-## Aspecto de la plantilla (por si hay que dibujar figuras a juego)
-- Azul marino `#232D4B` (títulos 1, cabecera de las tablas, cuadrados de la cabecera).
-- Amarillo lima `#E6F02A` aprox. (texto de la cabecera de las tablas, banda lateral, portada).
-- Magenta `#E6007E` aprox. (títulos 2, «Índice», títulos de las notas).
-- Grises `#D5D8E0`, `#EEF0F4` y `#F3F4F7` (bordes y fondos).
-- Fuentes: Poppins (incrustada). En las figuras, si Poppins no está instalada, usa Segoe UI o Arial.
 
 ## Herramientas en los PCs del equipo
 - Normalmente no hay LibreOffice, pdftoppm ni Graphviz.
