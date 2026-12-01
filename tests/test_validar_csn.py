@@ -86,6 +86,40 @@ class ValidarCsnTest(unittest.TestCase):
                     self.assertEqual({campo: datos[campo] for campo in esperado}, esperado)
                     self.assertEqual(datos["ejemplo_identico"], ejemplo)
 
+    def test_evidencias_sql_cadena_y_replica(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            raiz = Path(carpeta)
+            inventario = raiz / "inventario"
+            inventario.mkdir()
+            (inventario / "analytic-models.json").write_text(
+                '[{"technicalName":"4VF_FI_REAL_VS_PLAN"}]', encoding="utf-8")
+            casos = ("ejemplo_vista_fact", "ejemplo_task_chain", "ejemplo_replication_flow")
+            resumenes = {}
+            for ejemplo in casos:
+                datos = (CSN / f"{ejemplo}.json").read_bytes()
+                objeto = next(iter(next(iter(json.loads(datos).values()))))
+                ruta = raiz / f"{objeto}.json"
+                ruta.write_bytes(datos)
+            resultado = self.ejecutar(raiz, "--resumen", "--inventario", str(inventario))
+            self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
+            for linea in resultado.stdout.splitlines():
+                if ": {" in linea:
+                    archivo, resumen = linea.split(": ", 1)
+                    resumenes[archivo] = json.loads(resumen)
+            sql = resumenes["4VF_FI_REAL_VS_PLAN.json"]["sql_estructura_csn"]
+            self.assertTrue(sql["nombres_select_y_elements_coinciden"])
+            self.assertTrue(sql["where_en_select"])
+            cadena = resumenes["TC_FI_REAL_VS_PLAN.json"]
+            tarea = cadena["tareas_con_comprobaciones_pendientes"]["muestra"][0]
+            self.assertEqual(tarea["estado"], "tipos_en_conflicto")
+            segunda = self.ejecutar(raiz / "TC_FI_REAL_VS_PLAN.json", "--resumen")
+            evidencia = json.loads(segunda.stdout.splitlines()[0].split(": ", 1)[1])
+            self.assertEqual(evidencia["muestra_tipos_coincidentes"][0]["destino"],
+                             "4VF_FI_REAL_VS_PLAN")
+            replica = resumenes["1RF_S4C_YY1_EJEMPLO.json"]
+            self.assertEqual(replica["tareas_de_replica"]["muestra"][0]["modo_de_carga"], "INITIAL")
+            self.assertEqual(replica["tareas_con_truncate"], 0)
+
     def test_errores_y_referencias(self):
         casos = {
             "incorrecto.json": '{"definitions":{"otro":{}}}',

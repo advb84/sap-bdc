@@ -1,6 +1,12 @@
 # Candidata SAP BDC 2.0
 
-Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.4 con `sap-bdc-datos` 1.5.0-rc.2.
+Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.5 con `sap-bdc-datos` 1.5.0-rc.2.
+
+## Cambios de RC5 desde RC4
+
+El revisor recibe una sola salida del validador para tres familias. En SQL incluye los orígenes y las diferencias entre la proyección y los elementos del CSN. Para task chains verifica los extremos estructurales y distingue destinos con evidencia local compatible, evidencia ambigua, tipos discrepantes y referencias ausentes. Para flujos de réplica incluye tipos de conexión, modo de carga, orígenes y destinos declarados, `truncate` y la marca de solo lectura.
+
+La evidencia se obtiene de los CSN del desarrollo, sus referencias directas y un inventario local del mismo espacio cuando se indica expresamente. No certifica el estado actual en SAP, la equivalencia del texto SQL con el CSN ni la semántica que requiera revisar mapeos o datos. La publicación se validó offline. No se hicieron nuevas corridas comparativas de tokens con Claude.
 
 ## Cambios de RC4 desde RC3
 

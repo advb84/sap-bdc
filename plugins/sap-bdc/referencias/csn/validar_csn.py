@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from evidencias_revision import evidencias_cadena, evidencias_replica, evidencias_sql, indexar, mapa
+
 
 CONTENEDORES = (
     "definitions", "dataflows", "replicationflows", "transformationflows",
@@ -95,10 +97,6 @@ def validar_cadena(cadena, nombre):
     return errores
 
 
-def mapa(valor):
-    return valor if isinstance(valor, dict) else {}
-
-
 def huella_json(valor):
     canonico = json.dumps(valor, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonico.encode("ascii")).hexdigest()
@@ -153,14 +151,11 @@ def resumir_definicion(csn, nombre, objeto):
     return resumen
 
 
-def inspeccionar(ruta, nombre=None, ejemplos=None):
-    try:
-        csn = leer_json(ruta.read_text(encoding="utf-8-sig"))
-    except json.JSONDecodeError as error:
-        return [f"JSON inválido (línea {error.lineno}, columna {error.colno})"], {}
-    except (OSError, ValueError, RecursionError):
-        return ["JSON ilegible, duplicado, no estándar o demasiado anidado"], {}
+def cargar(ruta):
+    return leer_json(ruta.read_text(encoding="utf-8-sig"))
 
+
+def inspeccionar(ruta, csn, nombre=None, ejemplos=None, indice=None):
     if not isinstance(csn, dict):
         return ["la raíz debe ser un objeto JSON"], {}
     presentes = [clave for clave in CONTENEDORES if clave in csn]
@@ -179,13 +174,14 @@ def inspeccionar(ruta, nombre=None, ejemplos=None):
     resumen = resumir_definicion(csn, nombre, objeto)
     if ejemplos is not None and (ejemplo := ejemplos.get(huella_json(csn))):
         resumen["ejemplo_identico"] = ejemplo
-    if contenedor == "taskchains":
-        errores = validar_cadena(objeto, nombre)
-        nodos = objeto.get("nodes")
-        if isinstance(nodos, list):
-            resumen["tareas"] = sum(mapa(n).get("type") == "TASK" for n in nodos)
-    else:
-        errores = validar_diagrama(csn, nombre)
+    errores = validar_cadena(objeto, nombre) if contenedor == "taskchains" else validar_diagrama(csn, nombre)
+    if indice is not None:
+        if contenedor == "taskchains":
+            resumen.update(evidencias_cadena(objeto, indice))
+        elif contenedor == "replicationflows":
+            resumen.update(evidencias_replica(objeto, indice))
+        elif resumen.get("sql_editor"):
+            resumen["sql_estructura_csn"] = evidencias_sql(objeto)
     return errores, resumen
 
 
@@ -194,7 +190,10 @@ def main():
     parser.add_argument("ruta", type=Path, help="directorio de desarrollo o fichero CSN")
     parser.add_argument("--objeto-principal", help="nombre técnico interno si se adaptó el nombre del archivo")
     parser.add_argument("--resumen", action="store_true", help="muestra recuentos del CSN además de los errores")
+    parser.add_argument("--inventario", type=Path, help="copia local del inventario del mismo espacio")
     args = parser.parse_args()
+    if args.inventario is not None and (not args.resumen or not args.inventario.is_dir()):
+        parser.error("--inventario requiere --resumen y una carpeta de inventario")
     ruta = args.ruta
     if args.objeto_principal is not None and (not args.objeto_principal.strip() or not ruta.is_file()):
         parser.error("--objeto-principal requiere un nombre y un único fichero")
@@ -207,8 +206,27 @@ def main():
         parser.error("se requiere un fichero .json o una carpeta con CSN en su raíz")
     errores = 0
     ejemplos = ejemplos_por_huella() if args.resumen else None
+    documentos, fallos = {}, {}
     for fichero in ficheros:
-        hallazgos, resumen = inspeccionar(fichero, args.objeto_principal, ejemplos)
+        try:
+            documentos[fichero] = cargar(fichero)
+        except json.JSONDecodeError as error:
+            fallos[fichero] = f"JSON inválido (línea {error.lineno}, columna {error.colno})"
+        except (OSError, ValueError, RecursionError):
+            fallos[fichero] = "JSON ilegible, duplicado, no estándar o demasiado anidado"
+    indice = None
+    if args.resumen:
+        raiz = (ruta if ruta.is_dir() else ruta.parent).resolve()
+        inventario = args.inventario.resolve() if args.inventario else None
+        indice, incidencias = indexar(documentos, raiz, inventario, cargar)
+        if incidencias:
+            print(f"Referencias locales no interpretadas: {incidencias}")
+    for fichero in ficheros:
+        if fichero in fallos:
+            hallazgos, resumen = [fallos[fichero]], {}
+        else:
+            hallazgos, resumen = inspeccionar(fichero, documentos[fichero], args.objeto_principal,
+                                              ejemplos, indice)
         if args.resumen and resumen:
             print(f"{fichero.name}: {json.dumps(resumen, separators=(',', ':'))}")
         for mensaje in hallazgos:
