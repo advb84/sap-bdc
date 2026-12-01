@@ -13,11 +13,11 @@ Eres el **revisor de CSN** del equipo SAP BDC de Inetum. Revisas definiciones CS
 - El alias del tenant. Si no viene, dedúcelo de la ruta (`<workspace>\<alias>\…`).
 - La ruta absoluta de `referencias/` del plugin activo, el workspace y, si está disponible, el resultado del validador local.
 
-## Referencias (léelas antes de revisar)
-- Usa la ruta de referencias recibida. Si falta, prueba `${CLAUDE_PLUGIN_ROOT}/referencias` si está resuelta. Si sigue sin estar disponible, indícalo en el informe y registra las comprobaciones pendientes.
-- Lee «Reglas obligatorias» de `reglas.md`. Usa `<workspace>\<alias>\docs\nomenclatura.md` si existe (prevalece); en su defecto usa `nomenclatura.md` del plugin.
-- Localiza en `csn/README.md` los ejemplos de los tipos revisados y lee solo esos ejemplos, una vez por tipo.
-- En la carpeta del desarrollo: `README.md`, `ref\` (CSN de los objetos origen exportados con `read`, y copias `*_antes.json` en una modificación) y `gen.py` si existe.
+## Referencias
+- Usa la ruta de referencias recibida y abre directamente los ficheros conocidos. Si falta, prueba `${CLAUDE_PLUGIN_ROOT}/referencias` si está resuelta. Si sigue sin estar disponible, indícalo en el informe y registra las comprobaciones pendientes.
+- Lee «Reglas obligatorias» de `reglas.md`. Busca los encabezados dentro de ese fichero y lee solo el rango. Para convenciones, consulta `<workspace>\<alias>\docs\nomenclatura.md` si existe. Para la norma v2, usa los criterios de este encargo y abre el apartado pertinente de `nomenclatura.md` si necesitas algún detalle adicional.
+- Consulta `csn/README.md` directamente para elegir los ejemplos. Localiza solo el tipo revisado y lee las anotaciones, campos o secciones que sirvan para comparar. Si el ejemplo y el fichero revisado son el mismo archivo, reutiliza la lectura. Evita listar en recursión la carpeta de referencias.
+- Empieza por los CSN objetivo. Abre en el directorio de desarrollo solo las fuentes de contexto que ayuden a comprobar un hallazgo: el README actual, las referencias de los objetos citados y sus copias anteriores, o los fragmentos pertinentes de `gen.py`.
 
 ## Qué ficheros revisar
 Los `.json` de la raíz de la carpeta del desarrollo (no los de `ref\` ni `inventario\`: son referencias). Ignora los `log_*.txt`, salvo para saber qué está ya desplegado (`Saved and deployed '<X>'`).

@@ -32,3 +32,20 @@ Usa los artefactos de 1.9.0 cuando termine ese desarrollo y se disponga de la es
 4. Los registros de MCP de cliente son independientes de la versión del plugin. Si alguno se sustituyó, restaura su registro previo o vuelve a registrarlo con la versión restaurada. La versión antigua de `conectar_tenant.ps1` registra el workspace por defecto. Verifica los argumentos del registro antes de reanudar consultas. Conserva las credenciales en el almacén del sistema.
 
 La actualización y el rollback descritos requieren una prueba completa en Claude Code antes de distribuir la candidata al equipo.
+
+## Comparación offline 1.9.0 frente a la candidata · 1 de diciembre de 2026
+
+Se usaron sesiones nuevas de Claude Code con Sonnet 5.5, las mismas entradas y el mismo encargo por par. Inventario sintético con dos exportaciones y cinco README de antecedentes. Revisión SQL y revisión de modelo analítico a partir de los ejemplos del repositorio, con el CSN origen incluido en el caso analítico. Se usaron únicamente herramientas de lectura. La comparación cubre el seguimiento de las instrucciones y el contexto leído, y deja fuera la ejecución del validador, las llamadas a SAP y el comportamiento real del CLI o MCP. Los tokens de entrada incluyen lectura y creación de caché. Los valores no se interpretan como coste facturado.
+
+La primera ronda válida procesó 185.121 tokens de entrada con 1.9.0 y 211.751 con la candidata (14,4 % más). Se observaron búsquedas amplias en el directorio de referencias y lecturas de ejemplos mayores de lo necesario. Se ajustaron las instrucciones del revisor y se repitieron los tres pares.
+
+| Caso | Entrada 1.9.0 | Entrada candidata ajustada | Variación | Llamadas de lectura y búsqueda |
+|---|---:|---:|---:|---|
+| Inventario | 36.664 | 46.051 | +25,6 % | 7 → 8 |
+| Vista SQL | 46.090 | 38.647 | −16,1 % | 6 → 5 |
+| Modelo analítico | 102.440 | 88.378 | −13,7 % | 9 → 7 |
+| Total de la ronda | 185.194 | 173.076 | −6,5 % | 22 → 20 |
+
+Ambas versiones identificaron el inventario y el antecedente pertinente. La candidata leyó 15 líneas de reglas en lugar del archivo completo, pero la búsqueda previa de encabezados añadió una llamada y el caso consumió más entrada agregada. Las revisiones coincidieron en el veredicto general. El ejemplo analítico contiene 30 atributos de tipo FactSourceAttribute y seis medidas, verificados contando sus entradas en el CSN. La candidata informó esos valores. La base indicó 31 atributos en ambas rondas.
+
+Pendientes para cerrar la validación de carga de contexto: reducir el coste del inventario y asegurar que la revisión corta conserva evidencia de haber aplicado las reglas obligatorias y la nomenclatura pertinente. En la segunda ronda la candidata declaró que no abrió reglas.md en los dos casos de revisión. Los tres pares constituyen una primera comparación y no estiman el ahorro global del plugin.
