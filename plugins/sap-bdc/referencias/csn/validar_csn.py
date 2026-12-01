@@ -29,6 +29,46 @@ def leer_json(texto):
                       parse_constant=constante_invalida)
 
 
+def validar_diagrama(csn, nombre):
+    ajustes = csn.get("editorSettings")
+    vista = ajustes.get(nombre) if isinstance(ajustes, dict) else None
+    if not isinstance(vista, dict) or "uiModel" not in vista:
+        return []
+    ruta = f"editorSettings.{nombre}.uiModel"
+    try:
+        modelo = leer_json(vista["uiModel"])
+    except (TypeError, ValueError, RecursionError):
+        return [f"{ruta}: se esperaba JSON válido en texto"]
+    contenido = modelo.get("contents") if isinstance(modelo, dict) else None
+    if not isinstance(contenido, dict):
+        return [f"{ruta}.contents: se esperaba un mapa de objetos"]
+
+    errores = []
+    for identificador, diagrama in contenido.items():
+        if not isinstance(diagrama, dict) or diagrama.get("classDefinition") != (
+            "sap.cdw.querybuilder.ui.Diagram"
+        ):
+            continue
+        ubicacion = f"{ruta}.contents.{identificador}.symbols"
+        simbolos = diagrama.get("symbols")
+        if not isinstance(simbolos, dict):
+            errores.append(f"{ubicacion}: se esperaba un mapa de símbolos")
+            continue
+        for clave in simbolos:
+            simbolo = contenido.get(clave)
+            if not isinstance(simbolo, dict):
+                errores.append(f"{ubicacion}.{clave}: símbolo ausente en contents")
+                continue
+            if simbolo.get("classDefinition") != "sap.cdw.querybuilder.ui.AssociationSymbol":
+                continue
+            for extremo in ("sourceSymbol", "targetSymbol"):
+                referencia = simbolo.get(extremo)
+                if (not isinstance(referencia, str) or referencia not in simbolos
+                        or not isinstance(contenido.get(referencia), dict)):
+                    errores.append(f"{ubicacion}.{clave}.{extremo}: extremo ausente en el diagrama")
+    return errores
+
+
 def validar(ruta):
     try:
         csn = leer_json(ruta.read_text(encoding="utf-8-sig"))
@@ -50,7 +90,7 @@ def validar(ruta):
         return [f"{contenedor}: falta el objeto principal con el nombre del fichero"]
     if not isinstance(objetos[ruta.stem], dict):
         return [f"{contenedor}: la definición principal debe ser un objeto"]
-    return []
+    return validar_diagrama(csn, ruta.stem)
 
 
 def main():

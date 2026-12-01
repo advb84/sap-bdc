@@ -35,7 +35,7 @@ Para cada fichero:
 3. **Anotaciones obligatorias por tipo**, comparando con el ejemplo validado del mismo tipo:
    - vista Fact: `ANALYTICAL_FACT` en `modelingPattern` y `supportedCapabilities`, `@DataWarehouse.consumption.external: true` si se va a consumir, medidas con `@Analytics.measure: true` y `@Aggregation.default`;
    - vista SQL: `@DataWarehouse.sqlEditor.query` coherente con `query` (mismas columnas);
-   - vista gráfica: `editorSettings` con `GRAPHICALVIEWBUILDER` y `uiModel` como texto JSON;
+   - vista gráfica: `editorSettings` con `GRAPHICALVIEWBUILDER`. Si el validador aporta el resultado de `uiModel` y los enlaces, úsalo. Lee fragmentos del diagrama solo para investigar hallazgos o comprobaciones pendientes;
    - dimensión y texto: claves, `@Semantics.language`/`@Semantics.text`, asociaciones de texto y jerarquía donde toque;
    - modelo analítico: `ANALYTICAL_CUBE`, `businessLayerDefinitions` con su versión, atributos y medidas que existen en la vista origen;
    - task chain: cada paso apunta a un objeto existente o incluido en el desarrollo.

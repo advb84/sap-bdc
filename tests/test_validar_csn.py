@@ -26,6 +26,25 @@ class ValidarCsnTest(unittest.TestCase):
                 resultado = self.ejecutar(ruta)
                 self.assertEqual(resultado.returncode, 0, resultado.stdout)
 
+    def test_diagrama_con_json_invalido_o_enlace_roto(self):
+        ejemplo = CSN / "ejemplo_vista_grafica_join.json"
+        csn = json.loads(ejemplo.read_text(encoding="utf-8-sig"))
+        nombre = next(iter(csn["definitions"]))
+        ajustes = csn["editorSettings"][nombre]
+        modelo = json.loads(ajustes["uiModel"])
+        enlace = next(objeto for objeto in modelo["contents"].values()
+                      if objeto.get("classDefinition") == "sap.cdw.querybuilder.ui.AssociationSymbol")
+        enlace["targetSymbol"] = "destino-ausente"
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = Path(directorio) / f"{nombre}.json"
+            for ui, esperado in (("{", "JSON"), (json.dumps(modelo), "targetSymbol")):
+                with self.subTest(esperado=esperado):
+                    ajustes["uiModel"] = ui
+                    ruta.write_text(json.dumps(csn), encoding="utf-8")
+                    resultado = self.ejecutar(ruta)
+                    self.assertEqual(resultado.returncode, 1, resultado.stderr)
+                    self.assertIn(esperado, resultado.stdout)
+
     def test_errores_y_referencias(self):
         casos = {
             "incorrecto.json": '{"definitions":{"otro":{}}}',
