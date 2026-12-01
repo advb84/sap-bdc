@@ -10,9 +10,9 @@ CSN = Path(__file__).resolve().parents[1] / "plugins/sap-bdc/referencias/csn"
 
 
 class ValidarCsnTest(unittest.TestCase):
-    def ejecutar(self, ruta):
+    def ejecutar(self, ruta, *opciones):
         return subprocess.run(
-            [sys.executable, "-B", str(CSN / "validar_csn.py"), str(ruta)],
+            [sys.executable, "-B", str(CSN / "validar_csn.py"), str(ruta), *opciones],
             capture_output=True, text=True, check=False,
         )
 
@@ -44,6 +44,27 @@ class ValidarCsnTest(unittest.TestCase):
                     resultado = self.ejecutar(ruta)
                     self.assertEqual(resultado.returncode, 1, resultado.stderr)
                     self.assertIn(esperado, resultado.stdout)
+
+    def test_cadena_con_extremo_ausente(self):
+        csn = json.loads((CSN / "ejemplo_task_chain.json").read_text(encoding="utf-8"))
+        nombre, objeto = next(iter(csn["taskchains"].items()))
+        objeto["links"][0]["endNode"]["nodeId"] = 99
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = Path(directorio) / f"{nombre}.json"
+            ruta.write_text(json.dumps(csn), encoding="utf-8")
+            resultado = self.ejecutar(ruta)
+            self.assertEqual(resultado.returncode, 1)
+            self.assertIn("links[0].endNode.nodeId", resultado.stdout)
+
+    def test_nombre_interno_adaptado_a_windows(self):
+        texto = (CSN / "ejemplo_replication_flow_data_product.json").read_text(encoding="utf-8")
+        nombre = next(iter(json.loads(texto)["replicationflows"]))
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = Path(directorio) / "replica_bdc.json"
+            ruta.write_text(texto, encoding="utf-8")
+            self.assertEqual(self.ejecutar(ruta).returncode, 1)
+            res = self.ejecutar(ruta, "--objeto-principal", nombre)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
     def test_errores_y_referencias(self):
         casos = {

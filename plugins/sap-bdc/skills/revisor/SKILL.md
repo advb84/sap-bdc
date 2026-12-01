@@ -20,8 +20,8 @@ Si `$ARGUMENTS` es una ruta existente con `.json`, salta al paso 2. Si no:
 ## 2. Revisar
 Para cada desarrollo elegido:
 
-1. Resuelve `${CLAUDE_PLUGIN_ROOT}/referencias` en el llamador. Con un Python 3 disponible ejecuta `python "<referencias>/csn/validar_csn.py" "<ruta>"` localmente. El código 1 indica hallazgos estructurales. Si Python falta o la ejecución falla, pasa la incidencia al agente para revisión manual.
-2. Lanza **`sap-bdc:revisor-csn`** con carpeta, alias, espacio, workspace, ruta absoluta de referencias y hallazgos del validador. El agente conserva las comprobaciones de nomenclatura, dependencias, semántica y seguridad. Si son varios desarrollos, puedes lanzar sus agentes a la vez.
+1. Resuelve `${CLAUDE_PLUGIN_ROOT}/referencias` en el llamador. Con un Python 3 disponible ejecuta `python "<referencias>/csn/validar_csn.py" "<ruta>"` localmente. El código 1 indica hallazgos estructurales. Si Windows obligó a adaptar el nombre de una exportación, valida ese fichero por separado con `--objeto-principal "<nombre interno>"`, después de confirmar el nombre en el CSN. Si Python falta o la ejecución falla, pasa la incidencia al agente para revisión manual.
+2. Lanza **`sap-bdc:revisor-csn`** con carpeta, alias, espacio, workspace, ruta absoluta de referencias y hallazgos del validador. Si necesitas comprobar referencias con el inventario, obtén su carpeta actual con `python "<referencias>/gestionar_inventario.py" actual "<ruta del espacio>"` y pásala al agente. El agente conserva las comprobaciones de nomenclatura, dependencias, semántica y seguridad. Si son varios desarrollos, puedes lanzar sus agentes a la vez.
 3. Los errores estructurales pendientes bloquean el despliegue.
 
 ## 3. Guardar y presentar

@@ -1,6 +1,15 @@
 # Candidata SAP BDC 2.0
 
-Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.2 con `sap-bdc-datos` 1.5.0-rc.1.
+Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.3 con `sap-bdc-datos` 1.5.0-rc.1.
+
+## Cambios de RC3 desde RC2
+
+- `/sap-bdc:inventario` permite consultar, actualizar y comparar por tenant y espacio. La actualización pagina por CLI y publica una copia local fechada tras completar los nueve tipos. Conserva la anterior si falla una página.
+- Python resume las exportaciones y devuelve antecedentes pertinentes. Se eliminó la importación automática de las reglas completas de la plantilla del workspace. La migración de un workspace existente se hace aparte y conserva sus notas.
+- El validador comprueba extremos de enlaces en task chains v2 y admite un nombre de objeto interno explícito para exportaciones con el archivo adaptado a Windows.
+- El documentador resuelve las referencias desde la ruta activa del plugin y el listado de consumidores pagina por CLI.
+
+La prueba de actualización del inventario utiliza respuestas simuladas del CLI. Queda usar un tenant autorizado para validar el flujo completo, además de las comprobaciones SAP y el rollback completo pendientes de RC2.
 
 ## Cambios de RC2 desde RC1
 

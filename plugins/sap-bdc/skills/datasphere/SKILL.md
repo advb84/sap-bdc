@@ -25,9 +25,7 @@ Antes de nada:
 
 ## Flujo B — Inventario de un espacio
 
-**Inventario ya exportado:** para conteos y consultas sobre un objeto concreto, ejecuta primero `python "<REF>/resumir_inventario.py" "<ruta del espacio>"`. Añade `--objeto <nombre técnico>` si hay un objeto foco. La salida contiene conteos por tipo, una muestra de nombres y, con el objeto foco, coincidencias y extractos de los README asociados. Usa ese resumen para responder. Abre un fichero original solo si se pide un listado completo, hacen falta campos adicionales o el resumen indica un problema. Declara las exportaciones ausentes. Si solo tienes una exportación, deja sin comprobar el estado actual en SAP, la completitud y los objetos expuestos. Si Python no está disponible, abre los tipos exportados y busca antecedentes por el nombre técnico dentro del espacio.
-
-**Inventario nuevo:** para cada tipo (local-tables, remote-tables, views, analytic-models, replication-flows, transformation-flows, data-flows, task-chains, data-access-controls), ejecuta `datasphere objects <tipo> list --space <ESPACIO> --top 200 --host <HOST>`. El CLI devuelve como mucho 25 sin `--top` y 200 por página. Pagina con `--skip` hasta que una página devuelva menos de 200. Guarda los resultados en `<alias>\espacios\<ESPACIO>\inventario\<tipo>.json` y resume con el mismo script. Indica la nomenclatura que sugieren los nombres y los objetos expuestos si verificaste su exposición con MCP.
+Sigue la skill `sap-bdc:inventario` en `${CLAUDE_PLUGIN_ROOT}/skills/inventario/SKILL.md`. Usa su modo local para consultar una copia, `actualizar` si la persona pide refrescarla desde SAP, o `cambios` para comparar. El inventario por tipos solo verifica objetos expuestos si se ha comprobado esa exposición expresamente.
 
 ## Flujo C — Nuevo desarrollo (cualquier tipo de objeto)
 1. Crea `<alias>\espacios\<ESPACIO>\<desarrollo>\` y `ref\`.

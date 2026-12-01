@@ -69,7 +69,32 @@ def validar_diagrama(csn, nombre):
     return errores
 
 
-def validar(ruta):
+def validar_cadena(cadena, nombre):
+    if cadena.get("schemaVersion") != 2:
+        return []
+    ruta = f"taskchains.{nombre}"
+    nodos, enlaces = cadena.get("nodes"), cadena.get("links")
+    if not isinstance(nodos, list) or not nodos or not isinstance(enlaces, list):
+        return [f"{ruta}: se esperaban listas de nodos y enlaces"]
+
+    errores = []
+    ids = set()
+    for i, nodo in enumerate(nodos):
+        identificador = nodo.get("id") if isinstance(nodo, dict) else None
+        if type(identificador) is not int or identificador in ids:
+            errores.append(f"{ruta}.nodes[{i}].id: ID inválido o duplicado")
+        else:
+            ids.add(identificador)
+    for i, enlace in enumerate(enlaces):
+        for extremo in ("startNode", "endNode"):
+            nodo = enlace.get(extremo) if isinstance(enlace, dict) else None
+            identificador = nodo.get("nodeId") if isinstance(nodo, dict) else None
+            if type(identificador) is not int or identificador not in ids:
+                errores.append(f"{ruta}.links[{i}].{extremo}.nodeId: nodo ausente")
+    return errores
+
+
+def validar(ruta, nombre=None):
     try:
         csn = leer_json(ruta.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as error:
@@ -86,18 +111,24 @@ def validar(ruta):
     objetos = csn[contenedor]
     if not isinstance(objetos, dict) or not objetos:
         return [f"{contenedor}: se esperaba un mapa de objetos no vacío"]
-    if ruta.stem not in objetos:
-        return [f"{contenedor}: falta el objeto principal con el nombre del fichero"]
-    if not isinstance(objetos[ruta.stem], dict):
+    nombre = ruta.stem if nombre is None else nombre
+    if nombre not in objetos:
+        return [f"{contenedor}: falta el objeto principal esperado: {nombre}"]
+    if not isinstance(objetos[nombre], dict):
         return [f"{contenedor}: la definición principal debe ser un objeto"]
-    return validar_diagrama(csn, ruta.stem)
+    if contenedor == "taskchains":
+        return validar_cadena(objetos[nombre], nombre)
+    return validar_diagrama(csn, nombre)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ruta", type=Path, help="directorio de desarrollo o fichero CSN")
+    parser.add_argument("--objeto-principal", help="nombre técnico interno si se adaptó el nombre del archivo")
     args = parser.parse_args()
     ruta = args.ruta
+    if args.objeto_principal is not None and (not args.objeto_principal.strip() or not ruta.is_file()):
+        parser.error("--objeto-principal requiere un nombre y un único fichero")
     if ruta.is_dir():
         ficheros = sorted(p for p in ruta.iterdir()
                           if p.is_file() and p.suffix.lower() == ".json")
@@ -107,7 +138,7 @@ def main():
         parser.error("se requiere un fichero .json o una carpeta con CSN en su raíz")
     errores = 0
     for fichero in ficheros:
-        for mensaje in validar(fichero):
+        for mensaje in validar(fichero, args.objeto_principal):
             print(f"{fichero.name}: {mensaje}")
             errores += 1
     print(f"{len(ficheros)} fichero(s), {errores} error(es) estructurales.")

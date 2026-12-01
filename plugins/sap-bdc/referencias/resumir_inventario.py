@@ -4,10 +4,7 @@ from pathlib import Path
 import re
 
 
-TIPOS_CLI = (
-    "local-tables", "remote-tables", "views", "analytic-models", "replication-flows",
-    "transformation-flows", "data-flows", "task-chains", "data-access-controls",
-)
+from gestionar_inventario import TIPOS_CLI, inventario_actual
 
 
 def dentro_de(ruta, carpeta):
@@ -72,10 +69,11 @@ def antecedentes(espacio, objeto):
 
 
 def resumir(espacio, objeto=None):
-    inventario = espacio / "inventario"
+    inventario, metadatos = inventario_actual(espacio)
     if not inventario.is_dir() or not dentro_de(inventario, espacio):
         raise ValueError("se requiere un directorio local inventario dentro del espacio")
-    resultado = {"espacio": espacio.name, "tipos": {}, "sin_exportacion": [], "errores": {}}
+    resultado = {"espacio": espacio.name, "metadatos": metadatos,
+                 "tipos": {}, "sin_exportacion": [], "errores": {}}
     for tipo in TIPOS_CLI:
         archivo = inventario / f"{tipo}.json"
         if not dentro_de(archivo, inventario.resolve()):

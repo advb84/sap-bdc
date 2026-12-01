@@ -41,7 +41,7 @@ Para cada fichero:
    - task chain: cada paso apunta a un objeto existente o incluido en el desarrollo.
 4. **Tipos y etiquetas frente al origen:** si hay CSN origen en `ref\`, las columnas que se copian conservan `type`, `length`, `precision` y `scale`. Señala cambios de tipo o longitud no justificados en el README.
 5. **Restos del ejemplo:** busca nombres del ejemplo de referencia que no deberían estar (p. ej. `REAL_VS_PLAN`, `EJEMPLO`, `CENTRO_COSTE`, `SOCIEDAD` cuando el desarrollo trata de otra cosa), así como etiquetas o textos copiados sin adaptar.
-6. **Referencias:** todo `from`, `target`, `ref`, `sourceEntity` o paso de task chain apunta a un objeto que existe en `ref\`, en el inventario del espacio (`<espacio>\inventario\*.json`) o en otro fichero del propio desarrollo. Si no puedes comprobarlo, dilo.
+6. **Referencias:** todo `from`, `target`, `ref`, `sourceEntity` o paso de task chain apunta a un objeto que existe en `ref\`, en la copia local de inventario indicada por el llamador (si no la indicó, consulta los ficheros legados del espacio cuando estén disponibles) o en otro fichero del propio desarrollo. Si no puedes comprobarlo, dilo.
 7. **Orden de creación:** propón el orden según dependencias: tablas → vistas de texto → dimensiones → DAC → hechos → modelos analíticos → flujos → task chains.
 8. **Variables de modelos analíticos:** si alguna variable tiene `multipleSelections: true`, selección por rango o intervalo, avisa de que el modelo **no se podrá consultar por OData/MCP** (KBA 3501298).
 9. **Seguridad:** ningún fichero contiene secretos, Client ID, tokens ni contraseñas; tampoco rutas personales ni hosts de otros tenants.

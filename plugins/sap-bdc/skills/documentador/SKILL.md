@@ -9,7 +9,7 @@ Argumentos: `$ARGUMENTS` (vacío, un alias de tenant, o un alias y un objeto).
 
 **No toca el tenant:** solo `read` y `list` del CLI. Escribe únicamente en la carpeta de documentación del workspace.
 
-Workspace: `C:\Claude\tenants` (o el directorio de trabajo, si tiene `CLAUDE.md` y carpetas de tenant). Librería de documentos: `${CLAUDE_PLUGIN_ROOT}/referencias/documentos` (en adelante `<DOCS>`).
+Workspace: `C:\Claude\tenants` (o el directorio de trabajo, si tiene `CLAUDE.md` y carpetas de tenant). Referencias: `${CLAUDE_PLUGIN_ROOT}/referencias` (en adelante `<REF>`). Librería de documentos: `<REF>/documentos` (en adelante `<DOCS>`).
 
 ## 1. Elegir qué documentar
 1. **Tenant:** lista las carpetas del workspace con `tenant.cmd` (salvo `_plantilla`) y **pregunta en cuál** (AskUserQuestion). Si `$ARGUMENTS` empieza por un alias existente, úsalo sin preguntar. Lee su `tenant.cmd` para el `DSP_HOST`.
@@ -27,12 +27,12 @@ Carpeta: `<ALIAS>\espacios\<ESPACIO>\documentacion\<tema_sin_espacios>\csn\`.
   python "<DOCS>/descargar_linaje.py" <DSP_HOST> <ESPACIO> "<carpeta>\csn" <OBJ1> <OBJ2> <OTRO_ESPACIO.OBJ3> ...
   ```
   Ejecútalo en segundo plano si son más de 10 objetos (tarda unos segundos por objeto) y con `PYTHONIOENCODING=utf-8`. Deja `_tipos.json` con el espacio y el tipo de cada objeto. Las líneas «NO ENCONTRADO» de parámetros (`P_…`) o alias son normales; revisa las demás. Si un objeto raíz no aparece, puede estar en otro espacio: pásalo como `ESPACIO.objeto`.
-- **Consumidores** (si se pidieron): con `list --top 200` del espacio, descarga vistas y modelos analíticos y quédate con los que referencian a los objetos del tema.
+- **Consumidores** (si se pidieron): pagina las vistas y modelos analíticos del espacio con `--top 200` y `--skip`, usando el host explícito del tenant. Descarga sus CSN y localiza las referencias a los objetos del tema antes de remitir ficheros al agente.
 - Límite de 60 objetos: si se supera, dilo y pregunta cómo acotar.
 - Si el CLI falla por sesión caducada, pide a la persona que ejecute `<ALIAS>\scripts\login.cmd` y espera.
 
 ## 3. Documentar
-Lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace y, si existe, `<ALIAS>\docs\`. Devuelve un bloque JSON (spec).
+Lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace, la ruta absoluta de `<REF>` y, si existe, `<ALIAS>\docs\`. Devuelve un bloque JSON (spec).
 - Guarda el spec en `documentacion\<tema>\spec.json`. Si no es JSON válido o le faltan claves, pídele al agente que lo corrija (SendMessage) antes de seguir.
 - Completa en el spec: `linea2` = «<Mes AAAA> · Versión 1.0» (o la siguiente si ya existe un documento), `ref_pie` = «Ref. Modelo <tema>», `fecha_csn` = fecha de la descarga.
 

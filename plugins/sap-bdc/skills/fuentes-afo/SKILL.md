@@ -26,7 +26,7 @@ Lee `fuentes_afo.md` y presenta en pocas líneas:
 
 ## 3. Cruzar con Datasphere (opcional, si la persona quiere)
 Pregunta el **tenant** (carpetas del workspace con `tenant.cmd`). Para cada fuente Datasphere:
-- Comprueba que el objeto existe: inventario `<alias>\espacios\<ESPACIO>\inventario\` o `datasphere objects views list --space <ESPACIO> --top 200 --host <HOST>` (solo lectura).
+- Comprueba que el objeto existe: la copia actual del inventario (ruta devuelta por `${CLAUDE_PLUGIN_ROOT}/referencias/gestionar_inventario.py actual <espacio>`) o `datasphere objects views list --space <ESPACIO> --top 200 --host <HOST>` (solo lectura).
 - Marca las fuentes que ya no existen y, si se quiere, los objetos expuestos del espacio que ningún AFO usa (con la advertencia de que solo se conocen los libros leídos).
 Para documentar el linaje de esas vistas en Word, sigue con `/sap-bdc:documentador`, pasando como objetos raíz las vistas encontradas y el CSV de AFO como contexto, de modo que el documento muestre **libro AFO → vista → linaje**.
 
