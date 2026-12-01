@@ -52,6 +52,12 @@ Antes de nada:
 2. Antes de borrar: copia con `read` a `ref\borrados\`, avisa de consumidores externos (stories de SAC) y espera OK.
 3. Borra en orden inverso de dependencias con `delete --technical-name <X> --force` (sin `--delete-anyway`). **Si va bien no devuelve nada:** verifica siempre con `list`.
 
+## Flujo F — Preparar y programar una task chain
+1. Identifica tenant, espacio, objetos, dependencias, hora, zona horaria y propietario. Con permiso de lectura, confirma el modo de cada tabla remota. Si replica en tiempo real, deja su réplica fuera de la cadena para conservar ese modo.
+2. Lee `<REF>/csn/task_chains.md` y genera el CSN local con los pasos respaldados por ejemplos exportados. Para una tabla snapshot, busca primero una cadena exportable que use esa operación. Reutiliza una referencia compatible cuando exista.
+3. Revisa el CSN y presenta el orden de ejecución, el tratamiento de fallos y el horario propuesto. Pide confirmación explícita para crear o modificar la cadena, probarla o activar el horario, según las acciones del plan.
+4. Tras la prueba autorizada, configura el horario nativo si forma parte del OK. Verifica propietario, zona horaria y próxima ejecución, y registra el mecanismo para pausar el horario.
+
 ## Incidencias conocidas
 | Síntoma | Solución |
 |---|---|

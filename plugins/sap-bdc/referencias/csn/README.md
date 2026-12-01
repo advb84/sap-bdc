@@ -106,3 +106,5 @@ Los ejemplos marcados como **Validado** se han creado y desplegado con `create` 
 
 ## Origen
 Construidos a partir de la estructura de objetos desplegados (contenido estándar de SAP y objetos propios de prueba), con nombres, etiquetas y conexiones sustituidos por valores genéricos de ejemplo.
+
+Para preparar una cadena de persistencia con tareas previas y programarla, sigue [Task chains](task_chains.md).
