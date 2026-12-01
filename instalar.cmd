@@ -66,7 +66,8 @@ if errorlevel 1 (
 )
 
 echo [2/3] Registrando el marketplace...
-claude plugin marketplace list 2>nul | findstr /R /C:"^[ ]*> sap-bdc$" >nul
+call :existe_claude marketplace sap-bdc
+if errorlevel 2 goto :fin_error
 if errorlevel 1 (
   call claude plugin marketplace add "%DESTINO%"
   if errorlevel 1 goto :fin_error
@@ -77,7 +78,8 @@ if errorlevel 1 (
 )
 
 echo [3/3] Instalando plugins...
-claude plugin list 2>nul | findstr /R /C:"^[ ]*> sap-bdc@sap-bdc$" >nul
+call :existe_claude plugin sap-bdc@sap-bdc
+if errorlevel 2 goto :fin_error
 if errorlevel 1 (
   call claude plugin install sap-bdc@sap-bdc
   if errorlevel 1 goto :fin_error
@@ -87,7 +89,8 @@ if errorlevel 1 (
   echo       sap-bdc ya estaba instalado: actualizado.
 )
 
-claude plugin list 2>nul | findstr /R /C:"^[ ]*> sap-bdc-datos@sap-bdc$" >nul
+call :existe_claude plugin sap-bdc-datos@sap-bdc
+if errorlevel 2 goto :fin_error
 if errorlevel 1 (
   echo.
   echo El plugin de datos permite a Claude consultar datos de los tenants configurados.
@@ -128,3 +131,9 @@ echo [ERROR] Instalacion o actualizacion incompleta.
 echo.
 if not defined NO_PAUSA pause
 exit /b 1
+
+:existe_claude
+set "TIPO_CLAUDE=%~1"
+set "NOMBRE_CLAUDE=%~2"
+powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; if ($env:TIPO_CLAUDE -eq 'marketplace') { $lista = claude plugin marketplace list --json; $campo = 'name' } else { $lista = claude plugin list --json; $campo = 'id' }; if ($LASTEXITCODE -ne 0) { exit 2 }; if (($lista -join [Environment]::NewLine | ConvertFrom-Json) | Where-Object { $_.$campo -eq $env:NOMBRE_CLAUDE }) { exit 0 }; exit 1"
+exit /b %errorlevel%
