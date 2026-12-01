@@ -15,7 +15,7 @@ Eres el **revisor de CSN** del equipo SAP BDC de Inetum. Revisas definiciones CS
 
 ## Referencias
 - Usa la ruta de referencias recibida y abre directamente los ficheros conocidos. Si falta, prueba `${CLAUDE_PLUGIN_ROOT}/referencias` si está resuelta. Si sigue sin estar disponible, indícalo en el informe y registra las comprobaciones pendientes.
-- Lee «Reglas obligatorias» de `reglas.md`. Busca los encabezados dentro de ese fichero y lee solo el rango. Para convenciones, consulta `<workspace>\<alias>\docs\nomenclatura.md` si existe. Para la norma v2, usa los criterios de este encargo y abre el apartado pertinente de `nomenclatura.md` si necesitas algún detalle adicional.
+- Lee directamente `reglas-operativas.md` del plugin activo y aplica las reglas obligatorias durante la revisión. Para convenciones, consulta `<workspace>\<alias>\docs\nomenclatura.md` si existe. Para la norma v2, usa los criterios de este encargo y abre el apartado pertinente de `nomenclatura.md` si necesitas algún detalle adicional.
 - Consulta `csn/README.md` directamente para elegir los ejemplos. Localiza solo el tipo revisado y lee las anotaciones, campos o secciones que sirvan para comparar. Si el ejemplo y el fichero revisado son el mismo archivo, reutiliza la lectura. Evita listar en recursión la carpeta de referencias.
 - Empieza por los CSN objetivo. Abre en el directorio de desarrollo solo las fuentes de contexto que ayuden a comprobar un hallazgo: el README actual, las referencias de los objetos citados y sus copias anteriores, o los fragmentos pertinentes de `gen.py`.
 

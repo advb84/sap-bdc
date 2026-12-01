@@ -8,8 +8,8 @@ description: Trabajo del equipo SAP BDC de Inetum con cualquier tenant y espacio
 **Referencias del plugin:** `${CLAUDE_PLUGIN_ROOT}/referencias` (en adelante, `<REF>`). **Conocimiento de tenants compartidos:** `${CLAUDE_PLUGIN_ROOT}/tenants/<alias>/conocimiento.md`. **Flujo de revisión:** `${CLAUDE_PLUGIN_ROOT}/skills/revisor/SKILL.md`. Son de solo lectura.
 
 Antes de nada:
-1. Lee los apartados «Al empezar cualquier tarea» y «Reglas obligatorias» de `<REF>/reglas.md` y aplícalos durante toda la tarea.
-2. Lee solo los apartados adicionales que requiera el flujo: «CLI» para operar por CLI, «Consultar datos» antes de usar MCP o explorar datos, «Checklist de análisis» para diseñar modelos, «Formato CSN validado» para generar o modificar CSN y «Documentación» al cerrar un desarrollo. Localiza encabezados con Grep y lee sus rangos.
+1. Lee directamente `<REF>/reglas-operativas.md` del plugin activo y aplícalo durante toda la tarea.
+2. Abre `<REF>/reglas.md` únicamente cuando necesites un apartado adicional: «CLI» para operar por CLI, «Consultar datos» antes de usar MCP o explorar datos, «Checklist de análisis» para diseñar modelos, «Formato CSN validado» para generar o modificar CSN y «Documentación» al cerrar un desarrollo. Localiza encabezados con Grep y lee sus rangos.
 3. Para proponer nombres nuevos, lee la norma activa: `<alias>\docs\nomenclatura.md` si existe; si no, `<REF>/nomenclatura.md`.
 
 ## Flujo A — Alta de un tenant nuevo
@@ -44,7 +44,7 @@ Antes de nada:
 ## Flujo D — Modificar un objeto existente
 1. `read` a `ref\<X>_antes.json` (copia de seguridad).
 2. No cambies el nombre técnico (es inmutable); si el rediseño requiere un objeto nuevo, nómbralo según la norma. Edita una copia, sigue «Revisar» y «Guardar y presentar» del flujo de revisión y muestra el diff, el informe y el impacto (consumidores aguas abajo si se conocen). Con un veredicto ⛔, corrige y repite la revisión. Espera OK.
-3. En producción, sigue la práctica de copia del equipo (`reglas.md`).
+3. En producción, sigue la práctica de copia del equipo (`reglas-operativas.md`).
 4. `update --technical-name <X> --file-path ... --host <HOST>`, valida y registra en el README.
 
 ## Flujo E — Sustituir o borrar objetos

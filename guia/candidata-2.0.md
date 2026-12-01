@@ -61,3 +61,9 @@ Pendientes para cerrar la validación de carga de contexto: reducir el coste del
 ### Carga inicial del workspace
 
 Después de publicar RC2 se detectó una importación de `referencias/reglas.md` en la plantilla de `CLAUDE.md`. Al cargar el workspace, la importación incorporaba la referencia completa aunque la skill seleccionara después solo algunas secciones. En la rama de trabajo, la plantilla nueva remite a la skill y conserva las reglas básicas. Los workspaces existentes se migran aparte para preservar las notas y reglas propias. Falta repetir el inventario en una sesión nueva con un workspace migrado antes de cerrar la fase 2.
+
+### Reglas operativas en dos tenants
+
+Se probó el mismo encargo offline en un workspace con dos tenants ficticios, ambos en el espacio CONTROL y con inventarios y convenciones distintas. Las tres sesiones separaron los objetos, antecedentes y convenciones de FI y CO. La referencia completa importada desde el workspace registró 51.412 tokens de entrada. La plantilla selectiva por sí sola registró 40.069, pero esa sesión abrió por su cuenta una copia completa de las reglas. Con una ruta explícita al archivo de reglas operativas, Claude leyó ese archivo corto y no abrió la referencia completa. Esa ejecución registró 51.851 tokens de entrada. Los recuentos incluyen caché. Los tres resultados coincidieron en la asignación del tenant y sus objetos. Las trazas muestran que las tres sesiones abrieron README ajenos al objeto, pese a que no los usaron en su respuesta.
+
+Esta prueba muestra separación de contexto y nomenclatura, y que se puede cargar la referencia obligatoria mediante una sola lectura. No prueba aislamiento de conexiones reales ni un ahorro repetible en inventario. Queda por acotar el descubrimiento de los antecedentes, repetir las revisiones de vista SQL y modelo analítico con el archivo obligatorio, y extender la comparación a más familias de objetos.
