@@ -1,4 +1,4 @@
-# Reglas de trabajo con SAP Datasphere — equipo SAP BDC de Inetum
+# Reglas de trabajo con SAP Datasphere — equipo SAP BDC
 
 Estas reglas se aplican a toda tarea con SAP Datasphere. En este documento:
 - **Workspace** es la carpeta del proyecto donde se trabaja (la que contiene el `CLAUDE.md` creado por `/sap-bdc:init`).
@@ -11,7 +11,7 @@ Estas reglas se aplican a toda tarea con SAP Datasphere. En este documento:
 ├── README.md
 ├── comprobar_entorno.cmd              ← verifica Node, CLI y sesión
 ├── _plantilla\                        ← se copia para dar de alta un tenant
-└── <alias>\                           ← un tenant (p. ej. inetum-bdc)
+└── <alias>\                           ← un tenant (p. ej. cliente-demo)
     ├── tenant.cmd                     ← DSP_TENANT, DSP_HOST, DSP_AUTH_URL, DSP_TOKEN_URL (SIN credenciales)
     ├── scripts\login.cmd | listar_objetos.cmd
     ├── docs\                          ← aprendizajes.md y, si el cliente la tiene, nomenclatura.md
@@ -28,9 +28,9 @@ referencias/
 ├── nomenclatura.md            ← NORMA DE NOMENCLATURA v2 del equipo (obligatoria)
 ├── nomenclatura_plantilla.md  ← plantilla para la convención propia de un cliente
 ├── csn/                       ← un ejemplo CSN por tipo de objeto + generadores (índice: csn/README.md)
-└── documentos/                ← documentos Word con formato Inetum (librería + exportar a PDF; ver su README.md)
+└── documentos/                ← documentos Word con formato estándar (librería + exportar a PDF; ver su README.md)
 ```
-Además, `tenants/<alias>/conocimiento.md` del plugin recoge lo que el equipo sabe de cada tenant compartido (hoy, `inetum-bdc`). Léelo al trabajar con ese tenant.
+Además, `tenants/<alias>/conocimiento.md` del plugin recoge lo que el equipo sabe de cada tenant compartido. Léelo al trabajar con ese tenant.
 
 Las referencias son de solo lectura y no nombran tenants ni espacios concretos. Para un desarrollo, **copia** el ejemplo o generador al directorio del desarrollo y adáptalo allí.
 
@@ -69,16 +69,16 @@ Consulta [las reglas operativas](reglas-operativas.md) antes de trabajar con un 
 - El generador `referencias/csn/ejemplo_gen.py` (vista Fact + AM) es el patrón: copiarlo al desarrollo y adaptarlo.
 
 ## Consultar datos
-- **Con MCP** (servidor `sap-datasphere-<alias>` del plugin `sap-bdc-datos`: inetum-bdc ya viene; los clientes se conectan con `/sap-bdc-datos:conectar`): antes de usarlo, `test_connection` y comprueba que `base_url` coincide con `DSP_HOST` del tenant activo. Herramientas útiles: `get_space_assets`, `get_relational_entity_metadata`, `query_relational_entity`, `query_analytical_data`, `smart_query` (`mode=relational`, `limit` hasta 50000, agrega en cliente; filtros OData con `ne`, no `<>`).
+- **Con MCP** (servidor `sap-datasphere-<alias>` del plugin `sap-bdc-datos`: se registra con `/sap-bdc-datos:conectar`): antes de usarlo, `test_connection` y comprueba que `base_url` coincide con `DSP_HOST` del tenant activo. Herramientas útiles: `get_space_assets`, `get_relational_entity_metadata`, `query_relational_entity`, `query_analytical_data`, `smart_query` (`mode=relational`, `limit` hasta 50000, agrega en cliente; filtros OData con `ne`, no `<>`).
 - **Objetos con parámetros** (input parameters o variables de un modelo analítico): primero `get_asset_variables` (dice cuáles hay y cuáles son obligatorios); después `query_analytical_data` / `query_relational_entity` con `parameters` = `{"P_X": "valor"}` y `entity_set`/`entity_name` = nombre técnico del objeto. **La API OData solo admite valores únicos:** si el modelo tiene una variable de selección múltiple, rango o intervalo, Datasphere responde 400 (*Invalid value*). En ese caso no se puede consultar por MCP: propone una copia del modelo para consumo con esa variable de valor único (con confirmación) o consultar una vista persistida equivalente.
 - El MCP **solo ve objetos con Expose for Consumption**. Las tablas locales no se exponen: propone crear una vista de exploración expuesta encima (con confirmación).
 - **No consultes datos** de vistas no persistidas construidas sobre tablas remotas grandes (federación): avisa y propone persistir o filtrar antes.
-- **Sin MCP:** el CLI no consulta datos. Explica la limitación y ofrece instalar `sap-bdc-datos` (inetum-bdc y clientes) o trabajar solo con definiciones.
+- **Sin MCP:** el CLI no consulta datos. Explica la limitación y ofrece instalar `sap-bdc-datos` o trabajar solo con definiciones.
 
 ## Checklist de análisis antes de diseñar un modelo
 Volumen total · claves y duplicados · registros replicados por ledger/versión/categoría (no sumar entre sí) · cómo distinguir real/plan · cobertura de dimensiones (porcentaje informado) · signos y cuadres (asientos que suman 0) · monedas (local vs global para totales entre sociedades) · rango de fechas/ejercicios. Presenta hallazgos con cifras y la propuesta antes de generar CSN.
 
 ## Documentación
 - Al terminar un desarrollo, deja `README.md` en su carpeta: objetivo, objetos creados, decisiones, validación (tabla de cuadre) y pendientes.
-- Documentos con **formato Inetum** (Word): usa `referencias/documentos/` (librería `inetum_docx.py` con la guía del equipo como plantilla). No vuelvas a analizar la plantilla. Al revisar el resultado, renderiza solo 2 o 3 páginas.
+- Documentos con **formato estándar** (Word): usa `referencias/documentos/` (librería `sap_bdc_docx.py` con la guía del equipo como plantilla). No vuelvas a analizar la plantilla. Al revisar el resultado, renderiza solo 2 o 3 páginas.
 - Los aprendizajes del tenant van a `<alias>\docs\aprendizajes.md`. Si sirven a todo el equipo, propón añadirlos al `conocimiento.md` del tenant en el plugin.

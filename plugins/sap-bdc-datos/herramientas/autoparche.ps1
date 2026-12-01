@@ -3,7 +3,10 @@
 # Solo escribe (y Claude lo verá) cuando aplica algo o cuando falla. Nunca bloquea la sesión.
 $ErrorActionPreference = 'Continue'
 $data = $env:CLAUDE_PLUGIN_DATA
-if (-not $data) { $data = Join-Path $env:USERPROFILE '.claude\plugins\data\sap-bdc-datos-inetum-sap-bdc' }
+if (-not $data) {
+    $raizClaude = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }
+    $data = Join-Path $raizClaude 'plugins\data\sap-bdc-datos-sap-bdc'
+}
 $py = Join-Path $data '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { exit 0 }
 $parche = Join-Path $PSScriptRoot 'parche_cli_datasphere.py'

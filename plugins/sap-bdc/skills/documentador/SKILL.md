@@ -1,6 +1,6 @@
 ---
 name: documentador
-description: Documentador de modelos de SAP Datasphere. Pregunta en qué tenant, espacio y qué documentar (un desarrollo, un objeto con su linaje o un flujo), descarga las definiciones con el CLI (solo lectura), lanza el agente documentador-dsp y genera un Word con formato Inetum, diagramas EDITABLES y la evaluación frente a las buenas prácticas de SAP, más su PDF. Úsala cuando el usuario pida documentar un modelo, un flujo, un desarrollo o un espacio de Datasphere.
+description: Documentador de modelos de SAP Datasphere. Pregunta en qué tenant, espacio y qué documentar (un desarrollo, un objeto con su linaje o un flujo), descarga las definiciones con el CLI (solo lectura), lanza el agente documentador-dsp y genera un Word con formato estándar, diagramas EDITABLES y la evaluación frente a las buenas prácticas de SAP, más su PDF. Úsala cuando el usuario pida documentar un modelo, un flujo, un desarrollo o un espacio de Datasphere.
 ---
 
 # Documentador de modelos

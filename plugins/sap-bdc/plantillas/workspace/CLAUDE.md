@@ -1,4 +1,4 @@
-# Workspace SAP Datasphere — equipo SAP BDC de Inetum
+# Workspace SAP Datasphere — equipo SAP BDC
 
 Workspace del plugin **`sap-bdc`**. Idioma de trabajo: español.
 

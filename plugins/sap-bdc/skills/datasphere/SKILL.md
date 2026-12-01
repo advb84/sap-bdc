@@ -1,9 +1,9 @@
 ---
 name: datasphere
-description: Trabajo del equipo SAP BDC de Inetum con cualquier tenant y espacio de SAP Datasphere — alta de tenant, inventario de espacios, análisis de datos, y creación, modificación o borrado por CLI (CSN) de tablas locales, vistas SQL y gráficas, dimensiones, textos, jerarquías, DAC, modelos analíticos con medidas restringidas y calculadas, replication/data/transformation flows y task chains, con nomenclatura v2 validada, confirmación antes de escribir y cuadre de datos. Úsala siempre que se mencione SAP Datasphere, DSP, BDC, un tenant, un espacio o un objeto de Datasphere.
+description: Trabajo del equipo SAP BDC con cualquier tenant y espacio de SAP Datasphere — alta de tenant, inventario de espacios, análisis de datos, y creación, modificación o borrado por CLI (CSN) de tablas locales, vistas SQL y gráficas, dimensiones, textos, jerarquías, DAC, modelos analíticos con medidas restringidas y calculadas, replication/data/transformation flows y task chains, con nomenclatura v2 validada, confirmación antes de escribir y cuadre de datos. Úsala siempre que se mencione SAP Datasphere, DSP, BDC, un tenant, un espacio o un objeto de Datasphere.
 ---
 
-# SAP Datasphere — equipo SAP BDC de Inetum
+# SAP Datasphere — equipo SAP BDC
 
 **Referencias del plugin:** `${CLAUDE_PLUGIN_ROOT}/referencias` (en adelante, `<REF>`). **Conocimiento de tenants compartidos:** `${CLAUDE_PLUGIN_ROOT}/tenants/<alias>/conocimiento.md`. **Flujo de revisión:** `${CLAUDE_PLUGIN_ROOT}/skills/revisor/SKILL.md`. Son de solo lectura.
 
@@ -68,9 +68,9 @@ Para vistas nuevas, el generador `vista_grafica.py` distribuye automáticamente 
 | Error de autenticación del CLI | El usuario ejecuta `<alias>\scripts\login.cmd` |
 | `Did not receive a code within 30 seconds` / `localhost:<puerto>?code=` rechazado | Redirect URI del OAuth Client distinta del puerto del CLI; alinear (`http://localhost:8080`) |
 | `invalid_request ... client_id` | Client ID truncado: comillas; `datasphere logout`, `config secrets reset`, `config cache clean` |
-| MCP `"mode": "mock"` o no arranca | inetum-bdc: `/plugin configure sap-bdc-datos@inetum-sap-bdc`. Tenant de cliente: volver a ejecutar `conectar_tenant.ps1 <ALIAS>` (`/sap-bdc-datos:conectar`) |
+| MCP `"mode": "mock"` o no arranca | Ejecuta `/sap-bdc-datos:configurar` y vuelve a conectar el alias con `/sap-bdc-datos:conectar` |
 | MCP `datasphere CLI not found` | Falta el parche: `/sap-bdc-datos:configurar` |
-| Dos servidores MCP contra el mismo tenant | Queda un registro manual antiguo: en inetum-bdc, `claude mcp remove sap-datasphere-inetum-bdc -s user`; en un cliente, `conectar_tenant.ps1` lo sustituye. Revocar después el secret viejo |
+| Dos servidores MCP contra el mismo tenant | Comprueba los registros y usa `/sap-bdc-datos:conectar` para sustituir el registro antiguo del alias previa confirmación. |
 | Secret pegado en el chat por error | Revocarlo en el tenant, crear uno nuevo y ejecutar `limpiar_secretos_transcripciones.ps1` (herramientas de `sap-bdc-datos`) con la sesión cerrada |
 | MCP: `entity_set does not match required pattern` o `Invalid parameters` al pasar parámetros | Servidor sin el parche de parámetros: volver a ejecutar `instalar.cmd` o `/sap-bdc-datos:configurar` y abrir una sesión nueva. Los parámetros van en `parameters`, no dentro de `entity_set` |
 | MCP 400 `Unable to process parameter X: Invalid value` | Variable de selección múltiple o rango: la API OData no la admite (KBA 3501298). Copia del modelo con la variable de valor único o vista persistida |

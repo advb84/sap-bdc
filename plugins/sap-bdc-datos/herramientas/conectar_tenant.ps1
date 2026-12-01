@@ -17,13 +17,11 @@ function Plano([Security.SecureString]$s) {
 }
 
 if ($Alias -notmatch '^[A-Za-z0-9][A-Za-z0-9-]*$') { throw 'Alias de tenant inválido.' }
-if ($Alias -eq 'inetum-bdc') {
-    Write-Host 'inetum-bdc ya va por el plugin sap-bdc-datos: usa /plugin configure sap-bdc-datos@inetum-sap-bdc.'; exit 1
-}
 $cfg = Join-Path $Workspace "$Alias\tenant.cmd"
 if (-not (Test-Path $cfg)) { Write-Host "No existe $cfg. Da de alta antes el tenant (pídeselo a Claude)."; exit 1 }
 $Workspace = (Resolve-Path -LiteralPath $Workspace).ProviderPath
-$py = Join-Path $env:USERPROFILE '.claude\plugins\data\sap-bdc-datos-inetum-sap-bdc\.venv\Scripts\python.exe'
+$raizClaude = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }
+$py = Join-Path $raizClaude 'plugins\data\sap-bdc-datos-sap-bdc\.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { Write-Host 'Falta el servidor MCP: en Claude Code ejecuta antes /sap-bdc-datos:configurar.'; exit 1 }
 $lanzador = Join-Path $PSScriptRoot 'lanzar_mcp.py'
 $nombre = "sap-datasphere-$($Alias.ToLower())"

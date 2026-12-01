@@ -5,7 +5,7 @@ param(
     [switch]$PermitirRetroceso,
     [string]$Archivo,
     [ValidatePattern('^[0-9a-fA-F]{64}$')][string]$Sha256,
-    [string]$Destino = 'C:\Claude\plugins\inetum-sap-bdc'
+    [string]$Destino = 'C:\Claude\plugins\sap-bdc'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,7 +36,7 @@ function Cabeceras-GitHub {
             throw 'Inicia sesion en GitHub con Git para acceder al repositorio privado.'
         }
         @{ Authorization = 'Bearer ' + $secreto[0].Substring(9)
-           Accept = 'application/vnd.github+json'; 'User-Agent' = 'Inetum-SAP-BDC' }
+           Accept = 'application/vnd.github+json'; 'User-Agent' = 'SAP-BDC' }
     } finally {
         $env:GIT_TERMINAL_PROMPT = $antesGit
         $env:GCM_INTERACTIVE = $antesGcm
@@ -60,7 +60,7 @@ function Obtener-Release($Cabeceras, [string]$VersionSolicitada) {
         throw 'La publicacion no corresponde al canal solicitado.'
     }
 
-    $nombre = "inetum-sap-bdc-$numero.zip"
+    $nombre = "sap-bdc-$numero.zip"
     $archivos = @($release.assets | Where-Object { $_.name -eq $nombre -and $_.state -eq 'uploaded' })
     if ($archivos.Count -ne 1 -or $archivos[0].digest -notmatch '^sha256:[0-9a-fA-F]{64}$') {
         throw 'La publicacion no tiene un ZIP unico con SHA-256 verificable.'
@@ -76,7 +76,7 @@ function Descargar-Zip($Recurso, $Cabeceras, [string]$Salida) {
     $cliente.Timeout = [TimeSpan]::FromMinutes(3)
     $consulta = [Net.Http.HttpRequestMessage]::new('GET', "$repositorio/releases/assets/$([long]$Recurso.id)")
     $consulta.Headers.Add('Authorization', $Cabeceras.Authorization)
-    $consulta.Headers.Add('User-Agent', 'Inetum-SAP-BDC')
+    $consulta.Headers.Add('User-Agent', 'SAP-BDC')
     $consulta.Headers.Add('Accept', 'application/octet-stream')
     $respuesta = $null
     try {
@@ -105,13 +105,13 @@ function Descargar-Zip($Recurso, $Cabeceras, [string]$Salida) {
 function Plugin-Registrado([string]$Nombre = 'sap-bdc') {
     $lista = & claude plugin list --json
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo consultar Claude Code.' }
-    $lista | ConvertFrom-Json | Where-Object { $_.id -eq "$Nombre@inetum-sap-bdc" -and $_.scope -eq 'user' }
+    $lista | ConvertFrom-Json | Where-Object { $_.id -eq "$Nombre@sap-bdc" -and $_.scope -eq 'user' }
 }
 
 function Verificar-Destino([string]$Ruta) {
     $lista = & claude plugin marketplace list --json
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo consultar el marketplace de Claude Code.' }
-    $registro = $lista | ConvertFrom-Json | Where-Object name -eq 'inetum-sap-bdc'
+    $registro = $lista | ConvertFrom-Json | Where-Object name -eq 'sap-bdc'
     if ($registro -and ($registro.source -ne 'directory' -or
                         [IO.Path]::GetFullPath($registro.installLocation).TrimEnd([char]92) -ne $Ruta.TrimEnd([char]92))) {
         throw 'El destino no coincide con el marketplace local registrado en Claude Code.'
@@ -156,7 +156,7 @@ if ($actual -and (Orden-Version $actual) -gt (Orden-Version $numero) -and -not $
 }
 if ($destinoCompleto -match '["%!\r\n]') { throw 'El destino contiene caracteres no admitidos por instalar.cmd.' }
 $catalogo = Join-Path $destinoCompleto '.claude-plugin/marketplace.json'
-if ((Test-Path -LiteralPath $catalogo) -and (Leer-Manifiesto $catalogo).name -ne 'inetum-sap-bdc') {
+if ((Test-Path -LiteralPath $catalogo) -and (Leer-Manifiesto $catalogo).name -ne 'sap-bdc') {
     throw 'La carpeta pertenece a otro marketplace.'
 }
 
@@ -175,7 +175,7 @@ $manifest = Leer-Manifiesto (Join-Path $paquete 'plugins/sap-bdc/.claude-plugin/
 $marketplace = Leer-Manifiesto (Join-Path $paquete '.claude-plugin/marketplace.json')
 $instalador = Join-Path $paquete 'instalar.cmd'
 if ($manifest.name -ne 'sap-bdc' -or $manifest.version -ne $numero -or
-    $marketplace.name -ne 'inetum-sap-bdc' -or -not (Test-Path -LiteralPath $instalador -PathType Leaf)) {
+    $marketplace.name -ne 'sap-bdc' -or -not (Test-Path -LiteralPath $instalador -PathType Leaf)) {
     throw 'El paquete no corresponde a la version solicitada.'
 }
 $versionDatos = if ($datosAnteriores) {

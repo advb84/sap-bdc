@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Documentos Word con formato Inetum, generados sobre la guía del equipo como plantilla.
+"""Documentos Word con formato estándar, generados sobre la guía del equipo como plantilla.
 
 Conserva la portada, el índice (campo TOC), las cabeceras, los pies, los estilos y las fuentes incrustadas
 de la plantilla; borra su cuerpo y escribe el contenido nuevo clonando sus párrafos y tablas.
 
 Uso (copia este fichero o añade su carpeta a sys.path):
-    from inetum_docx import DocInetum
-    doc = DocInetum(titulo="Modelo de datos", subtitulo="Mapa de flujos e informes",
-                    linea1="Equipo SAP BDC · Inetum", linea2="Noviembre 2026 · Versión 1.0",
+    from sap_bdc_docx import DocSapBdc
+    doc = DocSapBdc(titulo="Modelo de datos", subtitulo="Mapa de flujos e informes",
+                    linea1="Equipo SAP BDC", linea2="Noviembre 2026 · Versión 1.0",
                     ref_pie="Ref. Modelo de datos")
     doc.h1("Introducción"); doc.p("Texto con **negrita**."); doc.lista("Punto")
     doc.tabla(["Col A", "Col B"], [["1", "2"]], anchos=[3, 7])
@@ -18,7 +18,7 @@ Después, actualiza el índice y exporta a PDF con Word: exportar_pdf.ps1 <salid
 Necesita python-docx (pip install --user python-docx). Requisitos de la plantilla: estilos Ttulo1, Ttulo2,
 Listanivel1; una tabla de varias filas (cabecera + fila) y otra de una fila (nota).
 """
-import os, re, glob
+import os, re
 from copy import deepcopy
 from docx import Document
 from docx.shared import Cm
@@ -28,18 +28,8 @@ from docx.oxml.ns import qn
 W = lambda t: qn('w:' + t)
 XML_SPACE = '{http://www.w3.org/XML/1998/namespace}space'
 
-PLANTILLAS = [
-    r'C:\Claude\plugins\inetum-sap-bdc\guia\Guia_Puesta_en_Marcha_Claude_Code_Datasphere_v*.docx',
-    os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', 'guia', 'Guia_Puesta_en_Marcha_*.docx'),
-]
-
-
 def plantilla_por_defecto():
-    for patron in PLANTILLAS:
-        encontrados = sorted(glob.glob(patron))
-        if encontrados:
-            return encontrados[-1]
-    raise FileNotFoundError('No encuentro la guía de Inetum para usarla como plantilla; pasa plantilla=<ruta.docx>')
+    return os.path.join(os.path.dirname(__file__), 'plantilla_sap_bdc.docx')
 
 
 def _estilo(el):
@@ -87,8 +77,8 @@ def set_text(p, text):
     return p
 
 
-class DocInetum:
-    def __init__(self, titulo, subtitulo='', linea1='Equipo SAP BDC · Inetum', linea2='',
+class DocSapBdc:
+    def __init__(self, titulo, subtitulo='', linea1='Equipo SAP BDC', linea2='',
                  ref_pie=None, plantilla=None):
         self.d = Document(plantilla or plantilla_por_defecto())
         body = self.d.element.body

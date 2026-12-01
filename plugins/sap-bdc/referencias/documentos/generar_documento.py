@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Genera la documentación técnico-funcional de un modelo de SAP Datasphere en formato Inetum a partir de un
+"""Genera la documentación técnico-funcional de un modelo de SAP Datasphere en formato estándar a partir de un
 spec JSON (lo prepara el agente documentador-dsp). Los diagramas salen EDITABLES en Word.
 
 Uso:  python generar_documento.py <spec.json> <salida.docx>
@@ -23,7 +23,7 @@ Estados de buenas prácticas: "cumple", "mejora", "critico", "nota", "no_comprob
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from inetum_docx import DocInetum
+from sap_bdc_docx import DocSapBdc
 
 ESTADO = {'cumple': 'Cumple', 'mejora': 'Mejorable', 'critico': 'Crítico', 'nota': 'Nota', 'no_comprobado': 'No comprobado'}
 
@@ -34,7 +34,7 @@ def _lst(v):
 
 def generar(spec, salida):
     s = spec
-    doc = DocInetum(titulo=s['titulo'], subtitulo=s.get('subtitulo', ''), linea1='Equipo SAP BDC · Inetum',
+    doc = DocSapBdc(titulo=s['titulo'], subtitulo=s.get('subtitulo', ''), linea1='Equipo SAP BDC',
                     linea2=s.get('linea2', ''), ref_pie=s.get('ref_pie', 'Ref. ' + s['titulo']))
     # 1. Resumen
     doc.h1('Resumen')

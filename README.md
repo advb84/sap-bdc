@@ -1,24 +1,26 @@
-# Plugins de Claude Code — equipo SAP BDC de Inetum
+# Plugins de Claude Code — equipo SAP BDC
 
-Marketplace `inetum-sap-bdc` con dos plugins:
+Marketplace `sap-bdc` con dos plugins:
 
 | Plugin | Para qué |
 |---|---|
-| `sap-bdc` | Workspace por tenant y espacio, norma de nomenclatura v2, ejemplos CSN validados de todos los tipos (incluidas vistas gráficas), tenant `inetum-bdc` preconfigurado y flujos con confirmación antes de escribir y cuadre de datos |
-| `sap-bdc-datos` | Opcional. Consultar datos desde Claude por MCP: `inetum-bdc` ya configurado y tenants de cliente con `/sap-bdc-datos:conectar`; credenciales siempre cifradas |
+| `sap-bdc` | Workspace por tenant y espacio, norma de nomenclatura v2, ejemplos CSN validados de todos los tipos (incluidas vistas gráficas) y flujos con confirmación antes de escribir y cuadre de datos |
+| `sap-bdc-datos` | Opcional. Consultar datos desde Claude por MCP: conecta cada tenant con `/sap-bdc-datos:conectar`; credenciales siempre cifradas |
 
-Descarga el **ZIP de instalación** en [GitHub Releases](https://github.com/advb84/sap-bdc/releases). Los plugins se **instalan en el PC de cada persona** (`C:\Claude\plugins\inetum-sap-bdc`). Después de instalar, la carpeta descomprimida ya no hace falta.
+Descarga el **ZIP de instalación** en [GitHub Releases](https://github.com/advb84/sap-bdc/releases). Los plugins se **instalan en el PC de cada persona** (`C:\Claude\plugins\sap-bdc`). Después de instalar, la carpeta descomprimida ya no hace falta.
 
 ## Instalar (una vez por persona)
 Requisitos: app de escritorio de Claude y Claude Code en la terminal, Node.js 20–24 y `npm install -g @sap/datasphere-cli`. Para la revisión local, el inventario y el plugin de datos se necesita Python 3.10+.
 
-1. Descomprimir el zip (clic derecho → *Extraer todo*) y ejecutar **`instalar.cmd`** desde la carpeta descomprimida (doble clic). Si Windows avisa de que el archivo viene de internet, antes de descomprimir: clic derecho en el zip → *Propiedades* → marcar *Desbloquear*. Copia el marketplace a `C:\Claude\plugins\inetum-sap-bdc`, lo registra en Claude Code, instala `sap-bdc` y pregunta si instalar también `sap-bdc-datos`.
+1. Descomprimir el zip (clic derecho → *Extraer todo*) y ejecutar **`instalar.cmd`** desde la carpeta descomprimida (doble clic). Si Windows avisa de que el archivo viene de internet, antes de descomprimir: clic derecho en el zip → *Propiedades* → marcar *Desbloquear*. Copia el marketplace a `C:\Claude\plugins\sap-bdc`, lo registra en Claude Code, instala `sap-bdc` y pregunta si instalar también `sap-bdc-datos`.
 2. Abrir Claude Code en `C:\Claude\tenants` y ejecutar:
    ```
    /sap-bdc:init
    ```
-3. Login del CLI: crear el OAuth Client *Interactive Usage* (Redirect URI `http://localhost:8080`) y ejecutar `inetum-bdc\scripts\login.cmd`.
-4. Si se instaló el plugin de datos: introducir el Client ID y el Secret del OAuth Client *Technical User* con `/plugin configure sap-bdc-datos@inetum-sap-bdc` en Claude Code y ejecutar `/sap-bdc-datos:configurar`.
+3. Login del CLI: crear el OAuth Client *Interactive Usage* (Redirect URI `http://localhost:8080`) y ejecutar el `scripts\login.cmd` del tenant que hayas dado de alta.
+4. Si se instaló el plugin de datos: ejecutar `/sap-bdc-datos:configurar` y `/sap-bdc-datos:conectar <alias>`.
+
+Si vienes de una candidata anterior, instala desde el ZIP completo. En `/plugin`, desactiva las dos entradas del catálogo anterior para evitar que ambas versiones carguen a la vez. Activa las entradas del marketplace `sap-bdc`. Se conservan las carpetas de los tenants. Para consultar datos, ejecuta `/sap-bdc-datos:configurar` y vuelve a registrar el alias elegido.
 
 ## Actualizar
 
@@ -28,7 +30,7 @@ En Windows puedes seguir instalando desde el ZIP completo de GitHub Releases. El
 |---|---|
 | Consultar la versión estable publicada | `.\actualizar.ps1` |
 | Instalar la estable publicada | `.\actualizar.ps1 -Instalar` |
-| Probar RC7 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.7 -Instalar` |
+| Probar RC8 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.8 -Instalar` |
 | Volver a RC6 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.6 -Instalar -PermitirRetroceso` |
 
 Para usar un ZIP local añade `-Archivo <ZIP> -Sha256 <SHA-256 publicado>` e indica `-Version`. Elige el valor de SHA-256 de la publicación de confianza. Tras instalar o volver a una versión anterior, abre una nueva sesión de Claude Code.
@@ -51,7 +53,7 @@ Descomprimir el zip nuevo y volver a ejecutar `instalar.cmd`: copia la versión 
 ## Mantener
 - Ejemplos CSN: `plugins/sap-bdc/referencias/csn/` (índice en su `README.md`).
 - Norma de nomenclatura: `plugins/sap-bdc/referencias/nomenclatura.md`.
-- Documentos con formato Inetum: `plugins/sap-bdc/referencias/documentos/` (librería `inetum_docx.py` y `exportar_pdf.ps1`; usa la guía como plantilla, así que si cambia la guía, comprueba que la librería sigue generando bien).
+- Documentos con formato estándar: `plugins/sap-bdc/referencias/documentos/` (librería `sap_bdc_docx.py` y `exportar_pdf.ps1`; incluye una plantilla Word propia).
 - Conocimiento compartido de un tenant: `plugins/sap-bdc/tenants/<alias>/conocimiento.md`.
 - Herramientas MCP (conectar tenants de cliente, lanzador, limpieza de secretos): `plugins/sap-bdc-datos/herramientas/`.
 - Guía: se genera con `python _publicar\gen_guia.py` (sube `VERSION` en el script) y `powershell -ExecutionPolicy Bypass -File plugins\sap-bdc\referencias\documentos\exportar_pdf.ps1 <guia.docx>`. Deja en `guia` solo la última versión: la librería de documentos la usa como plantilla.

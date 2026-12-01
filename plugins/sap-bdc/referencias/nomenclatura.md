@@ -1,4 +1,4 @@
-# Nomenclatura SAP Datasphere — v2.0 (equipo SAP BDC Inetum, 06/11/2026)
+# Nomenclatura SAP Datasphere — v2.0 (equipo SAP BDC, 06/11/2026)
 
 **De obligado cumplimiento para todo objeto que se cree desde Claude Code.**
 Si existe `<alias>\docs\nomenclatura.md` en el tenant, esa versión prevalece (convención propia del cliente).
