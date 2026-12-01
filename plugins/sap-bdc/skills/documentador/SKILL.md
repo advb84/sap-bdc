@@ -20,7 +20,9 @@ Workspace: `C:\Claude\tenants` (o el directorio de trabajo, si tiene `CLAUDE.md`
    - **Un tema** con varios objetos raíz (p. ej. «facturas B7»): pide los objetos.
    Pregunta también el **tema** del documento (título corto) y si incluir **consumidores** (objetos que usan los elegidos; requiere leer todas las vistas y modelos del espacio).
 
-## 2. Descargar definiciones (solo lectura)
+## 2. Reunir definiciones (solo lectura)
+Si ya están disponibles los CSN del alcance, trabaja con ellos. Usa el CLI para obtener las definiciones que falten cuando la tarea requiera consultarlas en SAP.
+
 Carpeta: `<ALIAS>\espacios\<ESPACIO>\documentacion\<tema_sin_espacios>\csn\`.
 - **Objetos raíz y linaje hacia arriba** con el script del plugin (solo `read`; prueba los tipos y sigue las fuentes hasta las tablas, también en otros espacios):
   ```
@@ -32,7 +34,8 @@ Carpeta: `<ALIAS>\espacios\<ESPACIO>\documentacion\<tema_sin_espacios>\csn\`.
 - Si el CLI falla por sesión caducada, pide a la persona que ejecute `<ALIAS>\scripts\login.cmd` y espera.
 
 ## 3. Documentar
-Lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace, la ruta absoluta de `<REF>` y, si existe, `<ALIAS>\docs\`. Devuelve un bloque JSON (spec).
+- Sobre la carpeta de CSN ejecuta `python "<DOCS>/resumir_linaje.py" "<carpeta>/csn"`. Añade `--raiz <nombre técnico>` por objeto raíz y `--consumidores` solo si se pidieron y sus CSN están disponibles. El resumen incluye fuentes locales, dependencias sin exportación e incidencias. Las referencias ambiguas se quedan sin asignar.
+Lanza el agente **`sap-bdc:documentador-dsp`** (herramienta Agent) con: la carpeta `csn\`, el alias, el espacio, el tema, los objetos raíz, el workspace, la ruta absoluta de `<REF>`, el resumen local de linaje y, si existe, `<ALIAS>\docs\`. Devuelve un bloque JSON (spec).
 - Guarda el spec en `documentacion\<tema>\spec.json`. Si no es JSON válido o le faltan claves, pídele al agente que lo corrija (SendMessage) antes de seguir.
 - Completa en el spec: `linea2` = «<Mes AAAA> · Versión 1.0» (o la siguiente si ya existe un documento), `ref_pie` = «Ref. Modelo <tema>», `fecha_csn` = fecha de la descarga.
 

@@ -110,3 +110,9 @@ Repetimos tres casos offline con Sonnet 5.5, las mismas entradas y el mismo enca
 Se descartó la primera comparación del modelo analítico porque la 1.9.0 abrió archivos de casos vecinos. El caso repetido usó rutas explícitas. Son mediciones puntuales. La corrección de portabilidad del documentador se verificó en este caso y su coste de contexto sigue abierto.
 
 Como corrección posterior a RC3, el revisor recibe los recuentos de elementos, columnas del SELECT y atributos y medidas de la capa de negocio calculados por Python en la misma lectura de la validación. Resta medir la revisión SQL y el linaje tras reducir lecturas repetidas, y verificar inventario actualizado en un entorno autorizado dentro de la fase correspondiente.
+
+## Resumen local de linaje
+
+El documentador puede usar `resumir_linaje.py` para reunir en una sola salida los objetos y relaciones visibles en los CSN. El índice distingue nombres ambiguos, conserva dependencias sin exportación y permite limitar el alcance por objeto raíz. Los flujos de réplica muestran sus extremos declarados y las task chains sus referencias a tareas. La revisión de buenas prácticas o de lógica detallada sigue consultando los fragmentos de CSN que aportan evidencia.
+
+Una prueba offline con Sonnet 5.5 comparó el resumen estructural del mismo modelo en RC3 y la rama con el índice. La RC3 registró 56.900 tokens de entrada y siete llamadas. La rama con el resumen registró 38.495 tokens y seis llamadas (32,3 % menos de entrada), sin abrir los CSN desde Claude. En ambos casos se identificaron la vista Fact, el modelo analítico, sus 36 elementos y la fuente cuyo CSN faltaba. La salida local de Python ocupó 542 bytes frente a 41.700 bytes de los dos CSN. El resumen se precalculó para la sesión y la prueba no incluyó la generación de Word ni la evaluación completa de buenas prácticas.
