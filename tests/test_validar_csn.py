@@ -82,7 +82,9 @@ class ValidarCsnTest(unittest.TestCase):
                     resultado = self.ejecutar(ruta, "--resumen")
                     self.assertEqual(resultado.returncode, 0, resultado.stderr)
                     resumen = resultado.stdout.splitlines()[0].split(": ", 1)[1]
-                    self.assertEqual(json.loads(resumen), esperado)
+                    datos = json.loads(resumen)
+                    self.assertEqual({campo: datos[campo] for campo in esperado}, esperado)
+                    self.assertEqual(datos["ejemplo_identico"], ejemplo)
 
     def test_errores_y_referencias(self):
         casos = {

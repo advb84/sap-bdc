@@ -1,7 +1,7 @@
 {
   "name": "sap-bdc-datos",
   "displayName": "SAP Datasphere — Inetum BDC (datos)",
-  "version": "1.5.0-rc.1",
+  "version": "1.5.0-rc.2",
   "description": "Consulta de datos de SAP Datasphere desde Claude Code por MCP: inetum-bdc ya configurado y tenants de cliente con /sap-bdc-datos:conectar (lo usa también el vigilante de cargas de sap-bdc). Credenciales siempre cifradas (Claude Code o Administrador de credenciales de Windows), nunca en ficheros. Tras instalarlo, ejecuta /sap-bdc-datos:configurar.",
   "author": {
     "name": "Equipo SAP BDC · Inetum"

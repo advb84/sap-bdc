@@ -212,6 +212,33 @@ if '"get_asset_variables": ToolPermission(' not in a:
                   "Permiso get_asset_variables")
     hechos.append("Permiso get_asset_variables")
 
+# ------------------------------------------------------------------ 3. Historial compacto opcional
+if "_dsp_compact_history" not in s:
+    esquema = 'input_schema=enhanced["get_task_history"]["inputSchema"]'
+    s = sustituir(s, esquema, '''input_schema={
+                **enhanced["get_task_history"]["inputSchema"],
+                "properties": {
+                    **enhanced["get_task_history"]["inputSchema"]["properties"],
+                    "compact": {"type": "boolean", "description": "Include only fields needed to monitor runs."}
+                }
+            }''', "Historial: esquema")
+    helper = '''
+def _dsp_compact_history(result):
+    fields = ("logId", "status", "startTime", "endTime", "runTime", "activity")
+    history = [{key: run[key] for key in fields if key in run} for run in result["history"]]
+    return json.dumps(dict(result, history=history), separators=(",", ":"))
+
+'''
+    s = sustituir(s, 'def build_dependency_graph(', helper + 'def build_dependency_graph(', "Historial: función")
+    inicio = s.index('    elif name == "get_task_history":')
+    fin = s.index('    # Phase 6', inicio)
+    tramo = s[inicio:fin]
+    tramo = sustituir(tramo, 'json.dumps(result, indent=2)',
+        "_dsp_compact_history(result) if arguments.get('compact') is True else json.dumps(result, indent=2)",
+        "Historial: modo real y simulado", veces=2)
+    s = s[:inicio] + tramo + s[fin:]
+    hechos.append("Historial compacto")
+
 if not hechos:
     print("El parche ya estaba aplicado: " + str(f))
     sys.exit(0)

@@ -1,6 +1,16 @@
 # Candidata SAP BDC 2.0
 
-Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.3 con `sap-bdc-datos` 1.5.0-rc.1.
+Base de comparación y rollback: `dc9ea84` (77 archivos, `sap-bdc` 1.9.0 y `sap-bdc-datos` 1.4.0). Candidata actual: `sap-bdc` 2.0.0-rc.4 con `sap-bdc-datos` 1.5.0-rc.2.
+
+## Cambios de RC4 desde RC3
+
+- Revisión CSN: el validador aporta recuentos, patrón, exposición declarada, medidas y coincidencias exactas con ejemplos. Las huellas de revisión permiten acotar una segunda pasada y distinguen la geometría de los cambios en enlaces, lógica o referencias.
+- Documentación: resumen local de linaje, con las dependencias ambiguas o faltantes visibles y lectura puntual del CSN para comprobar semántica y buenas prácticas.
+- AFO: resumen agrupado y acotado para Claude, con los archivos de detalle disponibles.
+- Historial MCP: respuesta compacta opcional, que conserva las ejecuciones y los campos utilizados para clasificarlas. Las llamadas sin la opción conservan la respuesta previa. Los agentes de vigilancia ya generados necesitan actualizar su plantilla para pedir el formato compacto.
+- Inventario: conserva el flujo bajo demanda y compacto de RC3.
+
+Esta entrega agrupó las mejoras de contexto y sus pruebas deterministas. No se hicieron nuevas corridas comparativas con el modelo para publicar la RC4. Las mediciones anteriores documentan casos concretos. Quedan la validación del ahorro en tareas representativas y las pruebas de integración SAP con autorización.
 
 ## Cambios de RC3 desde RC2
 

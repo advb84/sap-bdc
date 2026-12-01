@@ -1,6 +1,7 @@
 """Comprobaciones estructurales locales para exportaciones CSN de Datasphere."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -94,16 +95,53 @@ def validar_cadena(cadena, nombre):
     return errores
 
 
+def mapa(valor):
+    return valor if isinstance(valor, dict) else {}
+
+
+def huella_json(valor):
+    canonico = json.dumps(valor, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonico.encode("ascii")).hexdigest()
+
+
+def ejemplos_por_huella():
+    ejemplos = {}
+    for ruta in sorted(Path(__file__).parent.glob("ejemplo_*.json")):
+        try:
+            ejemplos.setdefault(huella_json(leer_json(ruta.read_text(encoding="utf-8-sig"))), ruta.name)
+        except (OSError, ValueError, RecursionError):
+            continue
+    return ejemplos
+
+
 def resumir_definicion(csn, nombre, objeto):
     resumen = {}
+    patron = mapa(objeto.get("@ObjectModel.modelingPattern")).get("#")
+    if isinstance(patron, str):
+        resumen["patron"] = patron
+    if isinstance(objeto.get("@DataWarehouse.consumption.external"), bool):
+        resumen["exposicion_declarada"] = objeto["@DataWarehouse.consumption.external"]
+    sql = objeto.get("@DataWarehouse.sqlEditor.query")
+    if isinstance(sql, str):
+        resumen["sql_editor"] = bool(sql.strip())
     elementos = objeto.get("elements")
     if isinstance(elementos, dict):
         resumen["elementos_csn"] = len(elementos)
+        resumen["claves_csn"] = sum(mapa(e).get("key") is True for e in elementos.values())
+        medidas = [mapa(e) for e in elementos.values() if mapa(e).get("@Analytics.measure") is True]
+        if medidas:
+            resumen["medidas_csn"] = len(medidas)
+            resumen["medidas_sin_agregacion_declarada"] = sum(
+                not e.get("@Aggregation.default") for e in medidas
+            )
     consulta = objeto.get("query")
     select = consulta.get("SELECT") if isinstance(consulta, dict) else None
     columnas = select.get("columns") if isinstance(select, dict) else None
     if isinstance(columnas, list):
         resumen["columnas_select_csn"] = len(columnas)
+        fuente = mapa(select.get("from")).get("ref")
+        if isinstance(fuente, list) and fuente and isinstance(fuente[0], str):
+            resumen["origen_select_directo"] = fuente[0]
     capa = csn.get("businessLayerDefinitions")
     definicion = capa.get(nombre) if isinstance(capa, dict) else None
     if isinstance(definicion, dict):
@@ -115,7 +153,7 @@ def resumir_definicion(csn, nombre, objeto):
     return resumen
 
 
-def inspeccionar(ruta, nombre=None):
+def inspeccionar(ruta, nombre=None, ejemplos=None):
     try:
         csn = leer_json(ruta.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as error:
@@ -137,9 +175,18 @@ def inspeccionar(ruta, nombre=None):
         return [f"{contenedor}: falta el objeto principal esperado: {nombre}"], {}
     if not isinstance(objetos[nombre], dict):
         return [f"{contenedor}: la definición principal debe ser un objeto"], {}
+    objeto = objetos[nombre]
+    resumen = resumir_definicion(csn, nombre, objeto)
+    if ejemplos is not None and (ejemplo := ejemplos.get(huella_json(csn))):
+        resumen["ejemplo_identico"] = ejemplo
     if contenedor == "taskchains":
-        return validar_cadena(objetos[nombre], nombre), {}
-    return validar_diagrama(csn, nombre), resumir_definicion(csn, nombre, objetos[nombre])
+        errores = validar_cadena(objeto, nombre)
+        nodos = objeto.get("nodes")
+        if isinstance(nodos, list):
+            resumen["tareas"] = sum(mapa(n).get("type") == "TASK" for n in nodos)
+    else:
+        errores = validar_diagrama(csn, nombre)
+    return errores, resumen
 
 
 def main():
@@ -159,8 +206,9 @@ def main():
     if not ficheros:
         parser.error("se requiere un fichero .json o una carpeta con CSN en su raíz")
     errores = 0
+    ejemplos = ejemplos_por_huella() if args.resumen else None
     for fichero in ficheros:
-        hallazgos, resumen = inspeccionar(fichero, args.objeto_principal)
+        hallazgos, resumen = inspeccionar(fichero, args.objeto_principal, ejemplos)
         if args.resumen and resumen:
             print(f"{fichero.name}: {json.dumps(resumen, separators=(',', ':'))}")
         for mensaje in hallazgos:
