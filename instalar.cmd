@@ -66,28 +66,28 @@ if errorlevel 1 (
 )
 
 echo [2/3] Registrando el marketplace...
-claude plugin marketplace list 2>nul | findstr /C:"sap-bdc" >nul
+claude plugin marketplace list 2>nul | findstr /R /C:"^[ ]*> sap-bdc$" >nul
 if errorlevel 1 (
   call claude plugin marketplace add "%DESTINO%"
   if errorlevel 1 goto :fin_error
 ) else (
-  call claude plugin marketplace update sap-bdc >nul 2>nul
+  call claude plugin marketplace update sap-bdc
   if errorlevel 1 goto :fin_error
   echo       Ya estaba registrado: actualizado.
 )
 
 echo [3/3] Instalando plugins...
-claude plugin list 2>nul | findstr /C:"sap-bdc@sap-bdc" >nul
+claude plugin list 2>nul | findstr /R /C:"^[ ]*> sap-bdc@sap-bdc$" >nul
 if errorlevel 1 (
   call claude plugin install sap-bdc@sap-bdc
   if errorlevel 1 goto :fin_error
 ) else (
-  call claude plugin update sap-bdc@sap-bdc >nul 2>nul
+  call claude plugin update sap-bdc@sap-bdc
   if errorlevel 1 goto :fin_error
   echo       sap-bdc ya estaba instalado: actualizado.
 )
 
-claude plugin list 2>nul | findstr /C:"sap-bdc-datos@sap-bdc" >nul
+claude plugin list 2>nul | findstr /R /C:"^[ ]*> sap-bdc-datos@sap-bdc$" >nul
 if errorlevel 1 (
   echo.
   echo El plugin de datos permite a Claude consultar datos de los tenants configurados.
@@ -98,7 +98,7 @@ if errorlevel 1 (
   call claude plugin install sap-bdc-datos@sap-bdc
   if errorlevel 1 goto :fin_error
 ) else (
-  call claude plugin update sap-bdc-datos@sap-bdc >nul 2>nul
+  call claude plugin update sap-bdc-datos@sap-bdc
   if errorlevel 1 goto :fin_error
   echo       sap-bdc-datos ya estaba instalado: actualizado.
 )
@@ -108,7 +108,7 @@ set "RAIZ_CLAUDE=%USERPROFILE%\.claude"
 if defined CLAUDE_CONFIG_DIR set "RAIZ_CLAUDE=%CLAUDE_CONFIG_DIR%"
 set "PYDATOS=%RAIZ_CLAUDE%\plugins\data\sap-bdc-datos-sap-bdc\.venv\Scripts\python.exe"
 if exist "%PYDATOS%" (
-  "%PYDATOS%" "%DESTINO%\plugins\sap-bdc-datos\herramientas\parche_cli_datasphere.py" >nul 2>nul
+  "%PYDATOS%" "%DESTINO%\plugins\sap-bdc-datos\herramientas\parche_cli_datasphere.py"
   if errorlevel 1 goto :fin_error
   echo       Servidor de datos: parches al dia.
 )
