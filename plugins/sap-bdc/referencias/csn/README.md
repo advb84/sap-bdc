@@ -108,3 +108,15 @@ Los ejemplos marcados como **Validado** se han creado y desplegado con `create` 
 Construidos a partir de la estructura de objetos desplegados (contenido estándar de SAP y objetos propios de prueba), con nombres, etiquetas y conexiones sustituidos por valores genéricos de ejemplo.
 
 Para preparar una cadena de persistencia con tareas previas y programarla, sigue [Task chains](task_chains.md).
+
+## Distribución de diagramas gráficos
+
+Las vistas generadas con `build_view` colocan el flujo principal en horizontal, mantienen la entrada izquierda de un join como principal y acercan las demás ramas a su nodo de destino. La separación tiene en cuenta el tamaño de los símbolos. Los enlaces son rectos o se trazan con giros en ángulo recto.
+
+Para reordenar una vista gráfica exportada con un diagrama, una salida y un sucesor por símbolo, genera una copia en otra carpeta. Mantén el nombre del archivo para validar después con `validar_csn.py`:
+
+```powershell
+python "<referencias>/csn/vista_grafica.py" "ref/3VR_FI_SALDOS.json" "3VR_FI_SALDOS.json"
+```
+
+El comando preserva UUID, conexiones, alias, expresiones, consultas y parámetros. Cambia las posiciones y los puntos de los enlaces dentro de `uiModel`. El destino debe ser un fichero nuevo. Comprueba el resultado en una vista previa y, tras una actualización autorizada, abre el diagrama en el editor. El aspecto final depende de cómo Datasphere renderice los símbolos.

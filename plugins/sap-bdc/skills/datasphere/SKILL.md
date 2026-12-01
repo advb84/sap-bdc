@@ -58,6 +58,9 @@ Antes de nada:
 3. Revisa el CSN y presenta el orden de ejecución, el tratamiento de fallos y el horario propuesto. Pide confirmación explícita para crear o modificar la cadena, probarla o activar el horario, según las acciones del plan.
 4. Tras la prueba autorizada, configura el horario nativo si forma parte del OK. Verifica propietario, zona horaria y próxima ejecución, y registra el mecanismo para pausar el horario.
 
+## Flujo G — Reordenar una vista gráfica
+Para vistas nuevas, el generador `vista_grafica.py` distribuye automáticamente el diagrama. Para reordenar una vista gráfica exportada que ya existe, sigue «Distribución de diagramas gráficos» de `<REF>/csn/README.md`. Previsualiza antes de solicitar el OK de actualización del flujo D.
+
 ## Incidencias conocidas
 | Síntoma | Solución |
 |---|---|
