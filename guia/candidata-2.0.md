@@ -96,3 +96,17 @@ En el caso sintético de inventario con Sonnet 5.5, la repetición con 1.9.0 reg
 Como comprobación adicional, sobre un inventario local ya exportado de nueve tipos, el script resumió 22.787 bytes de JSON en 969 bytes de salida sin consultar SAP. Es una reducción de datos presentados al modelo para el caso de conteos y muestras, y no una medición de tokens de sesión.
 
 En una prueba posterior de integración controlada, Claude leyó la skill, ejecutó el script de resumen desde una copia local con un único comando permitido y respondió con sus resultados. No abrió los JSON originales, no usó MCP y no solicitó una conexión a SAP. Registró 36.512 tokens de entrada. Esta ejecución no se suma ni sustituye la comparación pareada anterior. La traza no contiene una lectura explícita de reglas-operativas.md. El ensayo confirma que la invocación del resumen funciona y deja pendiente comprobar la carga de las reglas y la ruta normal del script en la instalación del equipo.
+
+## Seguimiento de fase 2 con RC3
+
+Repetimos tres casos offline con Sonnet 5.5, las mismas entradas y el mismo encargo por par, comparando `dc9ea84` y la RC3 publicada en `1292e51`. Los tokens de entrada incluyen caché. Los casos guiaron al modelo con las funciones de revisión y documentación, con herramientas de solo lectura y sin ejecutar el validador desde Claude.
+
+| Caso | Entrada 1.9.0 | Entrada RC3 | Variación | Evidencia |
+|---|---:|---:|---:|---|
+| Vista SQL | 83.460 | 95.331 | +14,2 % | RC3 leyó las reglas operativas y una parte del ejemplo. Ambos informes contaron 40 columnas, pero el CSN tiene 36. |
+| Modelo analítico | 124.059 | 77.551 | −37,5 % | En la repetición acotada a los archivos exactos del caso, RC3 leyó las reglas operativas y verificó los mismos 30 atributos y 6 medidas. |
+| Linaje | 51.036 | 90.127 | +76,6 % | RC3 leyó las buenas prácticas desde la copia activa del plugin y localizó el mismo origen sin exportar. Hizo ocho llamadas frente a siete. |
+
+Se descartó la primera comparación del modelo analítico porque la 1.9.0 abrió archivos de casos vecinos. El caso repetido usó rutas explícitas. Son mediciones puntuales. La corrección de portabilidad del documentador se verificó en este caso y su coste de contexto sigue abierto.
+
+Como corrección posterior a RC3, el revisor recibe los recuentos de elementos, columnas del SELECT y atributos y medidas de la capa de negocio calculados por Python en la misma lectura de la validación. Resta medir la revisión SQL y el linaje tras reducir lecturas repetidas, y verificar inventario actualizado en un entorno autorizado dentro de la fase correspondiente.

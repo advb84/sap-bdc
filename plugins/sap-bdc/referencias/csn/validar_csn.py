@@ -94,37 +94,59 @@ def validar_cadena(cadena, nombre):
     return errores
 
 
-def validar(ruta, nombre=None):
+def resumir_definicion(csn, nombre, objeto):
+    resumen = {}
+    elementos = objeto.get("elements")
+    if isinstance(elementos, dict):
+        resumen["elementos_csn"] = len(elementos)
+    consulta = objeto.get("query")
+    select = consulta.get("SELECT") if isinstance(consulta, dict) else None
+    columnas = select.get("columns") if isinstance(select, dict) else None
+    if isinstance(columnas, list):
+        resumen["columnas_select_csn"] = len(columnas)
+    capa = csn.get("businessLayerDefinitions")
+    definicion = capa.get(nombre) if isinstance(capa, dict) else None
+    if isinstance(definicion, dict):
+        for campo, etiqueta in (("attributes", "atributos_capa_negocio"),
+                                ("measures", "medidas_capa_negocio")):
+            entradas = definicion.get(campo)
+            if isinstance(entradas, dict):
+                resumen[etiqueta] = len(entradas)
+    return resumen
+
+
+def inspeccionar(ruta, nombre=None):
     try:
         csn = leer_json(ruta.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as error:
-        return [f"JSON inválido (línea {error.lineno}, columna {error.colno})"]
+        return [f"JSON inválido (línea {error.lineno}, columna {error.colno})"], {}
     except (OSError, ValueError, RecursionError):
-        return ["JSON ilegible, duplicado, no estándar o demasiado anidado"]
+        return ["JSON ilegible, duplicado, no estándar o demasiado anidado"], {}
 
     if not isinstance(csn, dict):
-        return ["la raíz debe ser un objeto JSON"]
+        return ["la raíz debe ser un objeto JSON"], {}
     presentes = [clave for clave in CONTENEDORES if clave in csn]
     if len(presentes) != 1:
-        return ["se esperaba un contenedor de objetos de Datasphere conocido"]
+        return ["se esperaba un contenedor de objetos de Datasphere conocido"], {}
     contenedor = presentes[0]
     objetos = csn[contenedor]
     if not isinstance(objetos, dict) or not objetos:
-        return [f"{contenedor}: se esperaba un mapa de objetos no vacío"]
+        return [f"{contenedor}: se esperaba un mapa de objetos no vacío"], {}
     nombre = ruta.stem if nombre is None else nombre
     if nombre not in objetos:
-        return [f"{contenedor}: falta el objeto principal esperado: {nombre}"]
+        return [f"{contenedor}: falta el objeto principal esperado: {nombre}"], {}
     if not isinstance(objetos[nombre], dict):
-        return [f"{contenedor}: la definición principal debe ser un objeto"]
+        return [f"{contenedor}: la definición principal debe ser un objeto"], {}
     if contenedor == "taskchains":
-        return validar_cadena(objetos[nombre], nombre)
-    return validar_diagrama(csn, nombre)
+        return validar_cadena(objetos[nombre], nombre), {}
+    return validar_diagrama(csn, nombre), resumir_definicion(csn, nombre, objetos[nombre])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ruta", type=Path, help="directorio de desarrollo o fichero CSN")
     parser.add_argument("--objeto-principal", help="nombre técnico interno si se adaptó el nombre del archivo")
+    parser.add_argument("--resumen", action="store_true", help="muestra recuentos del CSN además de los errores")
     args = parser.parse_args()
     ruta = args.ruta
     if args.objeto_principal is not None and (not args.objeto_principal.strip() or not ruta.is_file()):
@@ -138,7 +160,10 @@ def main():
         parser.error("se requiere un fichero .json o una carpeta con CSN en su raíz")
     errores = 0
     for fichero in ficheros:
-        for mensaje in validar(fichero, args.objeto_principal):
+        hallazgos, resumen = inspeccionar(fichero, args.objeto_principal)
+        if args.resumen and resumen:
+            print(f"{fichero.name}: {json.dumps(resumen, separators=(',', ':'))}")
+        for mensaje in hallazgos:
             print(f"{fichero.name}: {mensaje}")
             errores += 1
     print(f"{len(ficheros)} fichero(s), {errores} error(es) estructurales.")

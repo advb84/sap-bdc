@@ -25,7 +25,7 @@ Los `.json` de la raíz de la carpeta del desarrollo (no los de `ref\` ni `inven
 ## Comprobaciones
 Para cada fichero:
 
-1. **Estructura:** incorpora los hallazgos del validador y revisa a mano las comprobaciones que falten. Comprueba JSON válido, nombre del objeto principal frente al fichero y contenedor correspondiente al tipo (p. ej. `definitions`, `taskchains` o `replicationflows`).
+1. **Estructura:** incorpora los hallazgos y recuentos del validador. Distingue columnas del SELECT y atributos o medidas de la capa de negocio. Revisa a mano solo las comprobaciones que falten. Comprueba JSON válido, nombre del objeto principal frente al fichero y contenedor correspondiente al tipo (p. ej. `definitions`, `taskchains` o `replicationflows`).
 2. **Nomenclatura v2** del nombre técnico:
    - expresión de la norma: `^([1-5](TR|TF|TD|TT|TH|RT|VR|VF|VD|VT|VH|AM|IL|ER|RF|DF|TRF|DAC)|TC)_[A-Z0-9]+_[A-Z0-9_]+$` (o la del cliente);
    - task chains sin dígito (`TC_…`; `4TC_…` es error); sin prefijo `SAP`; capa 1 con sistema origen (`ECC`, `BW`, `S4H`, `S4C`) y capas 2-5 con área;

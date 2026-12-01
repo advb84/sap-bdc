@@ -66,6 +66,24 @@ class ValidarCsnTest(unittest.TestCase):
             res = self.ejecutar(ruta, "--objeto-principal", nombre)
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
+    def test_resumen_estructural_de_vista_y_modelo_analitico(self):
+        casos = [
+            ("ejemplo_vista_fact.json", "4VF_FI_REAL_VS_PLAN",
+             {"elementos_csn": 36, "columnas_select_csn": 36}),
+            ("ejemplo_modelo_analitico.json", "5AM_FI_REAL_VS_PLAN",
+             {"elementos_csn": 36, "columnas_select_csn": 36,
+              "atributos_capa_negocio": 30, "medidas_capa_negocio": 6}),
+        ]
+        with tempfile.TemporaryDirectory() as carpeta:
+            for ejemplo, nombre, esperado in casos:
+                with self.subTest(nombre=nombre):
+                    ruta = Path(carpeta) / f"{nombre}.json"
+                    ruta.write_bytes((CSN / ejemplo).read_bytes())
+                    resultado = self.ejecutar(ruta, "--resumen")
+                    self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                    resumen = resultado.stdout.splitlines()[0].split(": ", 1)[1]
+                    self.assertEqual(json.loads(resumen), esperado)
+
     def test_errores_y_referencias(self):
         casos = {
             "incorrecto.json": '{"definitions":{"otro":{}}}',
