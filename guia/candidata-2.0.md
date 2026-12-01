@@ -57,3 +57,7 @@ La primera ronda válida procesó 185.121 tokens de entrada con 1.9.0 y 211.751 
 Ambas versiones identificaron el inventario y el antecedente pertinente. La candidata leyó 15 líneas de reglas en lugar del archivo completo, pero la búsqueda previa de encabezados añadió una llamada y el caso consumió más entrada agregada. Las revisiones coincidieron en el veredicto general. El ejemplo analítico contiene 30 atributos de tipo FactSourceAttribute y seis medidas, verificados contando sus entradas en el CSN. La candidata informó esos valores. La base indicó 31 atributos en ambas rondas.
 
 Pendientes para cerrar la validación de carga de contexto: reducir el coste del inventario y asegurar que la revisión corta conserva evidencia de haber aplicado las reglas obligatorias y la nomenclatura pertinente. En la segunda ronda la candidata declaró que no abrió reglas.md en los dos casos de revisión. Los tres pares constituyen una primera comparación y no estiman el ahorro global del plugin.
+
+### Carga inicial del workspace
+
+Después de publicar RC2 se detectó una importación de `referencias/reglas.md` en la plantilla de `CLAUDE.md`. Al cargar el workspace, la importación incorporaba la referencia completa aunque la skill seleccionara después solo algunas secciones. En la rama de trabajo, la plantilla nueva remite a la skill y conserva las reglas básicas. Los workspaces existentes se migran aparte para preservar las notas y reglas propias. Falta repetir el inventario en una sesión nueva con un workspace migrado antes de cerrar la fase 2.
