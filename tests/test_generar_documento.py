@@ -67,11 +67,28 @@ class GenerarDocumentoTest(unittest.TestCase):
                 self.assertIn("wsp", doc.element.xml)
         self.assertEqual(plantilla_b.read_bytes(), original_b)
 
+    def test_word_de_cliente_se_usa_directamente_sin_marcadores(self):
+        plantilla = self.preparar("cliente-directo")
+        doc = self.documento(plantilla)
+        marcador = next(p for p in doc.paragraphs if p.text == "{{CONTENIDO_SAP_BDC}}")
+        marcador._p.getparent().remove(marcador._p)
+        doc.paragraphs[0].text = "Portada del cliente"
+        doc.save(plantilla)
+        original = plantilla.read_bytes()
+        resultado = self.generar("--plantilla", plantilla)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        salida = self.documento(self.salida)
+        textos = [p.text for p in salida.paragraphs]
+        self.assertIn("Portada del cliente", textos)
+        self.assertLess(textos.index("Texto fijo de cierre"), textos.index("Resumen"))
+        self.assertEqual(salida.sections[0].header.paragraphs[0].text, "Cabecera cliente-directo")
+        self.assertEqual(plantilla.read_bytes(), original)
+
     def test_ausencia_y_errores_no_producen_un_documento_con_otro_formato(self):
         ruta = self.preparar("cliente-sin-plantilla", tiene_plantilla=False)
         self.assertEqual(self.generar("--workspace", self.raiz).returncode, 2)
         self.assertFalse(self.salida.exists())
-        self.documento().save(ruta)
+        ruta.write_bytes(b'archivo no valido')
         self.assertEqual(self.generar("--plantilla", ruta).returncode, 2)
         self.assertFalse(self.salida.exists())
         original = ruta.read_bytes()

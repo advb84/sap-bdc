@@ -4,8 +4,8 @@ Por defecto el generador utiliza `plantilla_sap_bdc.docx`. Puedes guardar un Wor
 
 ## Preparar el Word del cliente
 
-- Guarda una copia como `.docx` y deja la portada, cabeceras, pies, estilos e índice que quieras conservar.
-- Pon `{{CONTENIDO_SAP_BDC}}` una sola vez, en un párrafo independiente del documento, fuera de tablas. El informe se inserta en ese punto y el resto del documento se conserva. Quita el contenido de ejemplo que no deba salir en la entrega.
+- Entrega al documentador el Word `.docx` tal como lo tienes. Usa una plantilla en blanco del cliente si hay texto de otro proyecto que no deba copiarse.
+- Se conserva el documento original en la copia de salida y se añade el informe al final con sus estilos de Word. Si ya hay un marcador `{{CONTENIDO_SAP_BDC}}` en un párrafo independiente, se inserta en ese punto.
 - Puedes usar `{{TITULO}}`, `{{SUBTITULO}}` y `{{VERSION}}` en párrafos independientes de la portada. Las secciones usan los estilos de título y texto de Word. Para personalizar las tablas del informe, puedes crear un estilo de tabla llamado `SAP BDC Tabla`.
 - El generador escribe otro archivo y conserva la plantilla original. Guarda los formatos de clientes en su workspace local.
 
@@ -15,7 +15,7 @@ python generar_documento.py spec.json salida.docx --plantilla "C:\Modelos\Planti
 python generar_documento.py spec.json salida.docx --estandar
 ```
 
-Con `--workspace` el alias se toma de `tenant` en el spec. Si el tenant no tiene plantilla, puedes elegir `--estandar`. Una plantilla elegida que no se puede abrir o a la que le falta el marcador da un error.
+Con `--workspace` el alias se toma de `tenant` en el spec. Si el tenant no tiene plantilla, puedes elegir `--estandar`. Una plantilla elegida que no se puede abrir da un error.
 
 ## Ficheros
 | Fichero | Para qué |

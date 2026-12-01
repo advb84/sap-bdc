@@ -2,7 +2,7 @@
 """Documentos Word con formato estándar, generados sobre la guía del equipo como plantilla.
 
 Conserva la portada, el índice (campo TOC), las cabeceras, los pies, los estilos y las fuentes incrustadas
-de la plantilla. Inserta el informe en el marcador de una plantilla de cliente o utiliza el formato estándar.
+de la plantilla. Añade el informe al Word del cliente o lo inserta en el marcador, si existe.
 
 Uso (copia este fichero o añade su carpeta a sys.path):
     from sap_bdc_docx import DocSapBdc
@@ -152,10 +152,13 @@ class DocSapBdc:
         marcador = '{{CONTENIDO_SAP_BDC}}'
         parrafos = self.d.paragraphs
         anclas = [p for p in parrafos if p.text.strip() == marcador]
-        if len(anclas) != 1 or anclas[0]._p.find('.//' + W('sectPr')) is not None:
-            raise ValueError(f'Pon {marcador} una sola vez en un párrafo propio fuera de tablas y saltos de sección.')
-        self.ancla = anclas[0]._p
-        anclas[0].clear()
+        if len(anclas) > 1 or (anclas and anclas[0]._p.find('.//' + W('sectPr')) is not None):
+            raise ValueError(f'Usa {marcador} como máximo una vez, fuera de saltos de sección.')
+        if anclas:
+            self.ancla = anclas[0]._p
+            anclas[0].clear()
+        else:
+            self.ancla = self.d.element.body.sectPr
         campos = {'{{TITULO}}': titulo, '{{SUBTITULO}}': subtitulo, '{{VERSION}}': version}
         for p in parrafos:
             campo = p.text.strip()
