@@ -147,3 +147,16 @@ Se ejecutó un par por caso con Sonnet 5.5 y las mismas entradas y peticiones. E
 La salida total pasó de 4.842 a 3.195 tokens (−34,0 %). RC5 resolvió las tres peticiones con las reglas operativas y el resumen del validador, sin abrir los CSN en Claude. En la cadena detectó el enlace roto y distinguió el destino comprobado en archivos del destino sin evidencia local. En réplica identificó todos los campos pedidos. En SQL coincidieron recuentos, origen, patrón y la existencia del WHERE. RC4 abrió el CSN y verificó la condición del filtro y que las seis agregaciones eran SUM. RC5 solo acreditó que había filtro y que todas las medidas tenían alguna agregación declarada. Por ello, el 66,8 % corresponde a esa revisión estructural con menor detalle semántico y no a una revisión SQL completa equivalente.
 
 Una sola pasada por condición. La referencia es RC4, no v1.9.0. No se conectó con SAP y esta medición no estima el ahorro global ni el coste facturado.
+
+### Los mismos tres casos frente a SAP BDC 1.9.0
+
+Para comparar con `dc9ea84`, se repitieron los tres encargos con Sonnet 5.5 usando copias idénticas de los archivos fuente y se reutilizaron las tres pasadas de RC5. La base usó las reglas y la revisión manual disponibles en 1.9.0. La RC5 usó su validador. Los tokens de entrada incluyen caché.
+
+| Caso | Entrada 1.9.0 | Entrada RC5 | Variación | Llamadas 1.9.0 → RC5 |
+|---|---:|---:|---:|---:|
+| Vista SQL | 53.946 | 25.295 | −53,1 % | 6 → 4 |
+| Task chains | 54.915 | 41.845 | −23,8 % | 7 → 4 |
+| Flujo de réplica | 79.782 | 41.691 | −47,7 % | 10 → 4 |
+| Total de estos tres casos | 188.643 | 108.831 | −42,3 % | 23 → 12 |
+
+La salida pasó de 6.511 a 3.195 tokens (−50,9 %). En la revisión SQL, 1.9.0 comprobó el texto exacto del filtro y las agregaciones SUM. RC5 acreditó la existencia del WHERE y que las seis medidas tenían una agregación declarada. En la cadena se detectaron los mismos problemas del control negativo y en réplica se cubrieron todos los campos pedidos. No se conectó con SAP. Este total corresponde a los tres encargos, con menor detalle semántico de SQL en RC5.
