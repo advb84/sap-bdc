@@ -31,6 +31,10 @@ Con `--workspace` el alias se toma de `tenant` en el spec. Si el tenant no tiene
 3. Actualiza el índice con `powershell -ExecutionPolicy Bypass -File exportar_pdf.ps1 <documento.docx> -SoloWord`. Quita `-SoloWord` cuando se haya pedido también PDF.
 4. Si se pidió PDF, renderiza **solo 2 o 3 páginas** a baja resolución (por ejemplo, con PyMuPDF a 60–70 dpi): la portada, una página con tabla y otra con figura. No hace falta revisar el documento entero.
 
+## Paginación del informe
+
+El cuerpo generado fluye entre páginas. Los títulos permanecen junto a su primer bloque, y las tablas ajustan su altura y repiten la cabecera. Los saltos del contenido fijo de la portada, índice y contraportada se conservan; los saltos de los párrafos de ejemplo no se duplican en el informe. Para revisar el diseño de un Word existente, vuelve a generarlo desde su spec con la misma plantilla.
+
 ## Diagramas
 Usa siempre `doc.diagrama(...)`: salen como formas de Word que la persona puede mover y editar. No dibujes diagramas con Pillow salvo que se pida una imagen.
 

@@ -30,7 +30,7 @@ En Windows puedes seguir instalando desde el ZIP completo de GitHub Releases. El
 |---|---|
 | Consultar la versión estable publicada | `.\actualizar.ps1` |
 | Instalar la estable publicada | `.\actualizar.ps1 -Instalar` |
-| Probar RC15 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.15 -Instalar` |
+| Probar RC16 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.16 -Instalar` |
 | Volver a RC6 explícitamente | `.\actualizar.ps1 -Version 2.0.0-rc.6 -Instalar -PermitirRetroceso` |
 
 Para usar un ZIP local añade `-Archivo <ZIP> -Sha256 <SHA-256 publicado>` e indica `-Version`. Elige el valor de SHA-256 de la publicación de confianza. Tras instalar o volver a una versión anterior, abre una nueva sesión de Claude Code.

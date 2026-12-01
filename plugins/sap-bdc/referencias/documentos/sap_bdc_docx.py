@@ -128,19 +128,23 @@ class DocSapBdc:
                 self.d = Document(ruta)
             except (BadZipFile, PackageNotFoundError, KeyError) as error:
                 raise ValueError(f'No se pudo abrir la plantilla Word: {ruta}') from error
-            if not any(_estilo(p._p) == 'Ttulo1' for p in self.d.paragraphs) or any(
-                p.text.strip() == '{{CONTENIDO_SAP_BDC}}' for p in self.d.paragraphs
-            ):
-                self._preparar_plantilla_cliente(titulo, subtitulo, linea2)
-                return
+            if not any(p.text.strip() == '{{CONTENIDO_SAP_BDC}}' for p in self.d.paragraphs):
+                try:
+                    self._preparar_plantilla_estructurada(titulo, subtitulo, linea1, linea2, ref_pie)
+                    return
+                except StopIteration:
+                    pass
+            self._preparar_plantilla_cliente(titulo, subtitulo, linea2)
         else:
             self.d = Document(plantilla_por_defecto())
+            self._preparar_plantilla_estructurada(titulo, subtitulo, linea1, linea2, ref_pie)
+            self.iniciar_cuerpo_en_pagina = True
+
+    def _preparar_plantilla_estructurada(self, titulo, subtitulo, linea1, linea2, ref_pie):
         body = self.d.element.body
         els = list(body.iterchildren())
-        h1 = [e for e in els if _estilo(e) == 'Ttulo1']
-        if not h1:
-            raise ValueError('La plantilla no tiene párrafos con estilo Ttulo1')
-        ini = els.index(h1[0])
+        inicio = next(e for e in els if _estilo(e) == 'Ttulo1')
+        ini = els.index(inicio)
         # Fin del cuerpo: el párrafo que lleva la última sección interna (contraportada) o el sectPr final.
         fin = len(els) - 1
         for i in range(len(els) - 1, ini, -1):
@@ -149,7 +153,7 @@ class DocSapBdc:
                 break
         cuerpo = els[ini:fin]
         # Plantillas de elementos
-        self.t_h1 = deepcopy(h1[0])
+        self.t_h1 = deepcopy(inicio)
         self.t_h2 = deepcopy(next(e for e in cuerpo if _estilo(e) == 'Ttulo2'))
         self.t_lista = deepcopy(next(e for e in cuerpo if _estilo(e) == 'Listanivel1'))
         normales = [e for e in cuerpo if _estilo(e) == '' and _texto(e).strip()]
@@ -159,8 +163,11 @@ class DocSapBdc:
         self.t_vacio = deepcopy(next(e for e in cuerpo if _estilo(e) == '' and not _texto(e).strip()
                                      and e.find('.//' + W('drawing')) is None))
         tablas = [e for e in cuerpo if e.tag == W('tbl')]
-        self.t_tabla = deepcopy(next(t for t in tablas if len(t.findall(W('tr'))) >= 3))
-        self.t_nota = deepcopy(next(t for t in tablas if len(t.findall(W('tr'))) == 1))
+        tablas_datos = [t for t in tablas if len(t.findall(W('tr'))) >= 3]
+        self.t_tabla = deepcopy(next((t for t in tablas_datos if t.find('.//' + W('drawing')) is None),
+                                      next(iter(tablas_datos))))
+        self.t_nota = deepcopy(next(t for t in tablas if len(t.findall(W('tr'))) == 1
+                                     and len(t.findall('.//' + W('p'))) >= 2))
         for e in cuerpo:
             body.remove(e)
         self.ancla = els[fin]
@@ -175,14 +182,9 @@ class DocSapBdc:
         if sub: set_text(sub[0], subtitulo)
         if len(lin) > 0: set_text(lin[0], linea1)
         if len(lin) > 1: set_text(lin[1], linea2)
-        # El estilo Ttulo1 ya empieza página: quita los saltos de página manuales tras el índice
-        # (en la plantilla dejan una página en blanco).
-        for e in portada[-3:]:
-            for br in list(e.iter(W('br'))):
-                if br.get(W('type')) == 'page':
-                    br.getparent().remove(br)
         if ref_pie:
             self._pie(ref_pie)
+        self._preparar_flujo()
 
     def _preparar_plantilla_cliente(self, titulo, subtitulo, version):
         marcador = '{{CONTENIDO_SAP_BDC}}'
@@ -219,7 +221,39 @@ class DocSapBdc:
             setattr(self, atributo, tabla._tbl)
             tabla._tbl.getparent().remove(tabla._tbl)
 
-        # La sección del marcador puede tener márgenes distintos de los de la portada.
+        self._preparar_flujo()
+
+    def _preparar_flujo(self):
+        self.iniciar_cuerpo_en_pagina = False
+        for prototipo in (self.t_h1, self.t_h2, self.t_normal, self.t_lista, self.t_code):
+            for salto in list(prototipo.iter(W('br'))):
+                if salto.get(W('type')) in ('page', 'column'):
+                    salto.getparent().remove(salto)
+            for marca in list(prototipo.iter(W('lastRenderedPageBreak'))):
+                marca.getparent().remove(marca)
+            props = prototipo.get_or_add_pPr()
+            seccion = props.find(W('sectPr'))
+            if seccion is not None:
+                props.remove(seccion)
+            titulo = prototipo is self.t_h1 or prototipo is self.t_h2
+            props.get_or_add_pageBreakBefore().val = False
+            props.get_or_add_keepNext().val = titulo
+            props.get_or_add_keepLines().val = titulo
+            props.get_or_add_widowControl().val = True
+
+        # El separador entre tablas es un párrafo nuevo, nunca un espacio de la plantilla.
+        self.t_vacio.clear()
+        props = self.t_vacio.get_or_add_pPr()
+        props.get_or_add_pageBreakBefore().val = False
+        props.get_or_add_keepNext().val = False
+        props.get_or_add_keepLines().val = False
+        espaciado = props.get_or_add_spacing()
+        espaciado.set(W('before'), '0')
+        espaciado.set(W('after'), '0')
+        espaciado.set(W('line'), '240')
+        espaciado.set(W('lineRule'), 'auto')
+
+        # El área de la sección del informe puede diferir de la portada.
         finales = (p.find(W('pPr') + '/' + W('sectPr')) for p in self.ancla.itersiblings(W('p')))
         propiedades = next((f for f in finales if f is not None), self.d.element.body.sectPr)
         seccion_word = Section(propiedades, self.d.part)
@@ -256,12 +290,22 @@ class DocSapBdc:
         self.ancla.addprevious(el)
         return el
 
-    def h1(self, t): return self._add(set_text(deepcopy(self.t_h1), t))
+    def h1(self, t):
+        p = set_text(deepcopy(self.t_h1), t)
+        if self.iniciar_cuerpo_en_pagina:
+            p.get_or_add_pPr().get_or_add_pageBreakBefore().val = True
+            self.iniciar_cuerpo_en_pagina = False
+        return self._add(p)
     def h2(self, t): return self._add(set_text(deepcopy(self.t_h2), t))
     def p(self, t): return self._add(set_text(deepcopy(self.t_normal), t))
     def lista(self, t): return self._add(set_text(deepcopy(self.t_lista), t))
     def code(self, t): return self._add(set_text(deepcopy(self.t_code), t))
-    def vacio(self): return self._add(deepcopy(self.t_vacio))
+    def vacio(self):
+        p = deepcopy(self.t_vacio)
+        s = p.get_or_add_pPr().get_or_add_spacing()
+        s.set(W('line'), '60')
+        s.set(W('lineRule'), 'exact')
+        return self._add(p)
 
     def salto(self):
         p = deepcopy(self.t_vacio)
@@ -354,6 +398,7 @@ class DocSapBdc:
         self._add(p)
         Paragraph(p, self.d._body).add_run().add_picture(ruta, width=Cm(ancho_cm))
         if pie:
+            p.get_or_add_pPr().get_or_add_keepNext().val = True
             self.n_fig += 1
             c = set_text(deepcopy(self.t_normal), f'Figura {self.n_fig}. {pie}')
             cppr = c.find(W('pPr'))
@@ -394,6 +439,7 @@ class DocSapBdc:
         p.append(r)
         self._add(p)
         if pie:
+            p.get_or_add_pPr().get_or_add_keepNext().val = True
             self.n_fig += 1
             c = set_text(deepcopy(self.t_normal), f'Figura {self.n_fig}. {pie}')
             cppr = c.find(W('pPr'))

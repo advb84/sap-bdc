@@ -56,7 +56,7 @@ python "<DOCS>/generar_documento.py" "<carpeta>\spec.json" "<carpeta>\<ALIAS>_Mo
 ```
 Necesita `python-docx` (si falta: `pip install --user python-docx`). Con Word instalado, actualiza el índice y los campos ejecutando `exportar_pdf.ps1 <ruta.docx> -SoloWord`. Ejecuta el mismo script sin `-SoloWord` únicamente si la persona eligió también PDF. Si el docx está abierto en Word, pide que lo cierren.
 
-Comprueba que las filas crezcan con el contenido y se lean en orden. Si se generó PDF, comprueba a baja resolución la página del primer diagrama y una página con tablas. Si hay una caja cortada, ajusta sus etiquetas en el spec y regenera.
+Comprueba que los títulos queden con el bloque siguiente, que las filas crezcan con el contenido y que el cuerpo no deje huecos por saltos heredados. Conserva los cambios de sección propios de la plantilla, como portada y contraportada. Si se generó PDF, comprueba a baja resolución la página del primer diagrama y una página con tablas. Si hay una caja cortada, ajusta sus etiquetas en el spec y regenera.
 
 
 ## 5. Presentar

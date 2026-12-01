@@ -84,6 +84,32 @@ class GenerarDocumentoTest(unittest.TestCase):
         self.assertEqual(salida.sections[0].header.paragraphs[0].text, "Cabecera cliente-directo")
         self.assertEqual(plantilla.read_bytes(), original)
 
+    def test_flujo_no_repite_saltos_de_la_plantilla_entre_bloques(self):
+        from docx.enum.text import WD_BREAK
+        from docx.oxml.ns import qn
+
+        self.preparar("cliente-flujo")
+        plantilla = self.documento(GENERADOR.with_name("plantilla_sap_bdc.docx"))
+        portada = plantilla.paragraphs[0]
+        portada.add_run().add_break(WD_BREAK.PAGE)
+        separador = next(p for p in plantilla.paragraphs
+                        if p.style.style_id == "Normal" and not p.text.strip())
+        separador.add_run().add_break(WD_BREAK.PAGE)
+        ruta_cliente = self.raiz / "formato-flujo.docx"
+        plantilla.save(ruta_cliente)
+        resultado = self.generar("--plantilla", ruta_cliente)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        salida = self.documento(self.salida)
+        indice = next(i for i, p in enumerate(salida.paragraphs) if p.text == "Resumen")
+        antes, cuerpo = salida.paragraphs[:indice], salida.paragraphs[indice:]
+        self.assertTrue(any(list(p._p.iter(qn("w:br"))) for p in antes))
+        self.assertFalse(any(b.get(qn("w:type")) == "page" for p in cuerpo
+                             for b in p._p.iter(qn("w:br"))))
+        for p in cuerpo:
+            self.assertFalse(p.paragraph_format.page_break_before)
+            if p.style.style_id in {"Ttulo1", "Ttulo2"}:
+                self.assertTrue(p.paragraph_format.keep_with_next)
+
     def test_tablas_no_heredan_alturas_de_ejemplo_de_la_plantilla(self):
         from docx.enum.table import WD_ROW_HEIGHT_RULE
         from docx.oxml.ns import qn
