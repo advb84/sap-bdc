@@ -77,3 +77,11 @@ El validador Python de la candidata detectó cero errores en ambos ficheros, inc
 ## Cierre de auditoría
 
 Consulta el [informe de cierre de la fase 1](auditoria-fase-1.md) para el inventario de las ocho skills, los seis casos comparados y el traspaso de hallazgos a las fases siguientes.
+
+## Inventario exportado con resumen local
+
+En la rama posterior a RC2, el flujo de inventario usa `resumir_inventario.py` para contar objetos por tipo, distinguir exportaciones ausentes de listas vacías y buscar antecedentes por nombre técnico dentro del espacio. El modelo recibe un resumen pequeño y abre las fuentes completas solo si necesita más detalle. El resumen no confirma que la exportación esté completa o actualizada en SAP.
+
+En el caso sintético de inventario con Sonnet 5.5, la repetición con 1.9.0 registró 48.717 tokens de entrada y 1.680 de salida en ocho búsquedas o lecturas. El flujo con resumen registró 33.529 de entrada y 1.117 de salida en cuatro llamadas (−31,2 % de entrada). En ambas sesiones se usó el mismo encargo y archivos fuente. El resumen se generó con Python por fuera de Claude y se entregó como archivo local; esta medición cubre el trabajo del modelo, no una invocación de Python iniciada por Claude. Ambas identificaron los dos tipos, la vista y su antecedente, y distinguieron la evidencia documental del estado real en SAP. Los tokens incluyen caché. Es una medición puntual y la base de esta ronda se debe comparar con su pareja actual, dado que los totales varían entre sesiones.
+
+Como comprobación adicional, sobre un inventario local ya exportado de nueve tipos, el script resumió 22.787 bytes de JSON en 969 bytes de salida sin consultar SAP. Es una reducción de datos presentados al modelo para el caso de conteos y muestras, y no una medición de tokens de sesión.
