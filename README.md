@@ -9,6 +9,8 @@ Marketplace `sap-bdc` con dos plugins:
 
 Descarga el **ZIP de instalación** en [GitHub Releases](https://github.com/advb84/sap-bdc/releases). Los plugins se **instalan en el PC de cada persona** (`C:\Claude\plugins\sap-bdc`). Después de instalar, la carpeta descomprimida ya no hace falta.
 
+Consulta la [guía de comandos de SAP BDC](guia/comandos-sap-bdc.md) para usar las skills, los agentes y el vigilante.
+
 ## Instalar (una vez por persona)
 Requisitos: app de escritorio de Claude y Claude Code en la terminal, Node.js 20–24 y `npm install -g @sap/datasphere-cli`. Para la revisión local, el inventario y el plugin de datos se necesita Python 3.10+.
 

@@ -1,0 +1,88 @@
+# Guía de comandos de SAP BDC para Claude Code
+
+Referencia para **SAP BDC 2.0.0 estable** y **2.0.1-rc.2**. El perfil MCP de auditoría está disponible desde la RC1. El catálogo local de capacidades del CLI se añadió en la RC2.
+
+## Dónde escribirlos
+
+- Los comandos `/sap-bdc:…` y `/sap-bdc-datos:…` se escriben en el chat de Claude Code. Abre la sesión desde tu workspace habitual, por ejemplo `C:\Claude\tenants`.
+- Los comandos con `python`, `datasphere` o `.\actualizar.ps1` se ejecutan en PowerShell. Sustituye los valores entre `< >`, sin incluir esos signos.
+- Para evitar confusiones, indica el alias del tenant y el **nombre técnico** del espacio cuando la tarea consulte SAP.
+
+## 1. Preparar el entorno
+
+| En Claude Code | Para qué sirve |
+|---|---|
+| `/sap-bdc:init` | Prepara el workspace local. Úsalo al empezar con un workspace nuevo. |
+| `/sap-bdc:datasphere` | Entrada para dar de alta un tenant, diseñar, revisar o modificar objetos. Describe el encargo en lenguaje normal. |
+| `/sap-bdc-datos:configurar` | Prepara o repara el entorno Python y el servidor MCP del plugin de datos. |
+| `/sap-bdc-datos:conectar UB-DSP` | Registra el servidor MCP para ese alias. Las credenciales se introducen cuando el script las solicita en la terminal. |
+| `/reload-plugins` | Recarga los plugins. También puedes abrir una sesión nueva tras una instalación o cambio de configuración. |
+
+**Ejemplo de comprobación:** «Ejecuta `test_connection` de UB-DSP y verifica que el host coincide con su `tenant.cmd`». Es una petición a Claude, no un comando con barra. El login del CLI se hace con `scripts\login.cmd` dentro de la carpeta de cada tenant, separado de la conexión MCP.
+
+## 2. Inventario, revisión y documentación
+
+| En Claude Code | Qué hace |
+|---|---|
+| `/sap-bdc:inventario UB-DSP CONTROL_PRESUP_DESA` | Resume la última copia local del espacio. Si falta un ámbito claro, pregunta. |
+| `/sap-bdc:inventario actualizar UB-DSP CONTROL_PRESUP_DESA` | Lee metadatos de SAP por CLI y guarda una copia local fechada. |
+| `/sap-bdc:inventario cambios UB-DSP CONTROL_PRESUP_DESA` | Compara las dos últimas copias completas y muestra altas, bajas y modificaciones del inventario. |
+| `/sap-bdc:revisor UB-DSP` | Pide el espacio y el desarrollo. Puedes pasar directamente la ruta de una carpeta de desarrollo con los CSN. |
+| `/sap-bdc:documentador UB-DSP 3VR_FM_GRUPO_VINCULACION` | Documenta el objeto o su linaje. Si faltan definiciones puede leerlas por CLI. Para Word, pide formato y confirma si quieres también PDF. |
+| `/sap-bdc:fuentes-afo` | Inspecciona un libro o carpeta de AFO. Puedes añadir la ruta. Identifica fuentes sin abrir Excel. |
+| `/sap-bdc:datasphere` | Pide un plan, una modificación o una validación. Para un objeto existente, la definición exportada es la referencia principal en RC2. |
+
+**Peticiones listas para usar**
+
+- «En UB-DSP, espacio CONTROL_PRESUP_DESA, comprueba si esta vista figura en el inventario local».
+- «Revisa estos CSN y guarda el informe local. Haz una segunda revisión solo de lo que cambió».
+- «Documenta solo el linaje de esta vista y usa los CSN locales». Si solo quieres cambiar el Word de una entrega, pide regenerarlo desde el `spec.json` vigente.
+- «Compara esta vista con su definición actual. Prepara el diff y espera mi OK antes de actualizar».
+
+## 3. Vigilante de cargas
+
+| En Claude Code | Qué hace |
+|---|---|
+| `/sap-bdc:vigilante configurar` | Elige tenant, espacios, cargas, horario y avisos. Prepara el agente local y la tarea programada si la app ofrece esa función. |
+| `/sap-bdc:vigilante ejecutar UB-DSP` | Revisa ahora la configuración de ese alias y guarda el informe local. |
+| `/sap-bdc:vigilante estado` | Muestra las tareas del vigilante y los informes recientes. |
+
+El vigilante consulta la conexión y el historial de cargas. Para configurarlo se necesita `sap-bdc-datos` y el MCP del tenant conectado. La programación depende de la app de Claude. Los informes quedan en `<workspace>\<ALIAS>\vigilante\informes\`. Para pausar un vigilante, indica el alias y pide a Claude que desactive su tarea.
+
+### Qué agentes verás
+
+| Agente | Cómo se usa |
+|---|---|
+| `revisor-csn` | Lo llama la skill `revisor` para evaluar definiciones locales. |
+| `documentador-dsp` | Lo llama `documentador` para analizar el alcance y preparar el contenido del informe. |
+| `vigilante-cargas-<alias>` | Se genera al configurar el vigilante y se carga en sesiones nuevas. Su alcance es el tenant configurado. |
+
+El **perfil MCP de auditoría** es un ajuste por tenant, no un comando de chat. En la candidata se activa con `set DSP_MCP_PROFILE=auditoria` en su `tenant.cmd` y una sesión nueva con el parche aplicado. Limita las llamadas del servidor MCP a su lista de lectura. Los permisos del CLI se gestionan por separado.
+
+## 4. Comandos de PowerShell
+
+| Comando | Uso |
+|---|---|
+| `.\instalar.cmd` | Instala o actualiza desde la carpeta que descomprimiste. |
+| `.\actualizar.ps1` | Consulta qué versión estable está publicada. |
+| `.\actualizar.ps1 -Instalar` | Instala la estable publicada. |
+| `.\actualizar.ps1 -Version 2.0.1-rc.2 -Instalar` | Instala esa candidata de forma explícita. |
+| `.\actualizar.ps1 -Version 2.0.0 -Instalar -PermitirRetroceso` | Vuelve a 2.0.0 desde una candidata posterior. |
+| `claude plugin list --json` | Comprueba qué plugins y versiones están registrados. |
+| `claude plugin marketplace list --json` | Comprueba el catálogo registrado. |
+| `datasphere --version` | Muestra la versión del CLI instalado. |
+| `datasphere objects --help` | Muestra las familias que anuncia el CLI. No consulta SAP. |
+| `datasphere objects views --help` | Muestra los comandos de vistas. Cambia `views` por la familia que necesites. |
+| `datasphere objects views read --help` | Muestra las opciones exactas para exportar una vista. |
+| `datasphere spaces list --host <HOST>` | Lista los espacios accesibles en el host indicado. Es una lectura real. |
+| `datasphere objects views list --space <ESPACIO> --host <HOST>` | Lista vistas de ese espacio en SAP. |
+
+Con **RC2**, también puedes consultar el catálogo sin navegar por toda la ayuda:
+
+```powershell
+$ref = 'C:\Claude\plugins\sap-bdc\plugins\sap-bdc\referencias'
+python "$ref\capacidades_cli.py"
+python "$ref\capacidades_cli.py" er-models
+```
+
+El catálogo indica operaciones anunciadas, no permisos ni validación de un subtipo. Para crear, actualizar, borrar, desplegar o ejecutar una cadena, identifica antes el **tenant, espacio, objeto y acción** y confirma el plan. Revisar una definición, vigilar una carga o consultar un inventario local no autoriza una escritura en SAP.
