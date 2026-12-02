@@ -11,6 +11,8 @@ Descarga el **ZIP de instalación** en [GitHub Releases](https://github.com/advb
 
 Consulta la [guía de comandos de SAP BDC](guia/comandos-sap-bdc.md) para usar las skills, los agentes y el vigilante.
 
+Descarga la [guía de puesta en marcha en Word](guia/Guia_Puesta_en_Marcha_SAP_BDC_v2.0.docx) para seguir la instalación y la primera conexión paso a paso.
+
 ## Instalar (una vez por persona)
 Requisitos: app de escritorio de Claude y Claude Code en la terminal, Node.js 20–24 y `npm install -g @sap/datasphere-cli`. Para la revisión local, el inventario y el plugin de datos se necesita Python 3.10+.
 
