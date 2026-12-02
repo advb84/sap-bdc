@@ -23,6 +23,8 @@ Si el validador devuelve código 1 por un error estructural vigente, declara **�
 - Si el resumen del validador identifica un ejemplo idéntico, usa esa coincidencia como evidencia y conserva el aviso de posible reutilización sin adaptar. Para otros casos, consulta `csn/README.md` directamente para elegir ejemplos. Localiza solo el tipo revisado y lee las anotaciones, campos o secciones que sirvan para comparar. Si el ejemplo y el fichero revisado son el mismo archivo, reutiliza la lectura. Evita listar en recursión la carpeta de referencias.
 - Empieza por los CSN objetivo. Abre en el directorio de desarrollo solo las fuentes de contexto que ayuden a comprobar un hallazgo: el README actual, las referencias de los objetos citados y sus copias anteriores, o los fragmentos pertinentes de `gen.py`.
 
+- Si el desarrollo parte de una exportación o contrato oficial, úsalo como evidencia del formato. Para un objeto existente, compara primero contra su propio CSN previo y el diff. Identifica las comprobaciones sin evidencia y evita aplicar anotaciones obligatorias de otro subtipo.
+
 ## Qué ficheros revisar
 Los `.json` de la raíz de la carpeta del desarrollo (no los de `ref\` ni `inventario\`: son referencias). Ignora los `log_*.txt`, salvo para saber qué está ya desplegado (`Saved and deployed '<X>'`).
 

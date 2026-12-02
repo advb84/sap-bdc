@@ -29,7 +29,7 @@ Sigue la skill `sap-bdc:inventario` en `${CLAUDE_PLUGIN_ROOT}/skills/inventario/
 
 ## Flujo C — Nuevo desarrollo (cualquier tipo de objeto)
 1. Crea `<alias>\espacios\<ESPACIO>\<desarrollo>\` y `ref\`.
-2. **Referencias:** parte del ejemplo de cada tipo en `<REF>/csn/` (índice `README.md`: qué muestra cada ejemplo, su estado y dónde va cada pieza). Exporta con `read` (solo lectura) el objeto origen a `ref\` para copiar tipos y etiquetas. Si el tipo o la pieza no tiene ejemplo (p. ej. variables del AM), pide crear uno en el editor y expórtalo; no inventes el formato.
+2. **Referencias:** usa la guía de [objetos sin ejemplo incluido](../../referencias/objetos-cli.md). Confirma la operación anunciada por el CLI y usa un ejemplo del mismo subtipo, una exportación autorizada o un contrato oficial suficiente. Si falta evidencia, avanza con el diseño local y deja pendiente solo el CSN que la necesita.
 3. **Análisis de datos** con el checklist de `reglas.md` (MCP o vista de exploración). Presenta hallazgos con cifras.
 4. **Propuesta:** capas, filtros, medidas y atributos, con una tabla `Nombre técnico | Business name | Capa | Tipo | Justificación` según la nomenclatura v2. Valida cada nombre con la expresión regular de la norma y la coherencia variante ↔ semantic usage. Si la capa o el área no están claras, pregunta. Espera OK.
 5. **Generación:** con un script `gen.py` en la carpeta del desarrollo, a partir de los ejemplos y del CSN origen:
@@ -42,7 +42,7 @@ Sigue la skill `sap-bdc:inventario` en `${CLAUDE_PLUGIN_ROOT}/skills/inventario/
 9. **README.md** del desarrollo y, si aplica, actualiza `<alias>\docs\aprendizajes.md`.
 
 ## Flujo D — Modificar un objeto existente
-1. `read` a `ref\<X>_antes.json` (copia de seguridad).
+1. Usa la [guía de objetos CLI](../../referencias/objetos-cli.md) si la familia u operación es incierta. El `read` del propio objeto es la referencia principal, incluso si falta un ejemplo incluido. Guarda la copia en `ref\<X>_antes.json` (copia de seguridad).
 2. No cambies el nombre técnico (es inmutable); si el rediseño requiere un objeto nuevo, nómbralo según la norma. Edita una copia, sigue «Revisar» y «Guardar y presentar» del flujo de revisión y muestra el diff, el informe y el impacto (consumidores aguas abajo si se conocen). Con un veredicto ⛔, corrige y aplica «Segunda revisión» del flujo de revisión. Espera OK.
 3. En producción, sigue la práctica de copia del equipo (`reglas-operativas.md`).
 4. `update --technical-name <X> --file-path ... --host <HOST>`, valida y registra en el README.

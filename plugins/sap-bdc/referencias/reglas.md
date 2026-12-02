@@ -27,7 +27,7 @@ referencias/
 ├── reglas-operativas.md       ← controles del tenant y reglas obligatorias
 ├── nomenclatura.md            ← NORMA DE NOMENCLATURA v2 del equipo (obligatoria)
 ├── nomenclatura_plantilla.md  ← plantilla para la convención propia de un cliente
-├── csn/                       ← un ejemplo CSN por tipo de objeto + generadores (índice: csn/README.md)
+├── csn/                       ← ejemplos CSN y generadores (índice: csn/README.md)
 └── documentos/                ← documentos Word con formato estándar (librería + exportar a PDF; ver su README.md)
 ```
 Además, `tenants/<alias>/conocimiento.md` del plugin recoge lo que el equipo sabe de cada tenant compartido. Léelo al trabajar con ese tenant.
@@ -59,12 +59,12 @@ Consulta [las reglas operativas](reglas-operativas.md) antes de trabajar con un 
 - Ejecuta comandos con salida JSON y guárdala en la carpeta del desarrollo cuando sea relevante (`log_*.txt`, `ref\`).
 
 ## Formato CSN validado (ver `referencias/csn/`)
-- **Índice de ejemplos:** `referencias/csn/README.md` — un ejemplo por tipo de objeto, con su estado (**validado** o **sin probar**) y dónde va cada pieza. Antes de crear un objeto, parte del ejemplo de su tipo.
+- **Índice de ejemplos:** `referencias/csn/README.md` — ejemplos por tipo y subtipo, con su estado (**validado** o **sin probar**) y dónde va cada pieza. Usa la guía `objetos-cli.md` para resolver el formato y la evidencia del subtipo.
 - **Vista Fact (SQL):** `@ObjectModel.modelingPattern {#: ANALYTICAL_FACT}`, `@ObjectModel.supportedCapabilities [{#: ANALYTICAL_FACT}]`, `@DataWarehouse.consumption.external: true`, `@DataWarehouse.sqlEditor.query` con el SQL; `elements` tipados (copia tipos y etiquetas del CSN origen); `query` en CXN (`SELECT.from.ref`, `columns` con `ref`/`as`/`xpr` para CASE, `where`). Medidas: `@Analytics.measure: true` y `@Aggregation.default {#: SUM}`.
 - **Modelo analítico:** `@ObjectModel.modelingPattern ANALYTICAL_CUBE`, `@DataWarehouse.editorType DWCQueryModelEditor`, `query.SELECT` con `ref [VISTA, campo]` y `businessLayerDefinitions` (`version 1.7.4`) con atributos `FactSourceAttribute` y medidas `FactSourceMeasure`.
 - **Vista gráfica:** CSN normal (CXN, sin `sqlEditor.query`) + `editorSettings.<VISTA>` con `editor.default GRAPHICALVIEWBUILDER` y `uiModel` (JSON en texto con nodos, elementos encadenados y símbolos). Genérala con la librería `referencias/csn/vista_grafica.py`: copia `ejemplo_vistas_graficas_gen.py` como `gen.py` del desarrollo, cambia su `sys.path.insert` para que apunte a la carpeta `referencias/csn` del plugin (ruta absoluta) y adapta la configuración. Semánticas validadas: relacional, texto (con el texto asignado a la clave), dimensión (asociación de texto + jerarquía padre-hijo) y fact (medidas, medida calculada, asociación a dimensión). Nodos validados: filtro, proyección, calculadas, **join, agregación y unión**, con varios orígenes (forma grafo, `cfg["nodos"]`). Sin ejemplo todavía: parámetros de entrada, vistas sobre vistas con parámetros, distinct, orígenes que son vistas, semántica Hierarchy independiente y jerarquía con directorio.
 - Un ejemplo **sin probar** se usa primero en un espacio de pruebas; si funciona, pide al responsable del plugin que lo marque como validado.
-- **Sin ejemplo todavía:** variables del AM. Pide al usuario que cree una en el editor, expórtala y replica.
+- **Variables del AM:** aplica la guía `objetos-cli.md` si falta una referencia del subtipo de variable.
 - Columnas de contenido SAP: la API OData muestra `_SAP_1_X`; en CSN/SQL el nombre real es `/SAP/1_X` (entre comillas dobles).
 - El generador `referencias/csn/ejemplo_gen.py` (vista Fact + AM) es el patrón: copiarlo al desarrollo y adaptarlo.
 

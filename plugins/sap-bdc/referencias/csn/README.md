@@ -2,6 +2,8 @@
 
 Ejemplos generales para crear objetos de SAP Datasphere por CLI en **cualquier tenant**. Todos los nombres siguen `..\nomenclatura.md`.
 
+Para una familia o subtipo sin ejemplo, sigue la [guía de objetos CLI](../objetos-cli.md).
+
 ## Cómo usarlos
 1. Elige el ejemplo del tipo de objeto que se va a crear (tabla de abajo) y cópialo a la carpeta del desarrollo.
 2. Cambia nombres técnicos, etiquetas, columnas y referencias (`from`, `target`, `sourceEntity`, conexiones…) por los del desarrollo. Valida los nombres con la expresión regular de la norma.
