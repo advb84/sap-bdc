@@ -9,10 +9,13 @@ Se ejecuta con el Python del entorno del plugin sap-bdc-datos y arranca el servi
 así que el protocolo MCP por stdio no pasa por intermediarios. Lo registra conectar_tenant.ps1.
 """
 import ctypes
+from importlib.util import find_spec
+from pathlib import Path
 import os
 import re
 import sys
 from ctypes import wintypes
+from urllib.parse import urlsplit
 
 WORKSPACE = r'C:\Claude\tenants'
 
@@ -51,18 +54,50 @@ def main():
     if len(sys.argv) < 2:
         fallo('uso: lanzar_mcp.py <ALIAS> [workspace]', 1)
     alias = sys.argv[1]
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]*', alias):
+        fallo('alias de tenant inválido', 2)
     workspace = sys.argv[2] if len(sys.argv) > 2 else WORKSPACE
     cfg = os.path.join(workspace, alias, 'tenant.cmd')
     if not os.path.isfile(cfg):
         fallo(f'no existe {cfg}', 2)
     v = {}
-    with open(cfg, encoding='utf-8', errors='replace') as f:
+    patron = re.compile(r'^\s*set\s+(?:"([A-Za-z_]+)=([^"]*)"|([A-Za-z_]+)=([^"]*))\s*$', re.IGNORECASE)
+    claves = {'DSP_HOST', 'DSP_TOKEN_URL', 'DSP_MCP_PROFILE'}
+    with open(cfg, encoding='utf-8-sig', errors='replace') as f:
         for linea in f:
-            m = re.match(r'^\s*set\s+([A-Za-z_]+)=(.*)$', linea)
+            m = patron.fullmatch(linea.rstrip('\r\n'))
             if m:
-                v[m.group(1).upper()] = m.group(2).strip()
+                clave = (m[1] or m[3]).upper()
+                if clave in claves:
+                    if clave in v:
+                        fallo(f'{clave} tiene varias definiciones en {cfg}', 2)
+                    v[clave] = (m[2] if m[1] else m[4]).strip()
     if not v.get('DSP_HOST') or not v.get('DSP_TOKEN_URL'):
         fallo(f'faltan DSP_HOST o DSP_TOKEN_URL en {cfg}', 2)
+    for clave in ('DSP_HOST', 'DSP_TOKEN_URL'):
+        try:
+            url = urlsplit(v[clave])
+            valida = (url.scheme == 'https' and url.hostname and url.username is None
+                      and not url.fragment and not re.search(r'[\s\\]', v[clave]))
+            if clave == 'DSP_HOST':
+                valida = valida and url.path in ('', '/') and not url.query
+            _ = url.port
+        except ValueError:
+            valida = False
+        if not valida:
+            fallo(f'{clave} requiere una URL HTTPS válida sin credenciales', 2)
+    perfil = (v.get('DSP_MCP_PROFILE') or 'lean').lower()
+    if perfil not in {'lean', 'full', 'auditoria'}:
+        fallo('DSP_MCP_PROFILE debe ser lean, full o auditoria', 2)
+    if perfil == 'auditoria':
+        spec = find_spec('sap_datasphere_mcp_server')
+        try:
+            codigo = Path(spec.origin).read_text(encoding='utf-8') if spec and spec.origin else ''
+        except OSError:
+            codigo = ''
+        if ('and _dsp_audit_tools_allowed(t.name)' not in codigo
+                or 'if not _dsp_audit_tools_allowed(name):' not in codigo):
+            fallo('falta el control de solo lectura: ejecuta /sap-bdc-datos:configurar', 4)
     cred = leer_credencial(alias)
     if not cred:
         fallo(f"no hay credencial para '{alias}': ejecuta conectar_tenant.ps1 {alias}", 3)
@@ -70,7 +105,7 @@ def main():
     os.environ['USE_MOCK_DATA'] = 'false'
     os.environ['DATASPHERE_BASE_URL'] = v['DSP_HOST']
     os.environ['DATASPHERE_TOKEN_URL'] = v['DSP_TOKEN_URL']
-    os.environ['DATASPHERE_TOOL_PROFILE'] = v.get('DSP_MCP_PROFILE') or 'lean'
+    os.environ['DATASPHERE_TOOL_PROFILE'] = perfil
     os.environ['DATASPHERE_CLIENT_ID'], os.environ['DATASPHERE_CLIENT_SECRET'] = cred
     del cred
 

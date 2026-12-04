@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Documentos Word con formato Inetum, generados sobre la guía del equipo como plantilla.
+"""Documentos Word con formato estándar, generados sobre la guía del equipo como plantilla.
 
 Conserva la portada, el índice (campo TOC), las cabeceras, los pies, los estilos y las fuentes incrustadas
-de la plantilla; borra su cuerpo y escribe el contenido nuevo clonando sus párrafos y tablas.
+de la plantilla. Añade el informe al Word del cliente o lo inserta en el marcador, si existe.
 
 Uso (copia este fichero o añade su carpeta a sys.path):
-    from inetum_docx import DocInetum
-    doc = DocInetum(titulo="Modelo de datos", subtitulo="Mapa de flujos e informes",
-                    linea1="Equipo SAP BDC · Inetum", linea2="Noviembre 2026 · Versión 1.0",
+    from sap_bdc_docx import DocSapBdc
+    doc = DocSapBdc(titulo="Modelo de datos", subtitulo="Mapa de flujos e informes",
+                    linea1="Equipo SAP BDC", linea2="Noviembre 2026 · Versión 1.0",
                     ref_pie="Ref. Modelo de datos")
     doc.h1("Introducción"); doc.p("Texto con **negrita**."); doc.lista("Punto")
     doc.tabla(["Col A", "Col B"], [["1", "2"]], anchos=[3, 7])
@@ -18,28 +18,22 @@ Después, actualiza el índice y exporta a PDF con Word: exportar_pdf.ps1 <salid
 Necesita python-docx (pip install --user python-docx). Requisitos de la plantilla: estilos Ttulo1, Ttulo2,
 Listanivel1; una tabla de varias filas (cabecera + fila) y otra de una fila (nota).
 """
-import os, re, glob
+import os, re
 from copy import deepcopy
+from pathlib import Path
+from zipfile import BadZipFile
+from docx.opc.exceptions import PackageNotFoundError
 from docx import Document
 from docx.shared import Cm
+from docx.section import Section
 from docx.text.paragraph import Paragraph
 from docx.oxml.ns import qn
 
 W = lambda t: qn('w:' + t)
 XML_SPACE = '{http://www.w3.org/XML/1998/namespace}space'
 
-PLANTILLAS = [
-    r'C:\Claude\plugins\inetum-sap-bdc\guia\Guia_Puesta_en_Marcha_Claude_Code_Datasphere_v*.docx',
-    os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', 'guia', 'Guia_Puesta_en_Marcha_*.docx'),
-]
-
-
 def plantilla_por_defecto():
-    for patron in PLANTILLAS:
-        encontrados = sorted(glob.glob(patron))
-        if encontrados:
-            return encontrados[-1]
-    raise FileNotFoundError('No encuentro la guía de Inetum para usarla como plantilla; pasa plantilla=<ruta.docx>')
+    return os.path.join(os.path.dirname(__file__), 'plantilla_sap_bdc.docx')
 
 
 def _estilo(el):
@@ -87,16 +81,70 @@ def set_text(p, text):
     return p
 
 
-class DocInetum:
-    def __init__(self, titulo, subtitulo='', linea1='Equipo SAP BDC · Inetum', linea2='',
+def ajustar_filas_tabla(tabla, *, cabecera=False):
+    """Mantiene el estilo y calcula las alturas según el contenido generado."""
+    flotante = tabla.tblPr.find(W('tblpPr'))
+    if flotante is not None:
+        tabla.tblPr.remove(flotante)
+
+    for i, fila in enumerate(tabla.tr_lst):
+        es_cabecera = cabecera and i == 0
+        props_fila = fila.get_or_add_trPr()
+        for prop in ('trHeight', 'tblHeader', 'cantSplit'):
+            for nodo in props_fila.findall(W(prop)):
+                props_fila.remove(nodo)
+        altura = props_fila.get_or_add_trHeight()
+        altura.set(W('val'), '0')
+        altura.set(W('hRule'), 'auto')
+        if es_cabecera:
+            props_fila.append(props_fila.makeelement(W('tblHeader'), {}))
+            props_fila.append(props_fila.makeelement(W('cantSplit'), {}))
+
+        for celda in fila.tc_lst:
+            v_align = celda.get_or_add_tcPr().get_or_add_vAlign()
+            v_align.set(W('val'), 'top')
+            for parrafo in celda.p_lst:
+                props = parrafo.get_or_add_pPr()
+                props.get_or_add_keepNext().val = es_cabecera
+                props.get_or_add_keepLines().val = False
+                props.get_or_add_pageBreakBefore().val = False
+                props.get_or_add_jc().set(W('val'), 'left')
+                espacio = props.get_or_add_spacing()
+                espacio.attrib.clear()
+                espacio.set(W('before'), '0')
+                espacio.set(W('after'), '0')
+                espacio.set(W('line'), '240')
+                espacio.set(W('lineRule'), 'auto')
+
+
+class DocSapBdc:
+    def __init__(self, titulo, subtitulo='', linea1='Equipo SAP BDC', linea2='',
                  ref_pie=None, plantilla=None):
-        self.d = Document(plantilla or plantilla_por_defecto())
+        if plantilla is not None:
+            ruta = Path(plantilla)
+            if ruta.suffix.lower() != '.docx' or not ruta.is_file():
+                raise ValueError(f'La plantilla debe ser un archivo Word .docx existente: {ruta}')
+            try:
+                self.d = Document(ruta)
+            except (BadZipFile, PackageNotFoundError, KeyError) as error:
+                raise ValueError(f'No se pudo abrir la plantilla Word: {ruta}') from error
+            if not any(p.text.strip() == '{{CONTENIDO_SAP_BDC}}' for p in self.d.paragraphs):
+                try:
+                    self._preparar_plantilla_estructurada(titulo, subtitulo, linea1, linea2, ref_pie)
+                    return
+                except StopIteration:
+                    pass
+            self._preparar_plantilla_cliente(titulo, subtitulo, linea2)
+        else:
+            self.d = Document(plantilla_por_defecto())
+            self._preparar_plantilla_estructurada(titulo, subtitulo, linea1, linea2, ref_pie)
+            self.iniciar_cuerpo_en_pagina = True
+
+    def _preparar_plantilla_estructurada(self, titulo, subtitulo, linea1, linea2, ref_pie):
         body = self.d.element.body
         els = list(body.iterchildren())
-        h1 = [e for e in els if _estilo(e) == 'Ttulo1']
-        if not h1:
-            raise ValueError('La plantilla no tiene párrafos con estilo Ttulo1')
-        ini = els.index(h1[0])
+        inicio = next(e for e in els if _estilo(e) == 'Ttulo1')
+        ini = els.index(inicio)
         # Fin del cuerpo: el párrafo que lleva la última sección interna (contraportada) o el sectPr final.
         fin = len(els) - 1
         for i in range(len(els) - 1, ini, -1):
@@ -105,7 +153,7 @@ class DocInetum:
                 break
         cuerpo = els[ini:fin]
         # Plantillas de elementos
-        self.t_h1 = deepcopy(h1[0])
+        self.t_h1 = deepcopy(inicio)
         self.t_h2 = deepcopy(next(e for e in cuerpo if _estilo(e) == 'Ttulo2'))
         self.t_lista = deepcopy(next(e for e in cuerpo if _estilo(e) == 'Listanivel1'))
         normales = [e for e in cuerpo if _estilo(e) == '' and _texto(e).strip()]
@@ -115,8 +163,11 @@ class DocInetum:
         self.t_vacio = deepcopy(next(e for e in cuerpo if _estilo(e) == '' and not _texto(e).strip()
                                      and e.find('.//' + W('drawing')) is None))
         tablas = [e for e in cuerpo if e.tag == W('tbl')]
-        self.t_tabla = deepcopy(next(t for t in tablas if len(t.findall(W('tr'))) >= 3))
-        self.t_nota = deepcopy(next(t for t in tablas if len(t.findall(W('tr'))) == 1))
+        tablas_datos = [t for t in tablas if len(t.findall(W('tr'))) >= 3]
+        self.t_tabla = deepcopy(next((t for t in tablas_datos if t.find('.//' + W('drawing')) is None),
+                                      next(iter(tablas_datos))))
+        self.t_nota = deepcopy(next(t for t in tablas if len(t.findall(W('tr'))) == 1
+                                     and len(t.findall('.//' + W('p'))) >= 2))
         for e in cuerpo:
             body.remove(e)
         self.ancla = els[fin]
@@ -131,14 +182,87 @@ class DocInetum:
         if sub: set_text(sub[0], subtitulo)
         if len(lin) > 0: set_text(lin[0], linea1)
         if len(lin) > 1: set_text(lin[1], linea2)
-        # El estilo Ttulo1 ya empieza página: quita los saltos de página manuales tras el índice
-        # (en la plantilla dejan una página en blanco).
-        for e in portada[-3:]:
-            for br in list(e.iter(W('br'))):
-                if br.get(W('type')) == 'page':
-                    br.getparent().remove(br)
         if ref_pie:
             self._pie(ref_pie)
+        self._preparar_flujo()
+
+    def _preparar_plantilla_cliente(self, titulo, subtitulo, version):
+        marcador = '{{CONTENIDO_SAP_BDC}}'
+        parrafos = self.d.paragraphs
+        anclas = [p for p in parrafos if p.text.strip() == marcador]
+        if len(anclas) > 1 or (anclas and anclas[0]._p.find('.//' + W('sectPr')) is not None):
+            raise ValueError(f'Usa {marcador} como máximo una vez, fuera de saltos de sección.')
+        if anclas:
+            self.ancla = anclas[0]._p
+            anclas[0].clear()
+        else:
+            self.ancla = self.d.element.body.sectPr
+        campos = {'{{TITULO}}': titulo, '{{SUBTITULO}}': subtitulo, '{{VERSION}}': version}
+        for p in parrafos:
+            campo = p.text.strip()
+            if campo in campos and p.runs:
+                p.runs[0].text = campos[campo]
+                for run in p.runs[1:]:
+                    run.text = ''
+
+        for atributo, estilo in (
+            ('t_h1', 'Heading 1'), ('t_h2', 'Heading 2'), ('t_lista', 'List Bullet'),
+            ('t_normal', 'Normal'), ('t_code', 'Normal'), ('t_vacio', 'Normal'),
+        ):
+            parrafo = self.d.add_paragraph(style=estilo if estilo in self.d.styles else None)
+            setattr(self, atributo, parrafo._p)
+            parrafo._p.getparent().remove(parrafo._p)
+
+        estilo_tabla = next((e for e in ('SAP BDC Tabla', 'Table Grid') if e in self.d.styles), None)
+        for atributo, filas in (('t_tabla', 2), ('t_nota', 1)):
+            tabla = self.d.add_table(rows=filas, cols=1, style=estilo_tabla)
+            if atributo == 't_nota':
+                tabla.cell(0, 0).add_paragraph()
+            setattr(self, atributo, tabla._tbl)
+            tabla._tbl.getparent().remove(tabla._tbl)
+
+        self._preparar_flujo()
+
+    def _preparar_flujo(self):
+        self.iniciar_cuerpo_en_pagina = False
+        for prototipo in (self.t_h1, self.t_h2, self.t_normal, self.t_lista, self.t_code):
+            for salto in list(prototipo.iter(W('br'))):
+                if salto.get(W('type')) in ('page', 'column'):
+                    salto.getparent().remove(salto)
+            for marca in list(prototipo.iter(W('lastRenderedPageBreak'))):
+                marca.getparent().remove(marca)
+            props = prototipo.get_or_add_pPr()
+            seccion = props.find(W('sectPr'))
+            if seccion is not None:
+                props.remove(seccion)
+            titulo = prototipo is self.t_h1 or prototipo is self.t_h2
+            props.get_or_add_pageBreakBefore().val = False
+            props.get_or_add_keepNext().val = titulo
+            props.get_or_add_keepLines().val = titulo
+            props.get_or_add_widowControl().val = True
+
+        # El separador entre tablas es un párrafo nuevo, nunca un espacio de la plantilla.
+        self.t_vacio.clear()
+        props = self.t_vacio.get_or_add_pPr()
+        props.get_or_add_pageBreakBefore().val = False
+        props.get_or_add_keepNext().val = False
+        props.get_or_add_keepLines().val = False
+        espaciado = props.get_or_add_spacing()
+        espaciado.set(W('before'), '0')
+        espaciado.set(W('after'), '0')
+        espaciado.set(W('line'), '240')
+        espaciado.set(W('lineRule'), 'auto')
+
+        # El área de la sección del informe puede diferir de la portada.
+        finales = (p.find(W('pPr') + '/' + W('sectPr')) for p in self.ancla.itersiblings(W('p')))
+        propiedades = next((f for f in finales if f is not None), self.d.element.body.sectPr)
+        seccion_word = Section(propiedades, self.d.part)
+        medidas = (seccion_word.page_width, seccion_word.left_margin, seccion_word.right_margin)
+        if all(m is not None for m in medidas):
+            ancho, izquierda, derecha = medidas
+            self.ancho_contenido_cm = (ancho - izquierda - derecha) / Cm(1)
+        self.n_fig = 0
+        self.n_diag = 0
 
     # ---------- pie ----------
     def _pie(self, ref):
@@ -166,12 +290,22 @@ class DocInetum:
         self.ancla.addprevious(el)
         return el
 
-    def h1(self, t): return self._add(set_text(deepcopy(self.t_h1), t))
+    def h1(self, t):
+        p = set_text(deepcopy(self.t_h1), t)
+        if self.iniciar_cuerpo_en_pagina:
+            p.get_or_add_pPr().get_or_add_pageBreakBefore().val = True
+            self.iniciar_cuerpo_en_pagina = False
+        return self._add(p)
     def h2(self, t): return self._add(set_text(deepcopy(self.t_h2), t))
     def p(self, t): return self._add(set_text(deepcopy(self.t_normal), t))
     def lista(self, t): return self._add(set_text(deepcopy(self.t_lista), t))
     def code(self, t): return self._add(set_text(deepcopy(self.t_code), t))
-    def vacio(self): return self._add(deepcopy(self.t_vacio))
+    def vacio(self):
+        p = deepcopy(self.t_vacio)
+        s = p.get_or_add_pPr().get_or_add_spacing()
+        s.set(W('line'), '60')
+        s.set(W('lineRule'), 'exact')
+        return self._add(p)
 
     def salto(self):
         p = deepcopy(self.t_vacio)
@@ -192,6 +326,7 @@ class DocInetum:
             n = set_text(deepcopy(ps[1]), l)
             prev.addnext(n)
             prev = n
+        ajustar_filas_tabla(t)
         self._add(t)
         return self.vacio()
 
@@ -200,9 +335,18 @@ class DocInetum:
         t = deepcopy(self.t_tabla)
         n = len(cabecera)
         grid = t.find(W('tblGrid'))
-        total = sum(int(g.get(W('w'))) for g in grid.findall(W('gridCol')))
+        ancho_cliente = getattr(self, 'ancho_contenido_cm', None)
+        total = Cm(ancho_cliente).twips if ancho_cliente else sum(
+            int(g.get(W('w'))) for g in grid.findall(W('gridCol'))
+        )
         anchos = anchos or [1] * n
         cols = [int(total * a / sum(anchos)) for a in anchos]
+        cols[-1] += total - sum(cols)
+        t.tblPr.get_or_add_tblLayout().set(W('type'), 'fixed')
+        ancho_tabla = t.tblPr.find(W('tblW'))
+        if ancho_tabla is not None:
+            ancho_tabla.set(W('type'), 'dxa')
+            ancho_tabla.set(W('w'), str(total))
         for g in list(grid):
             grid.remove(g)
         for c in cols:
@@ -215,17 +359,17 @@ class DocInetum:
         def fila(tpl, valores):
             tr = deepcopy(tpl)
             tcs = tr.findall(W('tc'))
-            tc_tpl = tcs[0]
             for tc in tcs:
                 tr.remove(tc)
-            for v, c in zip(valores, cols):
-                tc = deepcopy(tc_tpl)
+            for i, (v, c) in enumerate(zip(valores, cols)):
+                tc = deepcopy(tcs[min(i, len(tcs) - 1)])
                 tcw = tc.find(W('tcPr') + '/' + W('tcW'))
                 if tcw is not None:
                     tcw.set(W('w'), str(c)); tcw.set(W('type'), 'dxa')
-                gs = tc.find(W('tcPr') + '/' + W('gridSpan'))
-                if gs is not None:
-                    gs.getparent().remove(gs)
+                for prop in ('gridSpan', 'vMerge', 'hMerge'):
+                    combinacion = tc.find(W('tcPr') + '/' + W(prop))
+                    if combinacion is not None:
+                        combinacion.getparent().remove(combinacion)
                 ps = tc.findall(W('p'))
                 for extra in ps[1:]:
                     tc.remove(extra)
@@ -236,6 +380,7 @@ class DocInetum:
         t.append(fila(tr_cab, cabecera))
         for f in filas:
             t.append(fila(tr_fila, f))
+        ajustar_filas_tabla(t, cabecera=True)
         self._add(t)
         return self.vacio()
 
@@ -253,6 +398,7 @@ class DocInetum:
         self._add(p)
         Paragraph(p, self.d._body).add_run().add_picture(ruta, width=Cm(ancho_cm))
         if pie:
+            p.get_or_add_pPr().get_or_add_keepNext().val = True
             self.n_fig += 1
             c = set_text(deepcopy(self.t_normal), f'Figura {self.n_fig}. {pie}')
             cppr = c.find(W('pPr'))
@@ -288,10 +434,12 @@ class DocInetum:
             jc = ppr.makeelement(W('jc'), {}); ppr.append(jc)
         jc.set(W('val'), 'center')
         r = p.makeelement(W('r'), {})
+        ancho_cm = min(ancho_cm, getattr(self, 'ancho_contenido_cm', ancho_cm))
         r.append(etree.fromstring(lienzo(columnas, aristas, titulos, leyenda, ancho_cm, id_base=base)))
         p.append(r)
         self._add(p)
         if pie:
+            p.get_or_add_pPr().get_or_add_keepNext().val = True
             self.n_fig += 1
             c = set_text(deepcopy(self.t_normal), f'Figura {self.n_fig}. {pie}')
             cppr = c.find(W('pPr'))
