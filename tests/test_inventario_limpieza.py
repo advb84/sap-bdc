@@ -1,10 +1,12 @@
 import csv
 import json
+import importlib.util
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "plugins/sap-bdc/referencias/inventario_limpieza.py"
 
@@ -78,3 +80,44 @@ class LimpiezaTest(unittest.TestCase):
             self.assertEqual(filas["B"]["consumidores"], [["BASE", "views", "A", "origen"]])
             self.assertFalse(filas["B"]["csn"])
             self.assertFalse(filas["C"]["csn"])
+
+    def test_plan_reutiliza_local_y_ejecuta_solo_read_con_host_confirmado(self):
+        spec = importlib.util.spec_from_file_location("limpieza", SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        with patch.object(sys, "path", [str(SCRIPT.parent), *sys.path]):
+            spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as carpeta:
+            raiz = Path(carpeta).resolve()
+            tenant = raiz / "cliente"
+            ruta = tenant / "espacios" / "BASE"
+            (ruta / "inventario").mkdir(parents=True)
+            (ruta / "csn").mkdir()
+            cfg = tenant / "tenant.cmd"
+            cfg.write_text("set DSP_HOST=https://cliente.invalid", encoding="utf-8")
+            (ruta / "inventario/views.json").write_text(json.dumps(
+                [{"technicalName": n} for n in ("A", "B")]), encoding="utf-8")
+            (ruta / "csn/A.json").write_text('{"definitions":{"A":{}}}', encoding="utf-8")
+            resumen, filas = mod.generar(raiz, "cliente", "BASE", pendientes=[
+                ("BASE", "views", "A"), ("BASE", "views", "B")])
+            salida = raiz / "informe"
+            mod.guardar(salida, resumen, filas)
+            plan = salida / "plan-lectura.json"
+            self.assertEqual(resumen["lecturas_faltantes"], [["BASE", "views", "B"]])
+            with patch.object(mod, "comando_cli", return_value=["cli"]), patch.object(mod.subprocess, "run") as run:
+                with self.assertRaisesRegex(ValueError, "confirmación"):
+                    mod.ejecutar_plan(plan, "huella incorrecta")
+                run.assert_not_called()
+                cfg.write_text("set DSP_HOST=https://otro.invalid", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Cambió el host"):
+                    mod.ejecutar_plan(plan, resumen["huella_plan"])
+                run.assert_not_called()
+                cfg.write_text("set DSP_HOST=https://cliente.invalid", encoding="utf-8")
+                run.return_value = subprocess.CompletedProcess([], 0, '{"definitions":{"B":{}}}', "")
+                resultado = mod.ejecutar_plan(plan, resumen["huella_plan"])
+                self.assertEqual(resultado["guardados"], [["BASE", "views", "B"]])
+                self.assertEqual(run.call_args.args[0], ["cli", "objects", "views", "read",
+                    "--space", "BASE", "--technical-name", "B", "--host", "https://cliente.invalid"])
+                self.assertTrue((ruta / "csn/B.json").is_file())
+                segundo = mod.ejecutar_plan(plan, resumen["huella_plan"])
+                self.assertEqual(segundo["reutilizados"], [("BASE", "views", "B")])
+                self.assertEqual(run.call_count, 1)

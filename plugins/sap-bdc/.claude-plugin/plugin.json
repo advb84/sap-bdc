@@ -1,7 +1,7 @@
 {
   "name": "sap-bdc",
   "displayName": "SAP Datasphere — SAP BDC",
-  "version": "2.0.1-rc.4",
+  "version": "2.0.1-rc.5",
   "description": "Plugin del equipo SAP BDC para SAP Datasphere: workspace por tenant y espacio, norma de nomenclatura v2, ejemplos CSN validados (tablas, vistas SQL y gráficas, dimensiones, DAC, modelos analíticos, flujos, task chains), revisor de CSN antes de desplegar (/sap-bdc:revisor), documentador de modelos en Word con diagramas editables y buenas prácticas SAP (/sap-bdc:documentador), inventario de fuentes de libros AFO sin abrir Excel (/sap-bdc:fuentes-afo), vigilante de cargas programado por tenant con agente de solo lectura (/sap-bdc:vigilante, con sap-bdc-datos), flujos con confirmación antes de escribir y cuadre de datos.",
   "author": {
     "name": "Equipo SAP BDC"

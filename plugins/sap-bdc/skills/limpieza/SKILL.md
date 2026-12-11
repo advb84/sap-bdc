@@ -12,5 +12,13 @@ description: Inventario local de limpieza para cualquier tenant y espacio de SAP
     python "<referencias>/inventario_limpieza.py" "<workspace>" "<alias>" "<espacio>" --salida "<carpeta-nueva-de-informe>"
 
    Repite --consumidores <espacio> por cada espacio adicional. El script guarda resumen.json, inventario.json e inventario.csv.
-4. Omite el subagente si los conteos y las recomendaciones del script bastan. Si necesitas interpretación, pasa al agente sap-bdc:limpieza-objetos la ruta de resumen.json y, solo para aclarar hallazgos concretos, los fragmentos pertinentes de inventario.json. Presenta las cantidades, la cobertura por espacio, las acciones recomendadas y la ruta del CSV.
-5. Presenta «sin consumidores detectados en el alcance revisado» y señala que no se auditaron consumidores externos. Conserva los casos ambiguos y las dependencias sin resolver. El validador local aporta evidencia estructural limitada. Deriva al revisor los CSN que requieran análisis. Cualquier modificación, despliegue o retirada pertenece a un encargo separado con confirmación explícita.
+   Cuando falte evidencia para la pregunta concreta, añade en esa misma ejecución --pendiente ESPACIO TIPO OBJETO por cada lectura propuesta. Selecciona solo objetos del inventario y los posibles consumidores pertinentes. Si el usuario pide una auditoría amplia, propón el primer lote por prioridad y evita lecturas de todo el tenant. Python descarta lo que ya está disponible y devuelve lecturas_faltantes y huella_plan. Si la lista queda vacía, entrega el CSV.
+
+4. **Antes de descargar:** presenta alias, host, espacios, objetos y total del lote exacto. Pide OK explícito para esas lecturas. Una vez recibido, ejecuta una sola vez:
+
+    python "<referencias>/inventario_limpieza.py" --ejecutar-plan "<carpeta-de-informe>/plan-lectura.json" --confirmar "<huella_plan>"
+
+   Nunca uses --confirmar como sustituto del OK del usuario. Python revalida el host, el inventario y las copias disponibles, envía únicamente comandos CLI read de ese lote y guarda las definiciones en csn del propio espacio. Si cambia el alcance, presenta otro plan. Regenera el CSV en otra carpeta usando el mismo alcance. Presenta las lecturas fallidas sin repetirlas de oficio.
+
+5. Omite el subagente si los conteos y las recomendaciones del script bastan. Si necesitas interpretación, pasa al agente sap-bdc:limpieza-objetos la ruta de resumen.json y, solo para aclarar hallazgos concretos, los fragmentos pertinentes de inventario.json. Presenta las cantidades, la cobertura por espacio, las acciones recomendadas y la ruta del CSV.
+6. Presenta «sin consumidores detectados en el alcance revisado» y señala que no se auditaron consumidores externos. Conserva los casos ambiguos y las dependencias sin resolver. El validador local aporta evidencia estructural limitada. Deriva al revisor los CSN que requieran análisis. Cualquier modificación, despliegue o retirada pertenece a un encargo separado con confirmación explícita.

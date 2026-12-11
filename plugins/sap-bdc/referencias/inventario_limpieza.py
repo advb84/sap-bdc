@@ -2,13 +2,15 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import sys
+import subprocess
 
-from gestionar_inventario import TIPOS_CLI, inventario_actual, objeto_por_nombre
+from gestionar_inventario import TIPOS_CLI, comando_cli, host_del_tenant, inventario_actual, objeto_por_nombre
 
 REF = Path(__file__).resolve().parent
 sys.path[:0] = [str(REF / "csn"), str(REF / "documentos")]
@@ -147,7 +149,7 @@ def definiciones(ruta, carpeta, indice):
     return datos, incidencias
 
 
-def generar(raiz, tenant, principal, otros=(), carpetas=None):
+def generar(raiz, tenant, principal, otros=(), carpetas=None, pendientes=()):
     if raiz.resolve() != raiz:
         raise ValueError("El workspace debe estar resuelto.")
     espacios = dict.fromkeys((principal, *otros))
@@ -220,11 +222,107 @@ def generar(raiz, tenant, principal, otros=(), carpetas=None):
     resumen = {"tenant": tenant, "espacio": principal, "cobertura": list(cobertura.values()),
                "total_objetos": len(filas), "hallazgos": dict(Counter(h for f in filas for h in f["hallazgos"])),
                "consumo_externo": "no auditado"}
+    if pendientes:
+        seleccion = sorted(set(map(tuple, pendientes)))
+        if len(seleccion) > 20:
+            raise ValueError("Selecciona hasta 20 objetos para este lote.")
+        if any(clave not in registros for clave in seleccion):
+            raise ValueError("Cada objeto propuesto debe constar en el inventario de un espacio seleccionado.")
+        resumen["plan_lectura"] = {
+            "workspace": str(raiz), "tenant": tenant, "host": host_del_tenant(rutas[principal]),
+            "objetos": [list(clave) for clave in seleccion if clave not in csns],
+        }
     return resumen, filas
+
+
+def huella(plan):
+    return hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
+
+
+def ejecutar_plan(archivo, confirmacion):
+    plan = json.loads(archivo.read_text(encoding="utf-8"))
+    if huella(plan) != confirmacion:
+        raise ValueError("La confirmación no coincide con el plan presentado.")
+    raiz = Path(plan["workspace"]).resolve()
+    tenant = plan["tenant"]
+    seleccion = [tuple(objeto) for objeto in plan["objetos"]]
+    if not seleccion or len(seleccion) > 20 or len(set(seleccion)) != len(seleccion):
+        raise ValueError("El plan debe contener entre 1 y 20 objetos distintos.")
+
+    rutas = {}
+    por_espacio = defaultdict(list)
+    for espacio, tipo, nombre in seleccion:
+        if not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", tipo) or not re.fullmatch(r"[\w.:-]+", nombre):
+            raise ValueError("El tipo o nombre técnico no es válido para una lectura automática.")
+        if nombre.endswith(".") or PureWindowsPath(f"{nombre}.json").is_reserved():
+            raise ValueError("El nombre técnico no es portable como archivo.")
+        por_espacio[espacio].append((espacio, tipo, nombre))
+
+    pendientes, reutilizados = [], []
+    for espacio, objetos in por_espacio.items():
+        ruta = rutas[espacio] = espacio_local(raiz, tenant, espacio)
+        if host_del_tenant(ruta) != plan["host"]:
+            raise ValueError("Cambió el host del tenant. Genera otro plan y solicita confirmación.")
+        registros, _ = inventario(ruta)
+        if any(clave not in registros for clave in objetos):
+            raise ValueError("Cambió el inventario. Genera otro plan y solicita confirmación.")
+        indice = defaultdict(list)
+        for clave in registros:
+            indice[(clave[0], clave[2])].append(clave)
+        if any(len(indice[(espacio, clave[2])]) != 1 for clave in objetos):
+            raise ValueError("El nombre técnico es ambiguo en el espacio. Requiere revisión manual.")
+        locales, _ = definiciones(ruta, None, indice)
+        destino = ruta / "csn"
+        if destino.resolve() != destino:
+            raise ValueError("La carpeta de destino no pertenece al espacio.")
+        for clave in objetos:
+            if clave in locales:
+                reutilizados.append(clave)
+            else:
+                pendientes.append(clave)
+
+    cli = comando_cli() if pendientes else None
+    guardados, errores = [], []
+    for espacio, tipo, nombre in pendientes:
+        ruta = rutas[espacio]
+        # Los nombres con dos puntos no son nombres de archivo portátiles. El inventario los conserva.
+        if ":" in nombre:
+            errores.append([espacio, tipo, nombre, "nombre de archivo no portable"])
+            continue
+        destino = ruta / "csn" / f"{nombre}.json"
+        try:
+            if destino.exists() or destino.is_symlink():
+                errores.append([espacio, tipo, nombre, "ya existe un archivo local sin validar"])
+                continue
+            respuesta = subprocess.run(
+                [*cli, "objects", tipo, "read", "--space", espacio,
+                 "--technical-name", nombre, "--host", plan["host"]],
+                capture_output=True, encoding="utf-8-sig", timeout=60, check=False,
+            )
+            if respuesta.returncode:
+                errores.append([espacio, tipo, nombre, "el CLI no pudo leer el objeto"])
+                continue
+            doc = json.loads(respuesta.stdout)
+            if sum(nombre in mapa(mapa(doc).get(c)) for c in CONTENEDORES) != 1:
+                errores.append([espacio, tipo, nombre, "la definición no identifica el objeto solicitado"])
+                continue
+            destino.parent.mkdir(exist_ok=True)
+            with destino.open("x", encoding="utf-8") as salida:
+                salida.write(respuesta.stdout)
+            guardados.append([espacio, tipo, nombre])
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            errores.append([espacio, tipo, nombre, "no se pudo guardar una definición válida"])
+    return {"guardados": guardados, "reutilizados": reutilizados, "errores": errores}
 
 
 def guardar(salida, resumen, filas):
     salida.mkdir(parents=True, exist_ok=False)
+    if (plan := resumen.pop("plan_lectura", None)) is not None:
+        resumen["lecturas_faltantes"] = plan["objetos"]
+        if plan["objetos"]:
+            (salida / "plan-lectura.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+            resumen["huella_plan"] = huella(plan)
+            resumen["host_lectura"] = plan["host"]
     for nombre, datos in (("resumen", resumen), ("inventario", filas)):
         (salida / f"{nombre}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
     campos = ("tenant", "espacio", "tipo", "objeto", "despliegue", "consumidores", "csn", "errores",
@@ -240,18 +338,32 @@ def guardar(salida, resumen, filas):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("workspace", type=Path)
-    parser.add_argument("tenant")
-    parser.add_argument("espacio")
+    parser.add_argument("workspace", type=Path, nargs="?")
+    parser.add_argument("tenant", nargs="?")
+    parser.add_argument("espacio", nargs="?")
     parser.add_argument("--consumidores", action="append", default=[], metavar="ESPACIO")
     parser.add_argument("--csn", nargs=2, action="append", default=[], metavar=("ESPACIO", "CARPETA"))
-    parser.add_argument("--salida", required=True, type=Path)
+    parser.add_argument("--salida", type=Path)
+    parser.add_argument("--pendiente", nargs=3, action="append", default=[], metavar=("ESPACIO", "TIPO", "OBJETO"))
+    parser.add_argument("--ejecutar-plan", type=Path)
+    parser.add_argument("--confirmar")
     args = parser.parse_args()
+    if args.ejecutar_plan:
+        if not args.confirmar or any((args.workspace, args.tenant, args.espacio, args.salida,
+                                      args.csn, args.consumidores, args.pendiente)):
+            parser.error("Para ejecutar, usa solo --ejecutar-plan y --confirmar.")
+        try:
+            print(json.dumps(ejecutar_plan(args.ejecutar_plan, args.confirmar), ensure_ascii=True))
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            parser.exit(2, f"{error}\\n")
+        return
+    if not all((args.workspace, args.tenant, args.espacio, args.salida)) or args.confirmar:
+        parser.error("Para auditar, indica workspace, tenant, espacio y --salida.")
     carpetas = {e: Path(p) for e, p in args.csn}
     if len(carpetas) != len(args.csn):
         parser.error("Indica una sola carpeta CSN por espacio.")
     try:
-        resumen, filas = generar(args.workspace.resolve(), args.tenant, args.espacio, args.consumidores, carpetas)
+        resumen, filas = generar(args.workspace.resolve(), args.tenant, args.espacio, args.consumidores, carpetas, args.pendiente)
         guardar(args.salida, resumen, filas)
     except (OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")
