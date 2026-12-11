@@ -49,3 +49,32 @@ class LimpiezaTest(unittest.TestCase):
             self.assertIn("sin_consumidores_detectados", sur["V"]["hallazgos"])
             with self.assertRaises(subprocess.CalledProcessError):
                 auditar("sur", "--csn", "BASE", str(raiz / "norte/espacios/BASE/csn"))
+
+    def test_descubre_exportaciones_locales_y_declara_versiones_conflictivas(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            raiz = Path(carpeta)
+            tenant = raiz / "cliente"
+            espacio = tenant / "espacios" / "BASE"
+            (espacio / "inventario").mkdir(parents=True)
+            (tenant / "tenant.cmd").touch()
+            (espacio / "inventario/views.json").write_text(json.dumps(
+                [{"technicalName": n} for n in ("A", "B", "C")]), encoding="utf-8")
+            for carpeta, nombre, definicion in (
+                ("desarrollo/tmp", "A_desplegada", {"query": {"SELECT": {"from": {"ref": ["B"]}}}}),
+                ("desarrollo/ref", "B_leida", {"kind": "entity"}),
+                ("otro/ref", "B_leido", {"kind": "entity", "changed": True}),
+                ("desarrollo", "C", {"kind": "entity"}),
+            ):
+                p = espacio / carpeta
+                p.mkdir(parents=True, exist_ok=True)
+                (p / f"{nombre}.json").write_text(json.dumps(
+                    {"definitions": {nombre.split("_")[0]: definicion}}), encoding="utf-8")
+            out = raiz / "resultado"
+            proc = subprocess.run([sys.executable, "-B", str(SCRIPT), str(raiz), "cliente", "BASE",
+                                   "--salida", str(out)], capture_output=True, check=True)
+            self.assertEqual(json.loads(proc.stdout)["cobertura"][0]["csn_revisados"], 1)
+            filas = {f["objeto"]: f for f in json.loads((out / "inventario.json").read_text(encoding="utf-8"))}
+            self.assertEqual(filas["A"]["csn"], "desarrollo/tmp/A_desplegada.json")
+            self.assertEqual(filas["B"]["consumidores"], [["BASE", "views", "A", "origen"]])
+            self.assertFalse(filas["B"]["csn"])
+            self.assertFalse(filas["C"]["csn"])

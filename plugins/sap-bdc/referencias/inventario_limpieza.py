@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -64,33 +65,85 @@ def despliegue(registro):
     return next(iter(estados)) if len(estados) == 1 else "no_comprobado"
 
 
+def exportaciones(ruta, carpeta, indice):
+    if carpeta is not None:
+        if not carpeta.resolve().is_relative_to(ruta):
+            raise ValueError("Las exportaciones CSN deben estar dentro de su propio espacio.")
+        for archivo in sorted(carpeta.glob("*.json")):
+            if archivo.resolve().parent == carpeta.resolve():
+                yield archivo.stem, archivo
+        return
+
+    sufijos = ("_desplegada", "_desplegado", "_leida", "_leido", "_releida", "_releido")
+    candidatos = defaultdict(lambda: defaultdict(list))
+    for directorio, subdirs, archivos in os.walk(ruta):
+        base = Path(directorio)
+        subdirs[:] = sorted(d for d in subdirs
+                            if not d.startswith((".", "_"))
+                            and d.lower() not in {"inventario", "historial", "borrados", "backups"}
+                            and not d.lower().startswith(("backup_", "limpieza_"))
+                            and (base / d).resolve() == base / d)
+        for fichero in sorted(archivos):
+            if not fichero.endswith(".json") or fichero.startswith("_"):
+                continue
+            archivo = base / fichero
+            if archivo.resolve().parent != base:
+                continue
+            nombre = archivo.stem
+            canonico = base == ruta / "csn"
+            if not canonico:
+                sufijo = next((s for s in sufijos if nombre.endswith(s)), None)
+                if sufijo is None:
+                    continue
+                nombre = nombre[:-len(sufijo)]
+            if (ruta.name, nombre) in indice:
+                candidatos[nombre][canonico].append(archivo)
+    for nombre, grupo in sorted(candidatos.items()):
+        archivos = grupo.get(True) or grupo[False]
+        # Una copia explícita del espacio tiene prioridad. Si hay varias, evita elegir por fecha del disco.
+        if len(archivos) == 1:
+            yield nombre, archivos[0]
+            continue
+        try:
+            primero = archivos[0].read_bytes()
+            if any(archivo.read_bytes() != primero for archivo in archivos[1:]):
+                yield nombre, None
+                continue
+        except OSError:
+            yield nombre, None
+            continue
+        yield nombre, archivos[0]
+
+
 def definiciones(ruta, carpeta, indice):
     datos, incidencias = {}, []
-    if not carpeta.resolve().is_relative_to(ruta):
-        raise ValueError("Las exportaciones CSN deben estar dentro de su propio espacio.")
-    for archivo in sorted(carpeta.glob("*.json")):
-        claves = indice.get((ruta.name, archivo.stem), ())
-        if archivo.name.startswith("_") or archivo.resolve().parent != carpeta.resolve() or len(claves) != 1:
+    for nombre, archivo in exportaciones(ruta, carpeta, indice):
+        claves = indice.get((ruta.name, nombre), ())
+        if archivo is None or len(claves) > 1:
+            incidencias.append(nombre)
+            continue
+        if not claves or nombre.startswith("_"):
             continue
         clave = claves[0]
+        evidencia = archivo.relative_to(ruta).as_posix()
         try:
             csn = cargar(archivo)
-            contenedores = [c for c in CONTENEDORES if archivo.stem in mapa(mapa(csn).get(c))]
+            contenedores = [c for c in CONTENEDORES if nombre in mapa(mapa(csn).get(c))]
             if len(contenedores) != 1:
-                incidencias.append(archivo.name)
+                incidencias.append(evidencia)
                 continue
             contenedor = contenedores[0]
-            errores, _ = inspeccionar(archivo, csn, archivo.stem)
-            objeto = mapa(csn[contenedor][archivo.stem])
-            refs = set(referencias(archivo.stem, objeto, csn))
+            errores, _ = inspeccionar(archivo, csn, nombre)
+            objeto = mapa(csn[contenedor][nombre])
+            refs = set(referencias(nombre, objeto, csn))
             if contenedor == "replicationflows":
                 for tarea in lista(mapa(objeto.get("contents")).get("replicationTasks")):
                     destino = mapa(mapa(tarea).get("targetObject")).get("name")
                     if isinstance(destino, str) and destino:
                         refs.add(("destino_replica", destino))
-            datos[clave] = (archivo.name, errores, refs)
+            datos[clave] = (evidencia, errores, refs)
         except (OSError, ValueError, RecursionError):
-            incidencias.append(archivo.name)
+            incidencias.append(evidencia)
     return datos, incidencias
 
 
@@ -111,13 +164,14 @@ def generar(raiz, tenant, principal, otros=(), carpetas=None):
             por_nombre[clave[2]].append(clave)
     csns = {}
     for espacio, ruta in rutas.items():
-        carpeta = (carpetas or {}).get(espacio, ruta / "csn")
-        if not carpeta.is_absolute():
+        carpeta = (carpetas or {}).get(espacio)
+        if carpeta is not None and not carpeta.is_absolute():
             carpeta = ruta / carpeta
         datos, incidencias = definiciones(ruta, carpeta, indice)
         csns.update(datos)
         cobertura[espacio].update(objetos=sum(k[0] == espacio for k in registros),
-                                  csn_revisados=len(datos), csn_sin_identificar=incidencias)
+                                  csn_revisados=len(datos), csn_sin_identificar=len(incidencias),
+                                  muestra_incidencias_csn=incidencias[:5])
 
     consumidores, ambiguos, no_resueltas = defaultdict(set), set(), defaultdict(set)
     for origen, (_, _, refs) in csns.items():
