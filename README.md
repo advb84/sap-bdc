@@ -44,6 +44,10 @@ El plugin de datos ofrece un [perfil MCP de auditoría por tenant](plugins/sap-b
 - `/sap-bdc:inventario actualizar` exporta el inventario con el CLI por el host del tenant. Conserva la última copia válida si falla una página. Las copias fechadas quedan en `inventario/historial/`.
 - `/sap-bdc:inventario cambios` compara las dos últimas copias completas del espacio. Solo informa cambios en los campos del listado exportado.
 
+## Inventario de limpieza
+
+Usa `/sap-bdc:limpieza` para un tenant y espacio de tu workspace. A partir de exportaciones locales, genera CSV con los estados de despliegue conocidos, referencias, errores estructurales y acciones recomendadas. El informe indica su cobertura y trata el consumo externo como pendiente de verificación.
+
 ## Publicar una versión
 
 1. Incrementa la versión del manifiesto del plugin que cambió y prepara un commit revisable.

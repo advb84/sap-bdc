@@ -1,0 +1,46 @@
+{
+  "definitions": {
+    "1TR_ECC_DOCUMENTOS_DEMO_Delta": {
+      "kind": "entity",
+      "@EndUserText.label": "Documentos de ejemplo con particiones",
+      "@ObjectModel.modelingPattern": {
+        "#": "DATA_STRUCTURE"
+      },
+      "@DataWarehouse.partition": {
+        "by": {
+          "#": "RANGE"
+        },
+        "elements": [
+          {
+            "=": "PERIODO"
+          }
+        ],
+        "ranges": [
+          {
+            "low": "2024001",
+            "high": "2025001"
+          },
+          {
+            "low": "2025001",
+            "high": "2026001"
+          }
+        ],
+        "others": {}
+      },
+      "elements": {
+        "ID_DOCUMENTO": {
+          "type": "cds.String",
+          "length": 12,
+          "key": true,
+          "notNull": true
+        },
+        "PERIODO": {
+          "type": "cds.String",
+          "length": 7,
+          "key": true,
+          "notNull": true
+        }
+      }
+    }
+  }
+}

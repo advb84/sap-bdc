@@ -44,6 +44,16 @@ Para una familia o subtipo sin ejemplo, sigue la [guía de objetos CLI](../objet
 | `ejemplo_vista_grafica_union.json` | `views` | `2VR_FI_CATALOGO_TEXTOS` | **Vista gráfica con UNION ALL**: dos orígenes con renombrados a columnas comunes, filtro en una rama y columna que falta en otra (→ NULL) | Validado (11/11/2026: create + read idéntico + datos: 57 + 1 filas + editor) |
 | `vista_grafica.py` | — | — | **Librería de vistas gráficas**: semánticas `relacional`/`texto`/`dimension`/`fact` y flujo en **cadena** (un origen) o en **grafo** (`cfg["nodos"]`: origen, filtro, proyección, calculadas, join, agregación, unión). La configuración se documenta en su docstring | Validado (reproduce los 7 ejemplos) |
 | `ejemplo_vistas_graficas_gen.py` | — | — | Configuraciones de los 7 ejemplos gráficos. **Plantilla a copiar** como `gen.py` del desarrollo | Validado |
+| `ejemplo_replication_flow_odp_delta.json` | `replication-flows` | `1RF_ECC_DOCUMENTOS_DEMO_DELTA` | ODP/ABAP con inicial + delta y captura de cambios | Referencia sintética basada en exportaciones verificadas. Requiere adaptar y validar |
+| `ejemplo_tabla_local_particiones.json` | `local-tables` | `1TR_ECC_DOCUMENTOS_DEMO_Delta` | Forma de la anotación RANGE en una tabla local de cambios | Referencia sintética. Usar sobre la exportación real de la tabla |
+
+### Replicación ODP, captura y particiones
+
+- Confirma capacidades de la conexión y del extractor. En el patrón observado, `loadType=REPLICATE` corresponde a inicial + delta. Mantén `truncate=false` si la carga no requiere reemplazar el destino.
+- La captura es una decisión del diseño. En las exportaciones estudiadas, el destino físico `<objeto>_Delta` declara metadatos CDC y columnas `Change_Type` y `Change_Date`; `<objeto>` queda como vista de activos. Relee ambos y conserva la clave y su orden según el contrato de origen y destino. Verifica los tipos de RF frente a un export del mismo conector. La longitud de una cadena no prueba que sea fecha.
+- En el patrón comprobado, el CLI rechazó la actualización de la vista de activos como tabla local. Para particionar, exporta la tabla física de cambios, añade `@DataWarehouse.partition` a una copia y revisa elementos, límites y rangos frente a los datos del tenant. No reutilices los cortes del ejemplo como valores de negocio.
+- Que el CSN pase comprobaciones locales no acredita que el flujo se ejecute ni que el extractor admita delta. Mantén la confirmación explícita de creación, actualización y primera ejecución por separado.
+
 
 ## Dónde va cada pieza (resumen)
 **Vista gráfica:** `definitions.<VISTA>` es un CSN normal, sin `@DataWarehouse.sqlEditor.query`. Lleva `elements` y una `query.SELECT` en CXN **plana** si solo hay filtro, proyección y calculadas: `from.ref` + `columns` + `where`. Las columnas calculadas van con `xpr`/`func` y los renombrados con `as`. Lo que la hace gráfica está en `editorSettings.<VISTA>`:
