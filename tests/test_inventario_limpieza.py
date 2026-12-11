@@ -29,7 +29,7 @@ class LimpiezaTest(unittest.TestCase):
             consumer = {"definitions": {"C": {"query": {"SELECT": {"from": {"ref": ["BASE.V"]}}}}}}
             preparar("norte", "BASE", [{"technicalName": "V"}, {"technicalName": "D", "deployed": False}],
                      {"V": base, "D": borrador})
-            preparar("sur", "BASE", [{"technicalName": "V"}], {"V": base})
+            preparar("sur", "BASE", [{"technicalName": "V", "deployed": True}], {"V": base})
             preparar("norte", "CONSUMO", [{"technicalName": "C"}], {"C": consumer})
 
             def auditar(tenant, *args):
@@ -48,7 +48,10 @@ class LimpiezaTest(unittest.TestCase):
             self.assertIn("error_estructural", norte["D"]["hallazgos"])
             sur = auditar("sur")
             self.assertEqual(sur["V"]["consumidores"], [])
-            self.assertIn("sin_consumidores_detectados", sur["V"]["hallazgos"])
+            self.assertIn("desplegado_sin_consumidores_detectados", sur["V"]["hallazgos"])
+            self.assertNotIn("desplegado_sin_consumidores_detectados", norte["V"]["hallazgos"])
+            informe = (raiz / "resultado-sur/resumen.md").read_text(encoding="utf-8")
+            self.assertIn("Desplegados sin consumidores detectados (1)", informe)
             with self.assertRaises(subprocess.CalledProcessError):
                 auditar("sur", "--csn", "BASE", str(raiz / "norte/espacios/BASE/csn"))
 

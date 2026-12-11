@@ -211,6 +211,8 @@ def generar(raiz, tenant, principal, otros=(), carpetas=None, pendientes=()):
             recomendaciones.append("Verificar las dependencias en los espacios o fuentes correspondientes.")
         if not refs and archivo and not errores and clave not in ambiguos:
             hallazgos.append("sin_consumidores_detectados")
+            if estado == "desplegado":
+                hallazgos.append("desplegado_sin_consumidores_detectados")
             recomendaciones.append("Verificar propietarios, consumidores externos y otros espacios antes de valorar retirada.")
         if not archivo or clave in ambiguos or estado == "no_comprobado":
             hallazgos.append("evidencia_incompleta")
@@ -315,6 +317,51 @@ def ejecutar_plan(archivo, confirmacion):
     return {"guardados": guardados, "reutilizados": reutilizados, "errores": errores}
 
 
+def informe_legible(resumen, filas):
+    def celda(valor):
+        return str(valor).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("|", "&#124;").replace("\n", " ").replace("\r", " ")
+
+    contadores = resumen["hallazgos"]
+    lineas = [
+        f"# Limpieza de {celda(resumen['tenant'])} / {celda(resumen['espacio'])}", "",
+        f"**{resumen['total_objetos']} objetos en el inventario.** El informe usa las copias indicadas abajo.",
+        "",
+        "| Espacio revisado | Objetos | CSN revisados | Fecha de la copia (UTC) |",
+        "|---|---:|---:|---|",
+    ]
+    for ambito in resumen["cobertura"]:
+        lineas.append(f"| {celda(ambito['espacio'])} | {ambito['objetos']} | {ambito['csn_revisados']} | "
+                      f"{celda(ambito['fecha_utc'] or 'Sin fecha')} |")
+    total_estado_desconocido = sum(f["despliegue"] == "no_comprobado" for f in filas)
+    lineas += ["", f"**Despliegue sin comprobar en {total_estado_desconocido} objetos.** "
+               "El consumo en SAC, AFO y otras fuentes externas queda por verificar.", ""]
+    grupos = (
+        ("error_estructural", "Errores estructurales", "Revisar el error y su impacto antes de corregir."),
+        ("desplegado_sin_consumidores_detectados", "Desplegados sin consumidores detectados",
+         "Confirmar con el responsable y revisar el consumo externo."),
+        ("sin_desplegar", "Sin desplegar", "Confirmar si sigue siendo un borrador activo."),
+        ("referencias_sin_resolver", "Dependencias por comprobar", "Buscar la referencia en su espacio o fuente."),
+        ("sin_consumidores_detectados", "Sin consumidores detectados, con despliegue pendiente de comprobar",
+         "Comprobar el despliegue y el uso antes de decidir."),
+    )
+    for codigo, titulo, accion in grupos:
+        casos = [f for f in filas if codigo in f["hallazgos"] and (
+            codigo != "sin_consumidores_detectados" or f["despliegue"] == "no_comprobado")]
+        lineas += [f"## {titulo} ({len(casos)})", ""]
+        if casos:
+            ordenados = sorted(casos, key=lambda f: (-len(f["consumidores"]), f["objeto"]))
+            lineas += [f"- **{celda(f['objeto'])}** · {celda(f['tipo'])}. {accion}" for f in ordenados[:20]]
+            if len(casos) > 20:
+                lineas.append(f"- Otros {len(casos) - 20} en el CSV.")
+        else:
+            lineas.append("Ninguno confirmado con la evidencia disponible.")
+        lineas.append("")
+    lineas += [f"**Evidencia incompleta en {contadores.get('evidencia_incompleta', 0)} objetos.** "
+               "Completa solo lo necesario para la decisión. Un objeto sin referencias observadas puede seguir en uso.",
+               "", "[Ver el CSV completo](inventario.csv)", ""]
+    return "\n".join(lineas)
+
+
 def guardar(salida, resumen, filas):
     salida.mkdir(parents=True, exist_ok=False)
     if (plan := resumen.pop("plan_lectura", None)) is not None:
@@ -325,6 +372,7 @@ def guardar(salida, resumen, filas):
             resumen["host_lectura"] = plan["host"]
     for nombre, datos in (("resumen", resumen), ("inventario", filas)):
         (salida / f"{nombre}.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
+    (salida / "resumen.md").write_text(informe_legible(resumen, filas), encoding="utf-8")
     campos = ("tenant", "espacio", "tipo", "objeto", "despliegue", "consumidores", "csn", "errores",
               "referencias_sin_resolver", "hallazgos", "recomendaciones")
     with (salida / "inventario.csv").open("w", encoding="utf-8-sig", newline="") as archivo:
