@@ -57,7 +57,7 @@ class CatalogoSAC:
         }).encode()
         token = self.leer_json(Request(oauth, data=datos))["access_token"]
         historias = self.leer_json(Request(
-            host + "/api/v1/stories?includeModels=true",
+            host + "/api/v1/stories?include=models",
             headers={
                 "Authorization": "Bearer " + token,
                 "Accept": "application/json",
@@ -84,16 +84,26 @@ class CatalogoSAC:
             nombre = historia.get("name")
             nombre = nombre if isinstance(nombre, str) else ""
             modelos = historia.get("models")
-            ids = sorted({
-                m["modelId"] for m in modelos
-                if isinstance(m, dict) and isinstance(m.get("modelId"), str)
-            }) if isinstance(modelos, list) else []
+            modelos = [m for m in modelos if isinstance(m, dict)] if isinstance(modelos, list) else []
+            ids = set()
+            for modelo in modelos:
+                for campo in ("id", "modelId"):
+                    valor = modelo.get(campo)
+                    if isinstance(valor, str) and valor.strip():
+                        ids.add(valor)
+                        break
+            ids = sorted(ids)
+            conexion_visible = any(
+                isinstance(m.get("remoteConnection"), dict) and bool(m["remoteConnection"])
+                for m in modelos
+            )
             sin_modelos_visibles += not ids
             if (texto.casefold() in f"{nombre} {sid}".casefold()
                     and (not modelo_sac_id or modelo_sac_id in ids)):
                 coincidencias.append({
                     "id": sid[:128], "nombre": nombre[:160], "modelos_sac": [mid[:128] for mid in ids[:10]],
                     "total_modelos_visibles": len(ids),
+                    "conexion_remota_visible": conexion_visible,
                 })
         pagina = coincidencias[desde:desde + limite]
         return {

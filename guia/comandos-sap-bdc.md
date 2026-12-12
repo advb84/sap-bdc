@@ -124,3 +124,5 @@ Abre primero `resumen.md`. Muestra cobertura y acciones. Usa `inventario.csv` pa
 ## SAP Analytics Cloud (SAC)
 
 Usa `/sap-bdc-datos:conectar-sac` para configurar un tenant y buscar historias y modelos visibles en modo de lectura. Consulta la [configuración paso a paso](piloto-sac.md).
+
+SAC devuelve los IDs de los modelos que puede mostrar. El campo `conexion_remota_visible` indica si SAC aporta metadatos de conexión. Para confirmar un consumidor de Datasphere, verifica el espacio y el objeto de origen.

@@ -26,7 +26,7 @@ class CatalogoTest(unittest.TestCase):
     def test_dos_tenants_y_cache(self):
         a = self.cliente("tenant-a", {
             "storyId": "1", "name": "Presupuesto A",
-            "models": [{"modelId": "m1"}], "unrelated": "not-returned",
+            "models": [{"id": "m1", "remoteConnection": {"host": "not-returned"}}, {"modelId": "legacy"}], "unrelated": "not-returned",
         })
         b = self.cliente("tenant-b", {"id": "1", "name": "Presupuesto B"})
         self.assertEqual(a.buscar(texto="presupuesto")["coincidencias"], 1)
@@ -34,6 +34,8 @@ class CatalogoTest(unittest.TestCase):
         self.assertEqual(resultado["historias"][0]["nombre"], "Presupuesto A")
         self.assertEqual(resultado["consumo_datasphere"], "sin comprobar")
         self.assertNotIn("not-returned", json.dumps(resultado))
+        self.assertTrue(resultado["historias"][0]["conexion_remota_visible"])
+        self.assertEqual(resultado["historias"][0]["modelos_sac"], ["legacy", "m1"])
         self.assertEqual(b.buscar(modelo_sac_id="m1")["coincidencias"], 0)
         resultado_b = b.buscar()
         self.assertEqual(resultado_b["historias_sin_modelo_visible"], 1)
@@ -43,6 +45,7 @@ class CatalogoTest(unittest.TestCase):
             oauth, historias = [c.args[0] for c in cliente.leer_json.call_args_list]
             self.assertEqual(oauth.get_method(), "POST")
             self.assertEqual(historias.get_method(), "GET")
+            self.assertTrue(historias.full_url.endswith("/api/v1/stories?include=models"))
             self.assertEqual(historias.get_header("X-sap-sac-custom-auth"), "true")
             self.assertIsNone(oauth.get_header("X-sap-sac-custom-auth"))
             self.assertTrue(historias.full_url.startswith(f"https://{alias}."))

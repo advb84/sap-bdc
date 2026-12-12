@@ -20,3 +20,5 @@ Puedes consultar estas instrucciones desde `/sap-bdc-datos:conectar-sac`. El pil
 
 - [API REST de SAP Analytics Cloud](https://help.sap.com/docs/SAP_ANALYTICS_CLOUD/14cac91febef464dbb1efce20e3f1613/3ccfab3348dd407db089accb66cff9a2.html)
 - [Conexión MCP de Claude Code](https://code.claude.com/docs/en/mcp)
+
+SAC devuelve los IDs de los modelos que puede mostrar. El campo `conexion_remota_visible` indica si SAC aporta metadatos de conexión. Para confirmar un consumidor de Datasphere, verifica el espacio y el objeto de origen.
