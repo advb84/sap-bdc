@@ -1,19 +1,22 @@
-# Piloto de SAP Analytics Cloud
+# SAP Analytics Cloud en Claude Code
 
-Conector local y opcional para buscar historias y sus IDs de modelo SAC visibles. El catálogo se reutiliza en memoria cinco minutos. Claude recibe páginas de hasta 30 historias. El piloto registra el cruce con Datasphere como «sin comprobar». Para confirmarlo hace falta una asociación verificada al host, espacio y objeto de origen.
+El complemento de datos incluye una conexión opcional para buscar historias SAC y los IDs de modelo visibles. Configura cada tenant con su propio alias. El catálogo se reutiliza en memoria durante cinco minutos. Claude recibe páginas de hasta 30 historias.
 
-## Configuración
+## Configuración en Windows
 
-1. Usa un cliente OAuth autorizado de SAC con acceso a Story Listing.
-2. En un entorno virtual local, instala `plugins/sap-bdc-datos/herramientas/requirements-sac.txt` con pip.
-3. Proporciona `SAC_HOST`, `SAC_TOKEN_URL`, `SAC_CLIENT_ID` y `SAC_CLIENT_SECRET` en el entorno local del proceso que inicia Claude Code. Mantén el secreto fuera del chat, Git y la configuración MCP. Usa una sesión y un entorno por tenant.
-4. En Claude Code registra el servidor indicando las rutas absolutas locales al Python del entorno virtual y a `sac_mcp.py`.
+1. Instala el ZIP candidato y elige el complemento de datos.
+2. En SAC, usa un cliente OAuth con permiso **Story Listing**. Ten a mano el origen HTTPS de SAC, la URL de token, el Client ID y el Client Secret.
+3. En PowerShell, abre la carpeta `plugins\sap-bdc-datos\herramientas` de la instalación del marketplace y ejecuta:
 
 ```powershell
-claude mcp add --transport stdio --scope local sap-sac -- "RUTA_A_PYTHON.EXE" "RUTA_A_SAC_MCP.PY"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\conectar_sac.ps1 -Alias cliente-demo -SacHost 'https://TENANT.sapanalytics.cloud' -TokenUrl 'URL_HTTPS_DEL_TOKEN'
 ```
 
-Comprueba `/mcp` en una sesión nueva. Pide «Busca historias de presupuesto en SAC en modo lectura, máximo 10». El conector consulta metadatos de historias y se autentica con OAuth. Para repetir la consulta contra SAC y descartar la copia en memoria indica `refrescar=true`.
+El configurador instala el SDK MCP en un entorno separado, guarda las credenciales en Windows y registra `sap-sac-cliente-demo` en Claude Code. Introduce los secretos en el terminal cuando los pida. Para renovar las credenciales del mismo alias y las mismas URLs, repite el comando con `-SoloCredenciales`.
+
+4. Abre otra sesión y comprueba `/mcp`. Pide «En sap-sac-cliente-demo, busca hasta 10 historias de presupuesto y muestra los IDs de modelo visibles». Pide refrescar solo si necesitas consultar de nuevo SAC.
+
+Puedes consultar estas instrucciones desde `/sap-bdc-datos:conectar-sac`. El piloto registra el cruce con Datasphere como «sin comprobar». Para confirmarlo hace falta una asociación verificada al host, espacio y objeto de origen.
 
 - [API REST de SAP Analytics Cloud](https://help.sap.com/docs/SAP_ANALYTICS_CLOUD/14cac91febef464dbb1efce20e3f1613/3ccfab3348dd407db089accb66cff9a2.html)
 - [Conexión MCP de Claude Code](https://code.claude.com/docs/en/mcp)
