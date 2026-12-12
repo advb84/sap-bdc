@@ -40,6 +40,8 @@ class CatalogoTest(unittest.TestCase):
             oauth, historias = [c.args[0] for c in cliente.leer_json.call_args_list]
             self.assertEqual(oauth.get_method(), "POST")
             self.assertEqual(historias.get_method(), "GET")
+            self.assertEqual(historias.get_header("X-sap-sac-custom-auth"), "true")
+            self.assertIsNone(oauth.get_header("X-sap-sac-custom-auth"))
             self.assertTrue(historias.full_url.startswith(f"https://{alias}."))
             self.assertNotIn(b"fake-secret", str(historias.headers).encode())
 

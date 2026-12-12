@@ -48,7 +48,11 @@ class CatalogoSAC:
         token = self.leer_json(Request(oauth, data=datos))["access_token"]
         historias = self.leer_json(Request(
             host + "/api/v1/stories?includeModels=true",
-            headers={"Authorization": "Bearer " + token, "Accept": "application/json"},
+            headers={
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json",
+                "x-sap-sac-custom-auth": "true",
+            },
         ))
         if not isinstance(historias, list) or any(
             not isinstance(h, dict) or not isinstance(h.get("storyId"), str)
