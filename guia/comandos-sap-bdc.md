@@ -1,6 +1,6 @@
 # Guía de comandos de SAP BDC para Claude Code
 
-Referencia para **SAP BDC 2.0.0 estable** y **2.0.1-rc.6**. El perfil MCP de auditoría está disponible desde la RC1. El catálogo local de capacidades del CLI se añadió en la RC2.
+Describe las funciones disponibles en SAP BDC 2.0.1-rc.6.
 
 ## Dónde escribirlos
 
@@ -27,10 +27,11 @@ Referencia para **SAP BDC 2.0.0 estable** y **2.0.1-rc.6**. El perfil MCP de aud
 | `/sap-bdc:inventario UB-DSP CONTROL_PRESUP_DESA` | Resume la última copia local del espacio. Si falta un ámbito claro, pregunta. |
 | `/sap-bdc:inventario actualizar UB-DSP CONTROL_PRESUP_DESA` | Lee metadatos de SAP por CLI y guarda una copia local fechada. |
 | `/sap-bdc:inventario cambios UB-DSP CONTROL_PRESUP_DESA` | Compara las dos últimas copias completas y muestra altas, bajas y modificaciones del inventario. |
+| `/sap-bdc:limpieza` | Audita el inventario y los CSN locales por espacio y genera un informe. |
 | `/sap-bdc:revisor UB-DSP` | Pide el espacio y el desarrollo. Puedes pasar directamente la ruta de una carpeta de desarrollo con los CSN. |
 | `/sap-bdc:documentador UB-DSP 3VR_FM_GRUPO_VINCULACION` | Documenta el objeto o su linaje. Si faltan definiciones puede leerlas por CLI. Para Word, pide formato y confirma si quieres también PDF. |
 | `/sap-bdc:fuentes-afo` | Inspecciona un libro o carpeta de AFO. Puedes añadir la ruta. Identifica fuentes sin abrir Excel. |
-| `/sap-bdc:datasphere` | Pide un plan, una modificación o una validación. Para un objeto existente, la definición exportada es la referencia principal desde la RC2. |
+| `/sap-bdc:datasphere` | Pide un plan, una modificación o una validación. Para un objeto existente, la definición exportada es la referencia principal. |
 
 **Peticiones listas para usar**
 
@@ -54,10 +55,11 @@ El vigilante consulta la conexión y el historial de cargas. Para configurarlo s
 | Agente | Cómo se usa |
 |---|---|
 | `revisor-csn` | Lo llama la skill `revisor` para evaluar definiciones locales. |
+| `limpieza-objetos` | Interpreta el informe de limpieza cuando el resumen requiere contexto adicional. |
 | `documentador-dsp` | Lo llama `documentador` para analizar el alcance y preparar el contenido del informe. |
 | `vigilante-cargas-<alias>` | Se genera al configurar el vigilante y se carga en sesiones nuevas. Su alcance es el tenant configurado. |
 
-El **perfil MCP de auditoría** es un ajuste por tenant, no un comando de chat. En la candidata se activa con `set DSP_MCP_PROFILE=auditoria` en su `tenant.cmd` y una sesión nueva con el parche aplicado. Limita las llamadas del servidor MCP a su lista de lectura. Los permisos del CLI se gestionan por separado.
+El **perfil MCP de auditoría** es un ajuste por tenant, no un comando de chat. Actívalo con `set DSP_MCP_PROFILE=auditoria` en su `tenant.cmd` y una sesión nueva con el parche aplicado. Limita las llamadas del servidor MCP a su lista de lectura. Los permisos del CLI se gestionan por separado.
 
 ## 4. Comandos de PowerShell
 
@@ -66,7 +68,7 @@ El **perfil MCP de auditoría** es un ajuste por tenant, no un comando de chat. 
 | `.\instalar.cmd` | Instala o actualiza desde la carpeta que descomprimiste. |
 | `.\actualizar.ps1` | Consulta qué versión estable está publicada. |
 | `.\actualizar.ps1 -Instalar` | Instala la estable publicada. |
-| `.\actualizar.ps1 -Version 2.0.1-rc.6 -Instalar` | Instala esa candidata de forma explícita. |
+| `.\actualizar.ps1 -Version 2.0.1-rc.6 -Instalar` | Instala la versión indicada de forma explícita. |
 | `.\actualizar.ps1 -Version 2.0.0 -Instalar -PermitirRetroceso` | Vuelve a 2.0.0 desde una candidata posterior. |
 | `claude plugin list --json` | Comprueba qué plugins y versiones están registrados. |
 | `claude plugin marketplace list --json` | Comprueba el catálogo registrado. |
@@ -77,7 +79,7 @@ El **perfil MCP de auditoría** es un ajuste por tenant, no un comando de chat. 
 | `datasphere spaces list --host <HOST>` | Lista los espacios accesibles en el host indicado. Es una lectura real. |
 | `datasphere objects views list --space <ESPACIO> --host <HOST>` | Lista vistas de ese espacio en SAP. |
 
-Desde **RC2**, también puedes consultar el catálogo sin navegar por toda la ayuda:
+Puedes consultar el catálogo local indicando la familia que necesitas.
 
 ```powershell
 $ref = 'C:\Claude\plugins\sap-bdc\plugins\sap-bdc\referencias'
@@ -87,36 +89,34 @@ python "$ref\capacidades_cli.py" er-models
 
 El catálogo indica operaciones anunciadas, no permisos ni validación de un subtipo. Para crear, actualizar, borrar, desplegar o ejecutar una cadena, identifica antes el **tenant, espacio, objeto y acción** y confirma el plan. Revisar una definición, vigilar una carga o consultar un inventario local no autoriza una escritura en SAP.
 
-## 5. Funciones añadidas en la candidata
+## 5. Auditoría, replicación y limpieza
 
-Las funciones de esta sección se incluyen en la candidata 2.0.1-rc.6. La guía de instalación anterior también sirve para la estable 2.0.0.
+### Perfil MCP de auditoría
 
-### Perfil MCP de auditoría · RC1
-
-En el tenant elegido, usa `set DSP_MCP_PROFILE=auditoria` en su `tenant.cmd`. Instala la candidata con el plugin de datos, aplica el parche con `/sap-bdc-datos:configurar` si falta y abre una sesión nueva.
+En el tenant elegido, usa `set DSP_MCP_PROFILE=auditoria` en su `tenant.cmd`. Instala también el plugin de datos, aplica el parche con `/sap-bdc-datos:configurar` si falta y abre una sesión nueva.
 
 Permite consultar conexión, metadatos, definiciones e historial. MCP rechaza acciones fuera de su catálogo de lectura antes de enviarlas a SAP. Los permisos del CLI se gestionan por separado.
 
-### Catálogo del CLI y objetos sin ejemplo · RC2
+### Catálogo del CLI y objetos sin ejemplo
 
 Consulta la ayuda del CLI o la ficha local con `capacidades_cli.py <familia>`. El catálogo guarda las operaciones anunciadas por versión e instalación del CLI.
 
 Para modificar un objeto, parte de su exportación `read` y revisa el diff. Para uno nuevo, usa una referencia del mismo subtipo, una exportación autorizada o una especificación oficial suficiente. Si falta el formato, avanza con el diseño y señala qué evidencia necesitas.
 
-### Referencias de replicación · RC3
+### Referencias de replicación
 
 En las referencias CSN hay dos ejemplos sintéticos para adaptar: `ejemplo_replication_flow_odp_delta.json` y `ejemplo_tabla_local_particiones.json`. Cubren carga inicial y delta ODP con captura de cambios y particiones por rango.
 
 Verifica el conector, las claves y los rangos del destino real. Los ejemplos pasaron el validador local. Su ejecución en SAP requiere validación en el tenant elegido y aprobación.
 
-### Limpieza por tenant y espacio · RC3 a RC6
+### Limpieza por tenant y espacio
 
 Escribe `/sap-bdc:limpieza` e indica alias y espacio. Incluye otros espacios del mismo tenant si quieres comprobar dependencias en ambos sentidos. Indica qué consumidores externos, como SAC o AFO, siguen pendientes.
 
-Desde RC4, Python reutiliza el inventario y los CSN locales identificables. Si encuentra copias conflictivas, pide evidencia para elegir. Lee el resumen antes de abrir definiciones y evita repetir lecturas.
+Python reutiliza el inventario y los CSN locales identificables. Si encuentra copias conflictivas, pide evidencia para elegir. Lee el resumen antes de abrir definiciones y evita repetir lecturas.
 
-Desde RC5, Claude propone solo las definiciones faltantes que aportan evidencia, en lotes de hasta 20. Presenta tenant, host, espacio, tipo y objetos. Espera tu OK por lote antes de usar `read`. Si cambia el alcance, pide otro OK. La limpieza analiza y recomienda en modo lectura.
+Claude propone solo las definiciones faltantes que aportan evidencia, en lotes de hasta 20. Presenta tenant, host, espacio, tipo y objetos. Espera tu OK por lote antes de usar `read`. Si cambia el alcance, pide otro OK. La limpieza analiza y recomienda en modo lectura.
 
-Desde RC6, abre primero `resumen.md`. Muestra cobertura y acciones. Usa `inventario.csv` para el detalle. Distingue errores estructurales, objetos sin desplegar y desplegados sin consumidores detectados. Un estado desconocido queda pendiente. La ausencia de referencias observadas por sí sola no acredita desuso.
+Abre primero `resumen.md`. Muestra cobertura y acciones. Usa `inventario.csv` para el detalle. Distingue errores estructurales, objetos sin desplegar y desplegados sin consumidores detectados. Un estado desconocido queda pendiente. La ausencia de referencias observadas por sí sola no acredita desuso.
 
-[Índice de referencias CSN de la candidata](https://github.com/advb84/sap-bdc/blob/v2.0.1-rc.6/plugins/sap-bdc/referencias/csn/README.md)
+[Índice de referencias CSN](https://github.com/advb84/sap-bdc/blob/v2.0.1-rc.6/plugins/sap-bdc/referencias/csn/README.md)

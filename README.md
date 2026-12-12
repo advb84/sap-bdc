@@ -53,7 +53,7 @@ Descomprimir el zip nuevo y volver a ejecutar `instalar.cmd`: copia la versión 
 3. Publica el ZIP adjunto en GitHub Releases. Identifica las candidatas como pre-release de validación. Marca como Latest solo una versión estable aprobada. Incluye cambios, pruebas, limitaciones e instrucciones de instalación y rollback.
 4. Si necesitas corregir una versión ya publicada, prepara un número nuevo. Conserva el ZIP de la versión anterior como referencia de rollback.
 
-**Documentación de cada versión.** Antes de publicar una funcionalidad, actualiza la [guía de comandos en GitHub](guia/comandos-sap-bdc.md) y la [guía de puesta en marcha en Word](guia/Guia_Puesta_en_Marcha_SAP_BDC_v2.0.docx). Incluye versión mínima, forma de uso, un ejemplo cuando ayude, permisos y límites. Comprueba los enlaces y abre el Word antes de publicar. Identifica las funciones de candidatas para que se distingan de las disponibles en la estable.
+**Documentación de cada versión.** Actualiza la [guía de comandos en GitHub](guia/comandos-sap-bdc.md) y la [guía de puesta en marcha en Word](guia/Guia_Puesta_en_Marcha_SAP_BDC_v2.0.docx) con el comportamiento de la última versión publicada, sea estable o candidata. Indica una sola vez qué versión describe la guía. Integra los cambios en su sección de uso y conserva el historial en GitHub Releases. Verifica los enlaces, el índice y el Word antes de publicar.
 
 ## Mantener
 - Ejemplos CSN: `plugins/sap-bdc/referencias/csn/` (índice en su `README.md`).
