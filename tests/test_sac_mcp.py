@@ -76,5 +76,58 @@ class CatalogoTest(unittest.TestCase):
         ))
 
 
+    def test_copia_exige_confirmacion_y_habilitacion(self):
+        c = self.cliente("tenant-a", {"id": "source", "name": "Plantilla"})
+        confirmar = unittest.mock.Mock(return_value=False)
+        with patch.object(SAC, "build_opener") as opener:
+            self.assertEqual(SAC.copiar_historia_core(c, "source", "Pruebas", confirmar),
+                             {"estado": "copia deshabilitada"})
+            confirmar.assert_not_called()
+            c.entorno["SAC_HABILITAR_COPIA"] = "1"
+            self.assertEqual(SAC.copiar_historia_core(c, "source", "Pruebas", confirmar),
+                             {"estado": "cancelado"})
+            self.assertIn("Carpeta destino: Pruebas", confirmar.call_args.args[0])
+            self.assertIn("tenant-a.sapanalytics.example", confirmar.call_args.args[0])
+            opener.assert_not_called()
+        self.assertEqual(c.leer_json.call_count, 2)
+
+    def test_copia_csrf_post_unico_y_verificacion(self):
+        c = self.cliente("tenant-a", {"id": "source", "name": "Plantilla"})
+        c.entorno["SAC_HABILITAR_COPIA"] = "1"
+        c.leer_json.side_effect = [
+            {"access_token": "simulado"}, [{"id": "source"}], [{"id": "new"}]
+        ]
+        csrf = unittest.mock.MagicMock()
+        csrf.__enter__.return_value.headers = {"x-csrf-token": "csrf-simulado"}
+        copia = unittest.mock.MagicMock()
+        copia.__enter__.return_value.status = 201
+        copia.__enter__.return_value.read.return_value = b'{"id":"new"}'
+        with patch.object(SAC, "build_opener") as build:
+            http = build.return_value
+            http.open.side_effect = [csrf, copia]
+            resultado = SAC.copiar_historia_core(c, "source", "Pruebas & QA", lambda _: True)
+        fetch, post = [call.args[0] for call in http.open.call_args_list]
+        self.assertEqual(fetch.get_method(), "GET")
+        self.assertEqual(fetch.get_header("X-csrf-token"), "fetch")
+        self.assertEqual(post.get_method(), "POST")
+        self.assertTrue(post.full_url.endswith("/api/v1/stories?copyFrom=source&copyTo=Pruebas+%26+QA"))
+        self.assertEqual(post.get_header("X-csrf-token"), "csrf-simulado")
+        self.assertTrue(resultado["verificada_en_listado"])
+        self.assertEqual(resultado["id"], "new")
+
+    def test_copia_no_reintenta_si_post_agota_tiempo(self):
+        c = self.cliente("tenant-a", {"id": "source"})
+        c.entorno["SAC_HABILITAR_COPIA"] = "1"
+        csrf = unittest.mock.MagicMock()
+        csrf.__enter__.return_value.headers = {"x-csrf-token": "simulado"}
+        with patch.object(SAC, "build_opener") as build:
+            http = build.return_value
+            http.open.side_effect = [csrf, TimeoutError()]
+            resultado = SAC.copiar_historia_core(c, "source", "Pruebas", lambda _: True)
+        self.assertIn("sin verificar", resultado["estado"])
+        self.assertEqual(http.open.call_count, 2)
+
+
+
 if __name__ == "__main__":
     unittest.main()

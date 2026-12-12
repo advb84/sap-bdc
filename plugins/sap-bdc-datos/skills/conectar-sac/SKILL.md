@@ -11,3 +11,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\conectar_sac.ps1 -Alias cl
 ```
 
 En una nueva sesión, comprueba `/mcp` y pide una búsqueda breve en el alias elegido. Reutiliza el catálogo y pide refrescar solo si hace falta. Los IDs de modelo SAC visibles no acreditan el consumo de un objeto de Datasphere.
+
+Para habilitar copias, el usuario ejecuta el configurador con `-HabilitarCopia` y usa un cliente OAuth con Story Listing y Story Handling. Solicita origen y carpeta. La escritura requiere pulsar Sí en la ventana local de Windows que muestra el conector para esa copia.

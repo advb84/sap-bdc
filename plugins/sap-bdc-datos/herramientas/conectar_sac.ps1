@@ -3,6 +3,7 @@
     [Parameter(Mandatory)][string]$SacHost,
     [Parameter(Mandatory)][string]$TokenUrl,
     [switch]$Servidor,
+    [switch]$HabilitarCopia,
     [switch]$SoloCredenciales
 )
 $ErrorActionPreference = 'Stop'
@@ -18,6 +19,7 @@ foreach ($address in @($SacHost, $TokenUrl)) {
 if (([uri]$SacHost).AbsolutePath -ne '/') { throw 'Indica solo el origen HTTPS de SAC.' }
 
 $name = "sap-sac-$($Alias.ToLowerInvariant())"
+if ($HabilitarCopia) { $name += "-copia" }
 $sha = [Security.Cryptography.SHA256]::Create()
 try {
     $key = [BitConverter]::ToString($sha.ComputeHash(
@@ -37,6 +39,7 @@ if ($Servidor) {
     $env:SAC_TOKEN_URL = $TokenUrl
     $env:SAC_CLIENT_ID = $credential[0]
     $env:SAC_CLIENT_SECRET = $credential[1]
+    $env:SAC_HABILITAR_COPIA = if ($HabilitarCopia) { "1" } else { "0" }
     try {
         & $py $serverScript
         exit $LASTEXITCODE
@@ -69,7 +72,8 @@ $secret = $null
 $clientId = $null
 
 if (-not $SoloCredenciales) {
-    & claude mcp add --transport stdio --scope user $name -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Servidor -Alias $Alias -SacHost $SacHost -TokenUrl $TokenUrl
+    $opciones = if ($HabilitarCopia) { @('-HabilitarCopia') } else { @() }
+    & claude mcp add --transport stdio --scope user $name -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Servidor -Alias $Alias -SacHost $SacHost -TokenUrl $TokenUrl @opciones
     if ($LASTEXITCODE -ne 0) { throw "No se pudo registrar $name. Si ya existe, comprueba su configuración con claude mcp get." }
 }
 Write-Host "Credencial SAC guardada para $name. Abre otra sesión y comprueba el conector en /mcp."

@@ -22,3 +22,14 @@ Puedes consultar estas instrucciones desde `/sap-bdc-datos:conectar-sac`. El pil
 - [Conexión MCP de Claude Code](https://code.claude.com/docs/en/mcp)
 
 SAC devuelve los IDs de los modelos que puede mostrar. El campo `conexion_remota_visible` indica si SAC aporta metadatos de conexión. Para confirmar un consumidor de Datasphere, verifica el espacio y el objeto de origen.
+
+## Copiar una historia con aprobación
+
+Configura un cliente OAuth autorizado con **Story Listing** y **Story Handling**. Desde la carpeta de herramientas del marketplace instalado, ejecuta el mismo configurador anterior con `-HabilitarCopia`. Se registra un servidor separado, `sap-sac-<alias>-copia`, con su propia credencial guardada en Windows.
+
+En una sesión nueva pide: «Usa sap-sac-cliente-demo-copia para copiar la historia con ID <id> a la carpeta <nombre de carpeta>. Muéstrame el destino y espera mi autorización». El conector comprueba que la historia sea visible y abre una ventana local de Windows. Revisa el host, el ID y la carpeta, y pulsa **Sí** para autorizar una sola copia. La opción predeterminada es **No**. SAC asigna el nombre de la copia.
+
+La operación está preparada para el dominio SAC con CSRF. Si SAC devuelve el ID nuevo, el conector intenta verificarlo en el listado. Ante una respuesta incierta, comprueba el inventario antes de solicitar otra copia. Cambiar el modelo o los gráficos requiere una operación aparte.
+
+- [Copia de historias mediante REST, SAP Community](https://community.sap.com/t5/technology-blog-posts-by-sap/sap-analytics-cloud-apis-getting-started-guide/bc-p/13385813/highlight/true)
+- [Permisos OAuth en SAC](https://help.sap.com/docs/SAP_ANALYTICS_CLOUD/00f68c2e08b941f081002fd3691d86a7/4f43b54398fc4acaa5efa32badfe3df6.html?locale=en_GB)
