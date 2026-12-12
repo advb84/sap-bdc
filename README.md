@@ -53,11 +53,12 @@ Descomprimir el zip nuevo y volver a ejecutar `instalar.cmd`: copia la versión 
 3. Publica el ZIP adjunto en GitHub Releases. Identifica las candidatas como pre-release de validación. Marca como Latest solo una versión estable aprobada. Incluye cambios, pruebas, limitaciones e instrucciones de instalación y rollback.
 4. Si necesitas corregir una versión ya publicada, prepara un número nuevo. Conserva el ZIP de la versión anterior como referencia de rollback.
 
+**Documentación de cada versión.** Antes de publicar una funcionalidad, actualiza la [guía de comandos en GitHub](guia/comandos-sap-bdc.md) y la [guía de puesta en marcha en Word](guia/Guia_Puesta_en_Marcha_SAP_BDC_v2.0.docx). Incluye versión mínima, forma de uso, un ejemplo cuando ayude, permisos y límites. Comprueba los enlaces y abre el Word antes de publicar. Identifica las funciones de candidatas para que se distingan de las disponibles en la estable.
+
 ## Mantener
 - Ejemplos CSN: `plugins/sap-bdc/referencias/csn/` (índice en su `README.md`).
 - Norma de nomenclatura: `plugins/sap-bdc/referencias/nomenclatura.md`.
 - Documentos con formato estándar: `plugins/sap-bdc/referencias/documentos/` (librería `sap_bdc_docx.py` y `exportar_pdf.ps1`; incluye un formato estándar y admite plantillas Word por tenant).
 - Conocimiento compartido de un tenant: `plugins/sap-bdc/tenants/<alias>/conocimiento.md`.
 - Herramientas MCP (conectar tenants de cliente, lanzador, limpieza de secretos): `plugins/sap-bdc-datos/herramientas/`.
-- Guía: se genera con `python _publicar\gen_guia.py` (sube `VERSION` en el script) y `powershell -ExecutionPolicy Bypass -File plugins\sap-bdc\referencias\documentos\exportar_pdf.ps1 <guia.docx>`. Deja en `guia` solo la última versión: la librería de documentos la usa como plantilla.
 - Validar: `claude plugin validate C:\Claude\sap-bdc-plugins`.
