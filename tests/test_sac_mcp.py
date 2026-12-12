@@ -28,14 +28,17 @@ class CatalogoTest(unittest.TestCase):
             "storyId": "1", "name": "Presupuesto A",
             "models": [{"modelId": "m1"}], "unrelated": "not-returned",
         })
-        b = self.cliente("tenant-b", {"storyId": "1", "name": "Presupuesto B"})
+        b = self.cliente("tenant-b", {"id": "1", "name": "Presupuesto B"})
         self.assertEqual(a.buscar(texto="presupuesto")["coincidencias"], 1)
         resultado = a.buscar(modelo_sac_id="m1")
         self.assertEqual(resultado["historias"][0]["nombre"], "Presupuesto A")
         self.assertEqual(resultado["consumo_datasphere"], "sin comprobar")
         self.assertNotIn("not-returned", json.dumps(resultado))
         self.assertEqual(b.buscar(modelo_sac_id="m1")["coincidencias"], 0)
-        self.assertEqual(b.buscar()["historias_sin_modelo_visible"], 1)
+        resultado_b = b.buscar()
+        self.assertEqual(resultado_b["historias_sin_modelo_visible"], 1)
+        self.assertEqual(resultado_b["historias"][0]["id"], "1")
+        self.assertEqual(resultado_b["historias"][0]["nombre"], "Presupuesto B")
         for cliente, alias in [(a, "tenant-a"), (b, "tenant-b")]:
             oauth, historias = [c.args[0] for c in cliente.leer_json.call_args_list]
             self.assertEqual(oauth.get_method(), "POST")

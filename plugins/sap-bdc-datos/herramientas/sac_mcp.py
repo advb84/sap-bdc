@@ -23,6 +23,16 @@ def url_segura(valor, *, origen=False):
     return valor.rstrip("/") if origen else valor
 
 
+def id_historia(historia):
+    if not isinstance(historia, dict):
+        return None
+    for campo in ("storyId", "id"):
+        valor = historia.get(campo)
+        if isinstance(valor, str) and valor.strip():
+            return valor
+    return None
+
+
 class CatalogoSAC:
     def __init__(self, entorno):
         self.entorno = entorno
@@ -55,7 +65,7 @@ class CatalogoSAC:
             },
         ))
         if not isinstance(historias, list) or any(
-            not isinstance(h, dict) or not isinstance(h.get("storyId"), str)
+            id_historia(h) is None
             for h in historias
         ):
             raise ValueError("Formato de historias desconocido.")
@@ -70,7 +80,7 @@ class CatalogoSAC:
         coincidencias = []
         sin_modelos_visibles = 0
         for historia in self.historias:
-            sid = historia["storyId"]
+            sid = id_historia(historia)
             nombre = historia.get("name")
             nombre = nombre if isinstance(nombre, str) else ""
             modelos = historia.get("models")
