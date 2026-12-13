@@ -5,7 +5,7 @@ description: Vigilante de cargas de SAP Datasphere. Sin argumentos (o "configura
 
 # Vigilante de cargas
 
-Argumentos: `$ARGUMENTS` (vacío o `configurar`, `ejecutar <ALIAS>`, `estado`).
+Argumentos: `$ARGUMENTS` (vacío o `configurar`, `ejecutar <ALIAS>`, `actualizar-agente <ALIAS>`, `estado`).
 
 **Solo lee.** Nunca ejecuta, para ni modifica task chains, replication flows ni ningún objeto del tenant, aunque una carga haya fallado: informa y deja la decisión a la persona.
 
@@ -36,15 +36,19 @@ Servidor MCP de cada tenant (herramientas `get_task_history` y `test_connection`
    - Si ya existe una tarea con ese `taskId`, ofrece actualizarla (`update_scheduled_task`) en vez de crear otra.
 7. Explica que la tarea corre **mientras la app de Claude está abierta** (si estaba cerrada, se ejecuta al abrirla), y ofrece una primera ejecución ahora (`run_scheduled_task`).
 
+## Actualizar un agente existente (`actualizar-agente <ALIAS>`)
+
+Lee la configuración local del alias y comprueba que coincide con el directorio, que el alias solo contiene letras ASCII, números o guiones y que su prefijo corresponde al MCP exacto de ese alias. Si es válida, aplica solo el paso 5 de «configurar» y avisa que el agente se carga en una sesión nueva. Conserva la configuración y la tarea programada. Este modo no consulta SAP.
+
 ## Modo ejecutar (`ejecutar <ALIAS>`)
 1. Lee `config.json`. Si no existe, di que hay que configurarlo con `/sap-bdc:vigilante` y para.
-2. Comprueba que existe `%USERPROFILE%\.claude\agents\vigilante-cargas-<alias en minúsculas>.md` y que el número de `plantilla-vigilante:` coincide con el de la plantilla del plugin. **Si no existe**, no hagas la revisión con tus propias herramientas: escribe un informe que diga «falta el agente de solo lectura: ejecuta `/sap-bdc:vigilante configurar`», avisa siempre y para. Si existe pero es de una plantilla anterior, sigue y añade esa nota al informe.
+2. Comprueba que existe `%USERPROFILE%\.claude\agents\vigilante-cargas-<alias en minúsculas>.md` y que el número de `plantilla-vigilante:` coincide con el de la plantilla del plugin. **Si no existe**, no hagas la revisión con tus propias herramientas: escribe un informe que diga «falta el agente de solo lectura: ejecuta `/sap-bdc:vigilante configurar`», avisa siempre y para. Si la plantilla es anterior, conserva su resultado y señala cómo actualizarla con `/sap-bdc:vigilante actualizar-agente <ALIAS>`. Marca «Sin evidencia» si falta la última OK.
 3. Lanza el agente `vigilante-cargas-<alias en minúsculas>` (herramienta Agent) con la ruta de `config.json` y la fecha y hora actuales en Madrid. Él comprueba la conexión, consulta el historial y clasifica cada objeto (fallo, lenta, en curso larga, sin ejecución, OK). Si el agente no está disponible en esta sesión, trátalo como en el paso 2 (falta el agente).
 4. Si devuelve «SIN CONEXIÓN», el informe dice «sin conexión» con el error y se avisa siempre.
 5. **Informe** en `<workspace>\<ALIAS>\vigilante\informes\cargas_<AAAA-MM-DD>.md` (si ya existe, añade `_<HHMM>`):
    ```
    # Cargas <ALIAS> — <fecha> (ventana <N> h)
-   <resumen, tabla y «Qué mirar» tal como los devuelve el agente, sin la línea AVISO>
+   <impacto y recuento por estado, tabla con incidencias primero y detalle disponible, sin la línea AVISO>
    *Revisión: agente vigilante-cargas-<alias> (solo lectura).*
    ```
 6. **Aviso:** si hay fallos, lentas, en curso largas, sin ejecución, sin conexión o falta el agente (o si `aviso` = `siempre`), llama a `PushNotification` con la línea `AVISO` del agente (menos de 200 caracteres), por ejemplo: *«UB-DSP: Carga_IECI_PRM01 FALLÓ 07:10 (4h20, normal 2h). Informe en vigilante\informes»*.

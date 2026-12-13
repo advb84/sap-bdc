@@ -1,6 +1,6 @@
 # Guía de comandos de SAP BDC para Claude Code
 
-Describe las funciones disponibles en SAP BDC 2.0.1-rc.8.
+Describe las funciones disponibles en SAP BDC 2.0.1-rc.9.
 
 ## Dónde escribirlos
 
@@ -46,9 +46,10 @@ Describe las funciones disponibles en SAP BDC 2.0.1-rc.8.
 |---|---|
 | `/sap-bdc:vigilante configurar` | Elige tenant, espacios, cargas, horario y avisos. Prepara el agente local y la tarea programada si la app ofrece esa función. |
 | `/sap-bdc:vigilante ejecutar UB-DSP` | Revisa ahora la configuración de ese alias y guarda el informe local. |
+| `/sap-bdc:vigilante actualizar-agente <ALIAS>` | Actualiza el formato de un vigilante existente usando su configuración local. |
 | `/sap-bdc:vigilante estado` | Muestra las tareas del vigilante y los informes recientes. |
 
-El vigilante consulta la conexión y el historial de cargas. Para configurarlo se necesita `sap-bdc-datos` y el MCP del tenant conectado. La programación depende de la app de Claude. Los informes quedan en `<workspace>\<ALIAS>\vigilante\informes\`. Para pausar un vigilante, indica el alias y pide a Claude que desactive su tarea.
+El informe muestra primero el impacto y la última carga OK por objeto. Usa el historial disponible, incluso las ejecuciones anteriores a la ventana. «Sin evidencia» indica que el historial no permite acreditar una carga completada. El vigilante consulta la conexión y el historial de cargas. Para configurarlo se necesita `sap-bdc-datos` y el MCP del tenant conectado. La programación depende de la app de Claude. Los informes quedan en `<workspace>\<ALIAS>\vigilante\informes\`. Para pausar un vigilante, indica el alias y pide a Claude que desactive su tarea.
 
 ### Qué agentes verás
 
