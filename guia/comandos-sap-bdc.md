@@ -121,6 +121,12 @@ Abre primero `resumen.md`. Muestra cobertura y acciones. Usa `inventario.csv` pa
 
 [Índice de referencias CSN](../plugins/sap-bdc/referencias/csn/README.md)
 
+## Consultar el detalle de una carga fallida
+
+Usa `get_task_log` en el MCP de Datasphere con el espacio técnico, el `log_id` y `detail_level=extended`. Si la cadena tiene un paso fallido, repite la consulta con el ID del paso para ver el mensaje de error. Contrasta el historial de los objetos para identificar su última ejecución completada. Las consultas son de solo lectura.
+
+Si un MCP antiguo devuelve `unexpected keyword argument 'headers'`, actualiza el plugin de datos, aplica su parche y abre una sesión nueva. También puedes obtener el detalle con `datasphere tasks logs get-extended` usando el host del tenant, el espacio y el ID del log.
+
 ## SAP Analytics Cloud (SAC)
 
 Usa `/sap-bdc-datos:conectar-sac` para configurar un tenant y buscar historias y modelos visibles en modo de lectura. Consulta la [configuración paso a paso](piloto-sac.md).
