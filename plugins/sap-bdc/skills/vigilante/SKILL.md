@@ -48,7 +48,7 @@ Lee la configuración local del alias y comprueba que coincide con el directorio
 5. **Informe** en `<workspace>\<ALIAS>\vigilante\informes\cargas_<AAAA-MM-DD>.md` (si ya existe, añade `_<HHMM>`):
    ```
    # Cargas <ALIAS> — <fecha> (ventana <N> h)
-   <impacto y recuento por estado, tabla con incidencias primero y detalle disponible, sin la línea AVISO>
+   <impacto y recuento, resumen de incidencias con última carga OK y tabla de ocho columnas con iconos en Estado, sin la línea AVISO>
    *Revisión: agente vigilante-cargas-<alias> (solo lectura).*
    ```
 6. **Aviso:** si hay fallos, lentas, en curso largas, sin ejecución, sin conexión o falta el agente (o si `aviso` = `siempre`), llama a `PushNotification` con la línea `AVISO` del agente (menos de 200 caracteres), por ejemplo: *«UB-DSP: Carga_IECI_PRM01 FALLÓ 07:10 (4h20, normal 2h). Informe en vigilante\informes»*.
