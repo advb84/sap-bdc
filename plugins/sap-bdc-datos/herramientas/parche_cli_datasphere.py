@@ -275,12 +275,47 @@ def _dsp_audit_tools_allowed(name):
 """, "Auditoría: control antes de ejecutar")
     hechos.append("Perfil de auditoría")
 
+# get_task_log in 2.0.3 passes headers={"Accept": ...} to the authenticated GET.
+if 'headers={"Accept": accept_header}' in s:
+    fc = f.parent / "auth" / "datasphere_auth_connector.py"
+    c = c0 = fc.read_text(encoding="utf-8")
+    marcador = "# SAP BDC: Accept por petición"
+    if marcador not in c:
+        c = sustituir(c, "        data: Optional[Dict[str, Any]] = None\n    ) -> Dict[str, Any]:",
+                      "        data: Optional[Dict[str, Any]] = None,\n"
+                      "        *, accept: Optional[str] = None\n    ) -> Dict[str, Any]:",
+                      "Task log: firma HTTP")
+        for sangria in (8, 20):
+            inicio = "\n" + " " * sangria
+            ancla = inicio + "headers = await self._get_headers()\n"
+            # La otra llamada de nivel 12 pertenece a la prueba de conexión.
+            c = sustituir(c, ancla, inicio + "headers = await self._get_headers()" +
+                          inicio + "if accept is not None:  " + marcador +
+                          inicio + "    headers = {**headers, 'Accept': accept}\n",
+                          "Task log: negociación HTTP")
+        c = sustituir(c, "async def get(self, endpoint: str, params: Optional[Dict[str, Any]] = None)",
+                      "async def get(self, endpoint: str, params: Optional[Dict[str, Any]] = None, "
+                      "*, accept: Optional[str] = None)", "Task log: firma GET")
+        c = sustituir(c, "return await self._make_request('GET', endpoint, params=params)",
+                      "return await self._make_request('GET', endpoint, params=params, accept=accept)",
+                      "Task log: llamada GET")
+    s = sustituir(s, 'headers={"Accept": accept_header}', 'accept=accept_header', "Task log: formato")
+    hechos.append("Detalle de ejecución")
+else:
+    fc = None
+
+
 if not hechos:
     print("El parche ya estaba aplicado: " + str(f))
     sys.exit(0)
 
 compile(s, str(f), "exec")
 compile(a, str(fa), "exec")
+if fc is not None and c != c0:
+    compile(c, str(fc), "exec")
+    if not pathlib.Path(str(fc) + ".bak").exists():
+        pathlib.Path(str(fc) + ".bak").write_text(c0, encoding="utf-8")
+    fc.write_text(c, encoding="utf-8")
 if s != s0:
     if not pathlib.Path(str(f) + ".bak").exists():
         pathlib.Path(str(f) + ".bak").write_text(s0, encoding="utf-8")
