@@ -10,7 +10,8 @@ Genera <salida>.json (detalle), <salida>.csv (una fila por libro y fuente, separ
 Por defecto, la salida es 'fuentes_afo' en el directorio actual. Recorre subcarpetas.
 Los ficheros de OneDrive que solo están en la nube necesitan OneDrive en marcha (si no: 'cloud file provider').
 """
-import csv, json, os, re, shutil, sys, tempfile, zipfile
+import argparse
+import csv, json, os, re, shutil, tempfile, zipfile
 from collections import defaultdict
 import xml.etree.ElementTree as ET
 
@@ -78,10 +79,12 @@ def leer_libro(ruta):
 
 
 def main():
-    if len(sys.argv) < 2:
-        print(__doc__); sys.exit(1)
-    src = sys.argv[1]
-    salida = sys.argv[2] if len(sys.argv) > 2 else 'fuentes_afo'
+    parser = argparse.ArgumentParser(description="Inventario local de fuentes de libros AFO.")
+    parser.add_argument("entrada")
+    parser.add_argument("salida", nargs="?", default="fuentes_afo")
+    parser.add_argument("--resumen", action="store_true", help="devuelve un resumen compacto en JSON")
+    args = parser.parse_args()
+    src, salida = args.entrada, args.salida
     rutas = []
     if os.path.isfile(src):
         rutas = [src]; base = os.path.dirname(src)
@@ -125,8 +128,23 @@ def main():
     if err:
         md += ['', '**Con error:** ' + '; '.join(err)]
     open(salida + '.md', 'w', encoding='utf-8').write('\n'.join(md) + '\n')
-    print(f'{len(res)} libros, {len(afo)} con AFO, {len(por_fuente)} fuentes, {len(err)} con error')
-    print('Salida:', os.path.abspath(salida) + '.json / .csv / .md')
+    if args.resumen:
+        por_origen = defaultdict(int)
+        for origen, _, _, _ in por_fuente:
+            por_origen[origen] += 1
+        grupos = sorted(por_fuente.items(), key=lambda entrada: (-len(set(entrada[1])), entrada[0]))[:8]
+        resumen = {
+            "libros": len(res), "con_afo": len(afo), "sin_afo": len(sin), "con_error": len(err),
+            "fuentes_distintas": len(por_fuente), "fuentes_por_origen": por_origen,
+            "muestra_fuentes": [{"origen": o, "espacio": e, "objeto": ob, "nombre": n,
+                                 "libros": len(set(libros)), "muestra_libros": sorted(set(libros))[:3]}
+                                for (o, e, ob, n), libros in grupos],
+            "detalle": os.path.abspath(salida),
+        }
+        print(json.dumps(resumen, ensure_ascii=True, separators=(",", ":")))
+    else:
+        print(f'{len(res)} libros, {len(afo)} con AFO, {len(por_fuente)} fuentes, {len(err)} con error')
+        print('Salida:', os.path.abspath(salida) + '.json / .csv / .md')
 
 
 if __name__ == '__main__':

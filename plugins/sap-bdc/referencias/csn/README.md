@@ -2,6 +2,8 @@
 
 Ejemplos generales para crear objetos de SAP Datasphere por CLI en **cualquier tenant**. Todos los nombres siguen `..\nomenclatura.md`.
 
+Para una familia o subtipo sin ejemplo, sigue la [guía de objetos CLI](../objetos-cli.md).
+
 ## Cómo usarlos
 1. Elige el ejemplo del tipo de objeto que se va a crear (tabla de abajo) y cópialo a la carpeta del desarrollo.
 2. Cambia nombres técnicos, etiquetas, columnas y referencias (`from`, `target`, `sourceEntity`, conexiones…) por los del desarrollo. Valida los nombres con la expresión regular de la norma.
@@ -42,6 +44,16 @@ Ejemplos generales para crear objetos de SAP Datasphere por CLI en **cualquier t
 | `ejemplo_vista_grafica_union.json` | `views` | `2VR_FI_CATALOGO_TEXTOS` | **Vista gráfica con UNION ALL**: dos orígenes con renombrados a columnas comunes, filtro en una rama y columna que falta en otra (→ NULL) | Validado (11/11/2026: create + read idéntico + datos: 57 + 1 filas + editor) |
 | `vista_grafica.py` | — | — | **Librería de vistas gráficas**: semánticas `relacional`/`texto`/`dimension`/`fact` y flujo en **cadena** (un origen) o en **grafo** (`cfg["nodos"]`: origen, filtro, proyección, calculadas, join, agregación, unión). La configuración se documenta en su docstring | Validado (reproduce los 7 ejemplos) |
 | `ejemplo_vistas_graficas_gen.py` | — | — | Configuraciones de los 7 ejemplos gráficos. **Plantilla a copiar** como `gen.py` del desarrollo | Validado |
+| `ejemplo_replication_flow_odp_delta.json` | `replication-flows` | `1RF_ECC_DOCUMENTOS_DEMO_DELTA` | ODP/ABAP con inicial + delta y captura de cambios | Referencia sintética basada en exportaciones verificadas. Requiere adaptar y validar |
+| `ejemplo_tabla_local_particiones.json` | `local-tables` | `1TR_ECC_DOCUMENTOS_DEMO_Delta` | Forma de la anotación RANGE en una tabla local de cambios | Referencia sintética. Usar sobre la exportación real de la tabla |
+
+### Replicación ODP, captura y particiones
+
+- Confirma capacidades de la conexión y del extractor. En el patrón observado, `loadType=REPLICATE` corresponde a inicial + delta. Mantén `truncate=false` si la carga no requiere reemplazar el destino.
+- La captura es una decisión del diseño. En las exportaciones estudiadas, el destino físico `<objeto>_Delta` declara metadatos CDC y columnas `Change_Type` y `Change_Date`; `<objeto>` queda como vista de activos. Relee ambos y conserva la clave y su orden según el contrato de origen y destino. Verifica los tipos de RF frente a un export del mismo conector. La longitud de una cadena no prueba que sea fecha.
+- En el patrón comprobado, el CLI rechazó la actualización de la vista de activos como tabla local. Para particionar, exporta la tabla física de cambios, añade `@DataWarehouse.partition` a una copia y revisa elementos, límites y rangos frente a los datos del tenant. No reutilices los cortes del ejemplo como valores de negocio.
+- Que el CSN pase comprobaciones locales no acredita que el flujo se ejecute ni que el extractor admita delta. Mantén la confirmación explícita de creación, actualización y primera ejecución por separado.
+
 
 ## Dónde va cada pieza (resumen)
 **Vista gráfica:** `definitions.<VISTA>` es un CSN normal, sin `@DataWarehouse.sqlEditor.query`. Lleva `elements` y una `query.SELECT` en CXN **plana** si solo hay filtro, proyección y calculadas: `from.ref` + `columns` + `where`. Las columnas calculadas van con `xpr`/`func` y los renombrados con `as`. Lo que la hace gráfica está en `editorSettings.<VISTA>`:
@@ -106,3 +118,17 @@ Los ejemplos marcados como **Validado** se han creado y desplegado con `create` 
 
 ## Origen
 Construidos a partir de la estructura de objetos desplegados (contenido estándar de SAP y objetos propios de prueba), con nombres, etiquetas y conexiones sustituidos por valores genéricos de ejemplo.
+
+Para preparar una cadena de persistencia con tareas previas y programarla, sigue [Task chains](task_chains.md).
+
+## Distribución de diagramas gráficos
+
+Las vistas generadas con `build_view` colocan el flujo principal en horizontal, mantienen la entrada izquierda de un join como principal y acercan las demás ramas a su nodo de destino. La separación tiene en cuenta el tamaño de los símbolos. Los enlaces son rectos o se trazan con giros en ángulo recto.
+
+Para reordenar una vista gráfica exportada con un diagrama, una salida y un sucesor por símbolo, genera una copia en otra carpeta. Mantén el nombre del archivo para validar después con `validar_csn.py`:
+
+```powershell
+python "<referencias>/csn/vista_grafica.py" "ref/3VR_FI_SALDOS.json" "3VR_FI_SALDOS.json"
+```
+
+El comando preserva UUID, conexiones, alias, expresiones, consultas y parámetros. Cambia las posiciones y los puntos de los enlaces dentro de `uiModel`. El destino debe ser un fichero nuevo. Comprueba el resultado en una vista previa y, tras una actualización autorizada, abre el diagrama en el editor. El aspecto final depende de cómo Datasphere renderice los símbolos.

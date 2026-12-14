@@ -4,6 +4,7 @@
 #      y variables de valor único) -> .../<entidad>(P1='v1',P2='v2')/Set; get_asset_variables funciona
 #      (permiso y lector de $metadata que faltaban) y busca también en el $metadata analítico;
 #      metadatos leídos en UTF-8; la sesión HTTP se abre antes de usarla.
+#   4. Auditoría: lista cerrada de herramientas de solo lectura y rechazo antes de ejecutar.
 # Si falta algún punto de anclaje (versión distinta del paquete), no escribe nada.
 # Uso: <python del entorno> parche_cli_datasphere.py [ruta a sap_datasphere_mcp_server.py]
 import pathlib, re, sys, sysconfig
@@ -211,6 +212,68 @@ if '"get_asset_variables": ToolPermission(' not in a:
                   '        "query_analytical_data": ToolPermission(',
                   "Permiso get_asset_variables")
     hechos.append("Permiso get_asset_variables")
+
+# ------------------------------------------------------------------ 3. Historial compacto opcional
+if "_dsp_compact_history" not in s:
+    esquema = 'input_schema=enhanced["get_task_history"]["inputSchema"]'
+    s = sustituir(s, esquema, '''input_schema={
+                **enhanced["get_task_history"]["inputSchema"],
+                "properties": {
+                    **enhanced["get_task_history"]["inputSchema"]["properties"],
+                    "compact": {"type": "boolean", "description": "Include only fields needed to monitor runs."}
+                }
+            }''', "Historial: esquema")
+    helper = '''
+def _dsp_compact_history(result):
+    fields = ("logId", "status", "startTime", "endTime", "runTime", "activity")
+    history = [{key: run[key] for key in fields if key in run} for run in result["history"]]
+    return json.dumps(dict(result, history=history), separators=(",", ":"))
+
+'''
+    s = sustituir(s, 'def build_dependency_graph(', helper + 'def build_dependency_graph(', "Historial: función")
+    inicio = s.index('    elif name == "get_task_history":')
+    fin = s.index('    # Phase 6', inicio)
+    tramo = s[inicio:fin]
+    tramo = sustituir(tramo, 'json.dumps(result, indent=2)',
+        "_dsp_compact_history(result) if arguments.get('compact') is True else json.dumps(result, indent=2)",
+        "Historial: modo real y simulado", veces=2)
+    s = s[:inicio] + tramo + s[fin:]
+    hechos.append("Historial compacto")
+
+# ------------------------------------------------------------------ 4. Perfil de auditoría
+if "_dsp_audit_tools_allowed" not in s:
+    helper = """
+_DSP_AUDIT_TOOLS = frozenset({
+    "test_connection", "list_spaces", "get_space_info", "get_space_assets",
+    "list_catalog_assets", "get_asset_details", "get_asset_by_compound_key",
+    "get_object_definition", "get_deployed_objects", "get_asset_variables",
+    "search_tables", "get_table_schema", "get_analytical_metadata",
+    "get_relational_entity_metadata", "list_relational_entities",
+    "list_analytical_datasets", "get_analytical_model", "get_task_status",
+    "get_task_history", "get_task_log",
+})
+
+
+def _dsp_audit_tools_allowed(name):
+    profile = os.environ.get("DATASPHERE_TOOL_PROFILE", "lean").strip().lower()
+    return profile != "auditoria" or name in _DSP_AUDIT_TOOLS
+
+
+"""
+    lista = "async def handle_list_tools() -> list[Tool]:"
+    s = sustituir(s, lista, helper + lista, "Auditoría: definición de herramientas")
+    s = sustituir(s, "    tools = [t for t in tools if t.name not in _hidden]",
+                  "    tools = [t for t in tools if t.name not in _hidden and _dsp_audit_tools_allowed(t.name)]",
+                  "Auditoría: listado filtrado")
+    ancla = '    """Handle tool calls with validation, authorization, consent checks, and telemetry"""'
+    s = sustituir(s, ancla, ancla + """
+    if not _dsp_audit_tools_allowed(name):
+        return [types.TextContent(
+            type="text",
+            text=">>> Perfil de auditoría <<<\\nHerramienta no permitida en este perfil de solo lectura."
+        )]
+""", "Auditoría: control antes de ejecutar")
+    hechos.append("Perfil de auditoría")
 
 if not hechos:
     print("El parche ya estaba aplicado: " + str(f))

@@ -1,0 +1,192 @@
+{
+  "replicationflows": {
+    "1RF_ECC_DOCUMENTOS_DEMO_DELTA": {
+      "kind": "sap.dis.replicationflow",
+      "@EndUserText.label": "Replicación inicial y delta con captura de cambios",
+      "contents": {
+        "description": "Replicación inicial y delta con captura de cambios",
+        "sourceSystem": [
+          {
+            "connectionId": "CONEXION_ABAP_EJEMPLO",
+            "connectionType": "ABAP",
+            "container": "/ODP_SAPI/SAP/SAP%2dR%2f3",
+            "maxConnections": 1,
+            "isGeneric": false,
+            "metadata": {}
+          }
+        ],
+        "targetSystem": [
+          {
+            "connectionId": "$DWC",
+            "connectionType": "HANA",
+            "container": "",
+            "maxConnections": 1,
+            "isGeneric": false,
+            "metadata": {
+              "connectionMetaschema": {
+                "sources": [
+                  "SAP"
+                ]
+              }
+            }
+          }
+        ],
+        "vTypes": {
+          "scalar": {
+            "string_1": {
+              "name": "string_1",
+              "description": "String(1)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 1
+            },
+            "string_7": {
+              "name": "string_7",
+              "description": "String(7)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 7
+            },
+            "string_12": {
+              "name": "string_12",
+              "description": "String(12)",
+              "vflow.type": "scalar",
+              "template": "string",
+              "value.length": 12
+            },
+            "decimal_19_0": {
+              "name": "decimal_19_0",
+              "description": "Decimal(19,0)",
+              "vflow.type": "scalar",
+              "template": "decimal",
+              "value.precision": 19,
+              "value.scale": 0
+            }
+          }
+        },
+        "replicationTasks": [
+          {
+            "name": "replicationtask1",
+            "loadType": "REPLICATE",
+            "priority": 50,
+            "truncate": false,
+            "sourceObject": {
+              "name": "EXTRACTOR_ODP_DEMO",
+              "definition": {
+                "columns": [
+                  {
+                    "name": "ID_DOCUMENTO",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_12",
+                    "key": true,
+                    "businessName": "ID_DOCUMENTO",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "PERIODO",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_7",
+                    "key": true,
+                    "businessName": "PERIODO",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "ODQ_ENTITYCNTR",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.decimal_19_0",
+                    "businessName": "ODQ_ENTITYCNTR",
+                    "metadata": {}
+                  }
+                ]
+              },
+              "metadata": {
+                "type": "tabular",
+                "invalidColumns": [
+                  "ODQ_CHANGEMODE"
+                ]
+              },
+              "businessName": "Extractor ODP de ejemplo"
+            },
+            "targetObject": {
+              "name": "1TR_ECC_DOCUMENTOS_DEMO_Delta",
+              "definition": {
+                "columns": [
+                  {
+                    "name": "ID_DOCUMENTO",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_12",
+                    "key": true,
+                    "businessName": "ID_DOCUMENTO",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "PERIODO",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_7",
+                    "key": true,
+                    "businessName": "PERIODO",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "ODQ_ENTITYCNTR",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.decimal_19_0",
+                    "businessName": "ODQ_ENTITYCNTR",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "Change_Type",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "$DYNAMIC.string_1",
+                    "businessName": "Change_Type",
+                    "metadata": {}
+                  },
+                  {
+                    "name": "Change_Date",
+                    "vflow.type": "scalar",
+                    "vtype-ID": "com.sap.core.timestamp",
+                    "businessName": "Change_Date",
+                    "metadata": {}
+                  }
+                ]
+              },
+              "metadata": {
+                "isNew": false
+              },
+              "properties": {
+                "com.sap.datasuite.cdc.mode.column": "Change_Type",
+                "com.sap.datasuite.cdc.timestamp.column": "Change_Date",
+                "com.sap.datasuite.tableCategory": "DELTA"
+              },
+              "businessName": "Destino delta de ejemplo"
+            },
+            "deltaCheckInterval": 3600
+          }
+        ],
+        "replicationTaskSetting": {
+          "hasSkipMappingCapability": true
+        },
+        "replicationFlowSetting": {
+          "ABAPcontentTypeDisabled": false,
+          "ABAPcontentType": "Native Type"
+        },
+        "deltaLoadTrigger": "ON_DELTA_INTERVAL"
+      },
+      "sources": {},
+      "targets": {
+        "1TR_ECC_DOCUMENTOS_DEMO_Delta": {
+          "elements": {
+            "ID_DOCUMENTO": {},
+            "PERIODO": {},
+            "ODQ_ENTITYCNTR": {},
+            "Change_Type": {},
+            "Change_Date": {}
+          }
+        }
+      },
+      "connections": {
+        "CONEXION_ABAP_EJEMPLO": {}
+      }
+    }
+  }
+}
